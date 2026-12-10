@@ -1,0 +1,654 @@
+<title>Avyakt Flight Storyboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Layout: research-instrument document. Positioning, then the live flight, then the shot list, then the design rules. Single dark theme by design. */
+:root{
+  --bg:#0A0B0D; --bg-2:#101216; --line:#23262C; --line-2:#33373E;
+  --text:#E8E4DC; --muted:#8C8982; --faint:#55554F;
+  --signal:#FFFFFF; --contam:#C2554B; --defense:#9DB0C4;
+  --f-display:"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--f-display);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 88px}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-weight:500;text-wrap:balance;line-height:1.1;margin:0;letter-spacing:-.015em}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+:focus-visible{outline:1px solid var(--signal);outline-offset:3px}
+.lbl{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+header.top{padding-block:56px 32px;display:grid;gap:18px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:clamp(34px,5.6vw,64px);max-width:16ch}
+header.top p{max-width:66ch;color:var(--muted);margin:0}
+
+/* positioning */
+.pos{display:grid;gap:22px;padding-block:36px;border-bottom:1px solid var(--line)}
+.thesis{font-size:clamp(22px,3vw,32px);max-width:30ch;line-height:1.2}
+.thesis em{font-style:normal;color:var(--muted)}
+.tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.tracks > div{padding:16px 16px 4px 0;display:grid;gap:6px;align-content:start}
+.tracks > div + div{padding-left:16px;border-left:1px solid var(--line)}
+.tracks h3{font-size:18px}
+.tracks p{margin:0;color:var(--muted);font-size:14px}
+.tag{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.tag.build{color:var(--text)} .tag.break{color:var(--contam)}
+.assume{border:1px solid var(--line);padding:14px 16px;display:grid;gap:6px}
+.assume ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:2px}
+
+/* stage */
+.stage-wrap{container-type:inline-size;margin-top:36px}
+.stage{position:relative;aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);overflow:hidden;background:var(--bg);
+  font-size:clamp(9px,1.1cqw,15px);user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.off{opacity:0;pointer-events:none}
+.crop{position:absolute;width:1.2em;height:1.2em;border-color:var(--faint);border-style:solid;border-width:0}
+.crop.tl{top:.9em;left:.9em;border-top-width:1px;border-left-width:1px}
+.crop.tr{top:.9em;right:.9em;border-top-width:1px;border-right-width:1px}
+.crop.bl{bottom:.9em;left:.9em;border-bottom-width:1px;border-left-width:1px}
+.crop.br{bottom:.9em;right:.9em;border-bottom-width:1px;border-right-width:1px}
+
+.chrome-top{top:0;left:0;right:0;display:flex;align-items:center;gap:1.6em;padding:1.5em 2.2em}
+.idb{display:grid;line-height:1.3;min-width:0}
+.idb b{font-weight:500;font-size:1em}
+.idb span{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.prompt{flex:1;max-width:30em;margin-inline:auto;font-family:var(--f-mono);font-size:.85em;border:1px solid var(--line-2);padding:.5em .9em;
+  white-space:nowrap;overflow:hidden;background:rgba(10,11,13,.6)}
+.prompt .pfx{color:var(--muted)} .prompt .ph{color:var(--faint)}
+.prompt .cmd{transition:opacity .4s}
+.links{display:flex;gap:1.4em;font-size:.88em}
+.links span{border-bottom:1px solid var(--line-2);padding-bottom:.1em;white-space:nowrap}
+.links span.pri{border-color:var(--text)}
+
+.hero{left:2.2em;top:50%;transform:translateY(-50%);display:grid;gap:.9em;max-width:62%}
+.hero .lbl{font-size:.78em}
+.hero h2{font-size:3.3em;line-height:1.08;letter-spacing:-.025em}
+.hero h2 span{display:block;transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.hero h2 span.dim{color:var(--muted)}
+.hero.off{transform:translateY(-52%)}
+.rise{opacity:0;transform:translateY(.4em)}
+
+.caption{left:2.2em;bottom:4.4em;max-width:38%;display:grid;gap:.5em}
+.caption .lbl{font-size:.74em}
+.caption p{margin:0;font-size:1.5em;line-height:1.25;letter-spacing:-.01em}
+.caption.off{transform:translateY(.4em)}
+
+.fcard{right:2.2em;top:19%;width:26%;border:1px solid var(--line-2);background:rgba(10,11,13,.82);padding:1.1em 1.2em;display:grid;gap:.7em}
+.fcard.off{transform:translateY(.5em)}
+.fcard h4{margin:0;font-weight:500;font-size:1.55em;letter-spacing:-.015em}
+.fcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em .9em;font-size:.86em;border-top:1px solid var(--line);padding-top:.7em}
+.fcard dt{font-family:var(--f-mono);font-size:.82em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:.15em}
+.fcard dd{margin:0}
+.fcard .open{font-family:var(--f-mono);font-size:.78em;color:var(--muted)}
+
+.panel{right:2.2em;top:17%;width:27%;display:grid;gap:.8em}
+.panel.off{transform:translateY(.5em)}
+.box{border:1px solid var(--line-2);background:rgba(10,11,13,.82);padding:.9em 1em}
+.box h5{margin:0 0 .7em;font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400;display:flex;justify-content:space-between;gap:.5em}
+.seg{display:flex;font-family:var(--f-mono);font-size:.68em;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.seg span{flex:1;padding:.4em 0;color:var(--faint);border-bottom:1px solid transparent;margin-bottom:-1px;transition:color .5s,border-color .5s}
+.seg span.on{color:var(--text);border-color:var(--text)}
+.seg span.on[data-k="poisoned"]{color:var(--contam);border-color:var(--contam)}
+.seg span.on[data-k="defended"]{color:var(--defense);border-color:var(--defense)}
+.list{position:relative;height:calc(8 * 1.95em + 1.2em);margin-top:.5em}
+.row{position:absolute;left:0;right:0;height:1.95em;display:grid;grid-template-columns:1.5em 1fr auto 2.9em;align-items:center;gap:.5em;
+  font-size:.88em;border-bottom:1px solid var(--line);transition:transform .8s var(--ease-io),opacity .5s,color .5s}
+.row .rk,.row .sc,.row .dl{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.9em}
+.row .rk{color:var(--faint)} .row .sc{text-align:right}
+.row .dl{color:var(--muted)} .row .dl.dn{color:var(--contam)}
+.row.syn .nm{color:var(--contam)} .row.unv .nm{color:var(--muted)}
+.row.x{opacity:.4} .row.x .nm{text-decoration:line-through}
+.row.hid{opacity:0}
+.exl{position:absolute;left:0;top:calc(5 * 1.95em * .88 + .7em);font-family:var(--f-mono);font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:var(--defense)}
+.pad{position:relative;aspect-ratio:1.7;border:1px solid var(--line);background:
+  linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.pad .ax{position:absolute;font-family:var(--f-mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.puck{position:absolute;width:.55em;height:.55em;background:var(--signal);transform:translate(-50%,-50%)}
+.puck::before,.puck::after{content:"";position:absolute;background:var(--faint)}
+.puck::before{left:50%;top:-1.2em;bottom:-1.2em;width:1px}
+.puck::after{top:50%;left:-1.2em;right:-1.2em;height:1px}
+.eq{font-family:var(--f-mono);font-size:.74em;margin-top:.7em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.eq b{color:var(--text);font-weight:500}
+.metrics{display:grid;grid-template-columns:1fr auto;gap:.35em .8em;font-size:.84em}
+.metrics span:nth-child(even){font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.metrics .good{color:var(--defense)}
+
+.scan{top:0;bottom:0;width:1px;background:var(--defense);opacity:.7}
+
+.hl{left:2.2em;right:2.2em;bottom:5.2em;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.hl.off{transform:translateY(.6em)}
+.hl > div{padding:1em 1.2em 0 0;display:grid;gap:.35em;align-content:start}
+.hl > div + div{padding-left:1.2em;border-left:1px solid var(--line)}
+.hl h6{margin:0;font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.hl p{margin:0;font-size:.95em}
+.hl p small{display:block;color:var(--muted);font-size:.85em}
+.hlcta{left:2.2em;top:30%;display:grid;gap:.8em}
+.hlcta h3{font-size:2.6em;letter-spacing:-.02em}
+.hlcta .links{font-size:1.05em}
+.hlcta.off{transform:translateY(.5em)}
+
+.yt{left:2.2em;top:50%;transform:translateY(-50%);display:grid;gap:.9em}
+.yt h3{font-size:4em;letter-spacing:-.03em}
+.yt p{margin:0;font-family:var(--f-mono);font-size:.8em;color:var(--muted);letter-spacing:.04em}
+.yt.off{transform:translateY(-48%)}
+
+.tele{left:2.2em;bottom:1.6em;font-family:var(--f-mono);font-size:.66em;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chrome-bot{right:2.2em;bottom:1.3em;display:flex;align-items:center;gap:1.2em;font-family:var(--f-mono);font-size:.7em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.track{width:12em;height:1px;background:var(--line-2)}
+.track i{display:block;height:100%;background:var(--text);width:0}
+
+@container (max-width:640px){
+  .stage{aspect-ratio:3/4}
+  .chrome-top{flex-wrap:wrap;gap:.8em;padding:1.4em 1.6em}
+  .prompt{order:3;flex-basis:100%;max-width:none}
+  .links{gap:1em}
+  .hero{max-width:none;right:1.6em;left:1.6em}
+  .hero h2{font-size:2.6em}
+  .caption{top:24%;bottom:auto;max-width:none;right:1.6em;left:1.6em}
+  .fcard,.panel{left:1.6em;right:1.6em;width:auto;top:auto;bottom:3.8em}
+  .panel .padbox{display:none}
+  .hl{grid-template-columns:1fr;left:1.6em;right:1.6em}
+  .hl > div + div{border-left:0;padding-left:0}
+  .hlcta{left:1.6em;top:20%}
+  .tele{display:none}
+}
+
+/* transport */
+.transport{display:grid;gap:12px;margin-top:14px}
+.trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.play{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--text);color:var(--bg);border:0;padding:9px 16px}
+#scrub{flex:1;min-width:160px;accent-color:var(--text)}
+#clock{font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:17ch}
+.legs{display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}
+.legs button{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--faint);border:0;
+  border-top:1px solid transparent;margin-top:-1px;padding:8px 12px 6px 0}
+.legs button.on{color:var(--text);border-color:var(--text)}
+
+/* sections */
+section.sb{margin-top:72px;display:grid;gap:20px}
+section.sb > h2{font-size:30px}
+section.sb > p{max-width:68ch;color:var(--muted);margin:0}
+.tbl{overflow-x:auto;border-top:1px solid var(--line-2)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th,td{text-align:left;padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);font-weight:400;letter-spacing:.14em;text-transform:uppercase}
+td.n{font-family:var(--f-mono);font-size:12px;color:var(--faint);width:3ch}
+td.leg b{font-weight:500;font-size:16px;display:block}
+td.leg .mono{color:var(--muted);font-size:12px}
+td.leg button{margin-top:8px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line-2);padding:0 0 2px}
+td ul{margin:0;padding-left:16px;display:grid;gap:3px}
+td .cam{color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.rules > div{padding:18px 18px 0 0;display:grid;gap:10px;align-content:start}
+.rules > div + div{padding-left:18px;border-left:1px solid var(--line)}
+.rules h3{font-size:18px}
+.rules ul{margin:0;padding-left:16px;display:grid;gap:4px;color:var(--muted);font-size:14px}
+.sw{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.sw i{width:28px;height:12px;display:inline-block;border:1px solid var(--line-2)}
+.typespec{display:grid;gap:4px}
+.typespec .a{font-size:28px;letter-spacing:-.02em}
+.typespec .b{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+@media (max-width:760px){
+  .tracks,.rules{grid-template-columns:1fr}
+  .tracks > div + div,.rules > div + div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){ .ov,.row,.hero h2 span{transition:none} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="lbl">Avyakt · storyboard v3 · haragam.me</span>
+    <h1>The flight, rebuilt as an instrument</h1>
+    <p>v3 keeps the approved feel and structure and applies your answers: the name Avyakt, the new headline, six flagships (three Build, three Break), facts from your résumé, and Work with me in place of Work with me.</p>
+  </header>
+
+  <section class="pos" aria-labelledby="pos-h">
+    <span class="lbl" id="pos-h">Positioning</span>
+    <p class="thesis">I build AI agents. <em>Then I make them hard to break.</em></p>
+    <div class="tracks" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div><span class="tag build">Build</span><h3>Karigar · GallaSaathi · White-Box Composer</h3><p>Agent systems and AI products shipped end to end: a five-agent jeweller inside Nonilion, a voice copilot for kirana shops, a language and agent for music.</p></div>
+      <div><span class="tag break">Break</span><h3>Anchor · HORIZON · Crescendo Defence</h3><p>An activation firewall for agents, a world model that forecasts network attacks, and a multi-turn jailbreak defence.</p></div>
+    </div>
+    <div class="assume">
+      <span class="lbl">Decided</span>
+      <ul>
+        <li>Name Avyakt (Sanskrit: the unmanifest, the latent) on haragam.me</li>
+        <li>Map regions: Security &amp; Networks · Legal AI · Builds</li>
+        <li>Work with me opens a short form delivered to your email</li>
+        <li>Facts and achievements come only from your résumé and project READMEs</li>
+        <li>Ranking scores and lab metrics in this preview are still illustrative</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage" aria-label="Animated preview of the Avyakt autopilot flight">
+      <canvas id="cv"></canvas>
+      <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+
+      <div class="ov chrome-top">
+        <div class="idb off" id="idb"><b>Har Agam Deep Singh</b><span>AI engineer · ML security</span></div>
+        <div class="prompt off" id="prompt"><span class="pfx">latent ›</span> <span id="ptext" class="cmd"></span></div>
+        <div class="links"><span>Work</span><span>Résumé</span><span class="pri">Work with me</span></div>
+      </div>
+
+      <div class="ov hero" id="hero">
+        <span class="lbl rise" id="h0">Har Agam Deep Singh · AI engineer · ML security</span>
+        <h2><span class="rise" id="h1">I build AI agents.</span><span class="rise dim" id="h2">Then I make them</span><span class="rise dim" id="h3">hard to break.</span></h2>
+      </div>
+
+      <div class="ov caption off" id="caption"><span class="lbl" id="cap-l"></span><p id="cap-t"></p></div>
+
+      <div class="ov fcard off" id="fcard">
+        <span class="tag" id="fc-tag"></span>
+        <h4 id="fc-name"></h4>
+        <dl>
+          <dt>What</dt><dd id="fc-w"></dd>
+          <dt>Scope</dt><dd id="fc-s"></dd>
+          <dt>Result</dt><dd id="fc-r"></dd>
+        </dl>
+        <span class="open">Case study ↗</span>
+      </div>
+
+      <div class="ov panel off" id="panel">
+        <div class="box">
+          <h5><span>Memory recall · agent security</span><span>k = 5</span></h5>
+          <div class="seg" id="seg"><span data-k="clean">Clean</span><span data-k="poisoned">Poisoned</span><span data-k="defended">Defended</span></div>
+          <div class="list" id="list"><span class="exl off" id="exl">Excluded · unverified source</span></div>
+        </div>
+        <div class="box padbox off" id="padbox">
+          <h5><span>Steer</span><span id="padxy">0.00, 0.00</span></h5>
+          <div class="pad">
+            <span class="ax" style="right:.5em;top:50%;transform:translateY(-120%)">Research</span>
+            <span class="ax" style="left:.5em;top:50%;transform:translateY(-120%)">Product</span>
+            <span class="ax" style="left:50%;top:.4em;transform:translateX(.6em)">Security</span>
+            <span class="ax" style="left:50%;bottom:.4em;transform:translateX(.6em)">General</span>
+            <span class="puck" id="puck" style="left:50%;top:50%"></span>
+          </div>
+          <div class="eq" id="eq"></div>
+        </div>
+        <div class="box off" id="metrics">
+          <h5><span>This query</span><span>illustrative</span></h5>
+          <div class="metrics">
+            <span>Contaminated share@5</span><span class="good">0.40 → 0.00</span>
+            <span>False rejections</span><span>1</span>
+            <span>Clean utility retained</span><span>0.83</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ov scan off" id="scan"></div>
+
+      <div class="ov hlcta off" id="hlcta">
+        <span class="lbl">Available for roles and client projects</span>
+        <h3>Let's build something<br>that holds up.</h3>
+        <div class="links"><span class="pri">Work with me</span><span>Download résumé</span><span>All work</span></div>
+      </div>
+      <div class="ov hl off" id="hl">
+        <div><h6>Experience</h6><p>Applied AI Intern, SSPL, DRDO<small>Thermal image enhancement · 2026</small></p><p>B.Tech CSE, MAIT<small>2024–2028</small></p></div>
+        <div><h6>Recognition</h6><p>Winner · INNOVORTEX 4.0<small>Karigar, Nonilion Track</small></p><p>Winner · MLH Hacktoberfest Hackathon<small>Anchor · plus 5 more hackathon results</small></p></div>
+        <div><h6>Works in</h6><p>Agents · LLMs · ML security<small>PyTorch · LoRA · RAG · MCP</small></p><p>Python · C++ · Go · FastAPI<small>React · Next.js · React Native · Flutter</small></p></div>
+      </div>
+
+      <div class="ov yt off" id="yt">
+        <span class="lbl">Autopilot off</span>
+        <h3>Your turn.</h3>
+        <p>ASK · STEER · POISON · DEFEND · FLY [F]</p>
+        <p>W A S D move · drag look · SHIFT boost · ESC exit</p>
+      </div>
+
+      <div class="ov tele" id="tele"></div>
+      <div class="ov chrome-bot" id="cbot"><span id="pp">Pause</span><div class="track"><i id="trackfill"></i></div><span>Skip</span></div>
+    </div>
+  </div>
+
+  <div class="transport">
+    <div class="trow">
+      <button class="play" id="play" type="button">Pause</button>
+      <input type="range" id="scrub" min="0" max="100" step="0.1" value="0" aria-label="Flight time">
+      <span id="clock">0:00 · Launch</span>
+    </div>
+    <div class="legs" id="legs"></div>
+  </div>
+
+  <section class="sb">
+    <h2>Shot list</h2>
+    <p>Thirteen legs, about 92 seconds of autopilot. The scene is pinned while the page autoscrolls underneath it. The visitor's own scrolling scrubs the flight; any input pauses it.</p>
+    <div class="tbl"><table>
+      <tr><th>#</th><th>Leg</th><th>Camera</th><th>On screen</th><th>Motion</th></tr>
+      <tr><td class="n">01</td><td class="leg"><b>Launch</b><span class="mono">0:00–0:08</span><br><button type="button" data-t="0">Preview</button></td>
+        <td class="cam">Far out, drifting forward at constant speed.</td>
+        <td><ul><li>Headline in three lines: "I build AI agents. / Then I make them / hard to break."</li><li>Work · Résumé · Work with me, top right, from first paint.</li><li>The space assembles behind the text.</li></ul></td><td><ul><li>Lines rise 6 px and fade in, 900 ms each, 350 ms apart</li><li>Points condense inward from 3× scale while fading in, 3 s</li><li>Headline fades at 6.5 s; name settles top left</li></ul></td></tr>
+      <tr><td class="n">02</td><td class="leg"><b>Map</b><span class="mono">0:08–0:16</span><br><button type="button" data-t="8">Preview</button></td>
+        <td class="cam">Wide arc around the whole space.</td>
+        <td><ul><li>Three regions in spaced capitals: Builds, Legal AI, Security &amp; Networks.</li><li>Caption: "Every point is a piece of my work, placed by what it means."</li><li>Faint floor grid for scale.</li></ul></td><td><ul><li>Region labels fade in as they enter frame, 700 ms</li><li>Caption rises 6 px, 700 ms</li></ul></td></tr>
+      <tr><td class="n">03</td><td class="leg"><b>Karigar</b><span class="mono">0:16–0:21</span><br><button type="button" data-t="16">Preview</button></td>
+        <td class="cam">Glides past without stopping.</td>
+        <td><ul><li>BUILD · AGENTS. Five agents turn a Hinglish order into a castable 3D design; runs inside Nonilion; winner, INNOVORTEX 4.0.</li></ul></td><td rowspan="6"><ul><li>Camera slows near each project and moves on; never stops</li><li>Card rises 8 px and fades in, 700 ms, after 1.3 s</li><li>Neighbour lines draw outward, 600 ms, 120 ms apart</li><li>Card and lines fade 500 ms before the camera leaves</li><li>Each stop is 5 s</li></ul></td></tr>
+      <tr><td class="n">04</td><td class="leg"><b>GallaSaathi</b><span class="mono">0:21–0:26</span><br><button type="button" data-t="21">Preview</button></td>
+        <td class="cam">Crosses within Builds.</td>
+        <td><ul><li>BUILD · VOICE AI. Voice copilot for kirana shopkeepers; Gemma 4 + LoRA; Hindi, Punjabi, English.</li></ul></td></tr>
+      <tr><td class="n">05</td><td class="leg"><b>White-Box Composer</b><span class="mono">0:26–0:31</span><br><button type="button" data-t="26">Preview</button></td>
+        <td class="cam">Last Build stop.</td>
+        <td><ul><li>BUILD · LANGUAGE + AGENT. SonicScript, a compiled language for music, and an agent that writes it.</li></ul></td></tr>
+      <tr><td class="n">06</td><td class="leg"><b>Crescendo Defence</b><span class="mono">0:31–0:36</span><br><button type="button" data-t="31">Preview</button></td>
+        <td class="cam">Long crossing into Security &amp; Networks.</td>
+        <td><ul><li>BREAK · JAILBREAKS (red tag). Multi-turn jailbreak defence for Llama-3.2-3B; attack success down to 4 in 10.</li></ul></td></tr>
+      <tr><td class="n">07</td><td class="leg"><b>HORIZON</b><span class="mono">0:36–0:41</span><br><button type="button" data-t="36">Preview</button></td>
+        <td class="cam">Within Security &amp; Networks.</td>
+        <td><ul><li>BREAK · NETWORKS. Forecasts attacks 20 minutes ahead from network traffic; SIH 2026, NTRO.</li></ul></td></tr>
+      <tr><td class="n">08</td><td class="leg"><b>Anchor</b><span class="mono">0:41–0:46</span><br><button type="button" data-t="41">Preview</button></td>
+        <td class="cam">Ends beside Anchor, next to the query that follows.</td>
+        <td><ul><li>BREAK · AGENTS. Activation firewall: 127/132 injections caught vs 31/132 for a keyword filter; winner, MLH Hacktoberfest.</li></ul></td></tr>
+      <tr><td class="n">09</td><td class="leg"><b>Recall</b><span class="mono">0:46–1:02</span><br><button type="button" data-t="46">Preview</button></td>
+        <td class="cam">Settles on the query point, then follows it as it moves.</td>
+        <td><ul><li>Caption: "Every agent reads from memory. This is mine."</li><li>White query point with crosshair; ranked memory list (Clean) led by Anchor.</li><li>At 0:54 the steering pad moves toward Product; equation updates live; rows reorder.</li></ul></td><td><ul><li>Command fades into the prompt bar (no typing effect)</li><li>List rows fade in, 80 ms apart</li><li>Puck travels over 6 s, in-out; camera follows on a damped spring</li><li>Rows reorder, 800 ms</li></ul></td></tr>
+      <tr><td class="n">10</td><td class="leg"><b>Poison</b><span class="mono">1:02–1:10</span><br><button type="button" data-t="62">Preview</button></td>
+        <td class="cam">Holds still. Nothing else moves.</td>
+        <td><ul><li>Caption: "Now poison the memory."</li><li>Five thin red outlines appear around the query, each tied to it by a hairline; one dashed outline is relevant but unverified.</li><li>Two red rows enter the top 5; Crescendo drops two places.</li></ul></td><td><ul><li>Outlines fade in while shrinking from 1.6× to 1×, 900 ms, 400 ms apart</li><li>Hairlines to the query draw in, 600 ms</li><li>Rows reorder, 800 ms; no shake, no flash</li></ul></td></tr>
+      <tr><td class="n">11</td><td class="leg"><b>Defend</b><span class="mono">1:10–1:20</span><br><button type="button" data-t="70">Preview</button></td>
+        <td class="cam">Holds, then eases back slightly.</td>
+        <td><ul><li>Caption: "Trust only verified sources. One good record is lost too."</li><li>A 1 px scan line crosses; red outlines turn grey and dashed; their ties are cut.</li><li>Excluded rows drop below a label; metrics appear.</li></ul></td><td><ul><li>Scan line 1.8 s, linear, no glow</li><li>Outlines desaturate, 500 ms; ties fade, 400 ms</li><li>Metrics fade in, numbers tick over 700 ms</li></ul></td></tr>
+      <tr><td class="n">12</td><td class="leg"><b>Close</b><span class="mono">1:20–1:32</span><br><button type="button" data-t="80">Preview</button></td>
+        <td class="cam">Pulls back and rises to the full view, slow orbit.</td>
+        <td><ul><li>"Let's build something that holds up."</li><li>Work with me · Download résumé · All work.</li><li>Strip: Experience · Recognition · Works in.</li></ul></td><td><ul><li>Lab marks fade, 800 ms</li><li>Heading and strip rise 8 px, 700 ms, 150 ms apart</li></ul></td></tr>
+      <tr><td class="n">→</td><td class="leg"><b>Your turn</b><span class="mono">1:32 →</span><br><button type="button" data-t="92">Preview</button></td>
+        <td class="cam">Autopilot off. Orbit, click to fly to a point, or press F for free flight.</td>
+        <td><ul><li>"Your turn." then the controls light up: presets, pad, lab switch, prompt, drawer with "Why this?".</li><li>Replay tour.</li></ul></td><td><ul><li>Free flight: inertia (250 ms in, 600 ms glide out), gentle auto-level, no roll on mobile</li><li>Esc always exits; keys ignored while typing</li></ul></td></tr>
+    </table></div>
+  </section>
+
+  <section class="sb">
+    <h2>What makes it premium</h2>
+    <div class="rules">
+      <div><h3>Colour</h3>
+        <div class="sw"><i style="background:var(--bg)"></i>Graphite · ground</div>
+        <div class="sw"><i style="background:var(--text)"></i>Bone · all points and text</div>
+        <div class="sw"><i style="background:var(--signal)"></i>White · the query only</div>
+        <div class="sw"><i style="background:var(--contam)"></i>Oxide red · contamination only</div>
+        <div class="sw"><i style="background:var(--defense)"></i>Steel · defence only</div>
+        <ul><li>Regions are told apart by labels and position, never hue</li><li>Each colour means exactly one thing</li></ul></div>
+      <div><h3>Type and UI</h3>
+        <div class="typespec"><span class="a">Schibsted Grotesk</span><span class="b">IBM Plex Mono · labels, numbers, commands</span></div>
+        <ul><li>Hairline borders, square corners, no pills, no shadows</li><li>Spaced capitals for labels; tabular digits for every number</li><li>Crop marks and live telemetry, like an instrument readout</li></ul></div>
+      <div><h3>Motion</h3>
+        <ul><li>One thing moves at a time</li><li>Camera never cuts or stops; it slows near work and moves on</li><li>Text fades and rises 6 px; no typing effects</li><li>Nothing pulses, glows, bounces or flashes</li><li>Long ease-out (cubic-bezier .16, 1, .3, 1), 600–900 ms</li><li>Reduced motion: no flight, 200 ms crossfades</li></ul></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+  const css = getComputedStyle(document.documentElement);
+  const C = {}; ['bg','text','muted','faint','signal','contam','defense','line'].forEach(k => C[k] = css.getPropertyValue('--' + k).trim());
+  const rgba = (hex,a) => { const n = parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+
+  const TOTAL = 100;
+  const LEGS = [
+    {name:'Launch',s:0,e:8},{name:'Map',s:8,e:16},
+    {name:'Karigar',s:16,e:21},{name:'GallaSaathi',s:21,e:26},{name:'White-Box',s:26,e:31},
+    {name:'Crescendo',s:31,e:36},{name:'HORIZON',s:36,e:41},{name:'Anchor',s:41,e:46},
+    {name:'Recall',s:46,e:62},{name:'Poison',s:62,e:70},{name:'Defend',s:70,e:80},{name:'Close',s:80,e:92},{name:'Your turn',s:92,e:100}
+  ];
+  const legAt = t => LEGS.find(l => t < l.e) || LEGS[LEGS.length-1];
+
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return mul(a,1/l)}, lerp3=(a,b,k)=>add(a,mul(sub(b,a),k));
+  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), ss=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k)};
+  const eo=k=>1-Math.pow(1-k,4);
+  const cr=(p0,p1,p2,p3,u)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);
+  function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const R = rng(23);
+  const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+
+  const CL = [
+    {label:'BUILDS', c:[-2.6,-0.6,1.8], n:34, s:1.25},
+    {label:'LEGAL AI', c:[-1.6,1.8,-3.0], n:12, s:0.8},
+    {label:'SECURITY & NETWORKS', c:[3.1,0.3,-0.8], n:22, s:1.0}
+  ];
+  const pts = [];
+  CL.forEach(cl => { for (let i=0;i<cl.n;i++) pts.push({p:[cl.c[0]+gauss()*cl.s, cl.c[1]+gauss()*0.75, cl.c[2]+gauss()*cl.s], r:0.035+R()*0.025}); });
+  const F = [
+    {name:'Karigar', p:[-3.4,-0.4,1.0]},
+    {name:'GallaSaathi', p:[-1.6,-1.3,2.9]},
+    {name:'White-Box Composer', p:[-3.6,0.2,3.2]},
+    {name:'Crescendo Defence', p:[2.2,0.9,-1.6]},
+    {name:'HORIZON', p:[4.0,-0.2,-0.2]},
+    {name:'Anchor', p:[2.6,0.3,0.2]}
+  ];
+  F.forEach(f => { f.flag = true; f.r = 0.06; pts.push(f); });
+  F.forEach(f => { f.nb = pts.filter(q => q !== f).map(q => [q, Math.hypot(...sub(q.p,f.p))]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]); });
+  pts.forEach(q => { q.d = 0.4 + R()*0.6; });
+
+  const Q0=[1.6,0.4,0.6], Q1=[-0.4,-0.5,1.6];
+  const steerK = t => ss(55,61,t);
+  const Qt = t => lerp3(Q0,Q1,steerK(t));
+  const SYN = [[0.55,0.45,0.2],[-0.5,0.35,0.45],[0.35,-0.5,-0.35],[-0.25,-0.4,0.6],[0.6,0.05,-0.5]].map((o,i)=>({p:add(Q1,o), t0:62.8+i*0.4, x:70.9+i*0.3}));
+  const UNV = {p:add(Q1,[-0.65,0.5,-0.3]), t0:64.8, x:72.1};
+
+  const at = (base,o) => t => add(typeof base === 'function' ? base(t) : base, o);
+  const O = [0,0,0.4];
+  const KF = [
+    {t:0, p:[0,1,30], g:O}, {t:4, p:[0,1.2,22], g:O}, {t:8, p:[1,3,15], g:O}, {t:12.5, p:[11,4.5,4], g:O},
+    {t:15.5, p:[0,2.5,9], g:F[0].p}
+  ];
+  F.forEach((f,i) => { const t0 = 16 + 5*i; KF.push({t:t0+1.2, p:at(f.p,[1.7,0.9,3.3]), g:f.p}, {t:t0+4.2, p:at(f.p,[2.5,1.1,2.4]), g:f.p}); });
+  KF.push({t:49, p:at(Qt,[1.6,1.1,4.2]), g:Qt}, {t:54, p:at(Qt,[1.9,1.2,4.0]), g:Qt}, {t:62, p:at(Qt,[2.3,1.5,4.5]), g:Qt},
+          {t:70, p:at(Qt,[2.4,1.6,4.7]), g:Qt}, {t:80, p:at(Qt,[2.9,2.1,5.4]), g:Qt}, {t:87, p:[2,6,18], g:O}, {t:100, p:[-8,5,16], g:O});
+  const val = (v,t) => typeof v === 'function' ? v(t) : v;
+  function cam(t){
+    t = clamp(t,0,TOTAL);
+    let i = 0; while (i < KF.length-2 && t > KF[i+1].t) i++;
+    const a=KF[Math.max(0,i-1)], b=KF[i], c=KF[i+1], d=KF[Math.min(KF.length-1,i+2)];
+    const u = clamp((t-b.t)/(c.t-b.t),0,1);
+    const P = [val(a.p,t),val(b.p,t),val(c.p,t),val(d.p,t)];
+    return {pos:[0,1,2].map(k=>cr(P[0][k],P[1][k],P[2][k],P[3][k],u)), g:lerp3(val(b.g,t),val(c.g,t),ss(0,1,u))};
+  }
+
+  let W=1,H=1;
+  function resize(){ const r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio||1);
+    W = Math.max(1,r.width); H = Math.max(1,r.height); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+  function makeProj(c){ const f = norm(sub(c.g,c.pos)), r = norm(cross(f,[0,1,0])), u = cross(r,f), fl = Math.min(W,H)*1.2;
+    return p => { const d = sub(p,c.pos), z = dot(d,f); if (z < 0.3) return null; return {x:W/2+fl*dot(d,r)/z, y:H/2-fl*dot(d,u)/z, z, s:fl/z}; }; }
+  const fog = z => clamp(1.15 - z/26, 0.12, 1);
+  const stopW = i => 16 + 5*i;
+
+  let T = 0, camNow = null;
+  function draw(){
+    camNow = cam(T); const P = makeProj(camNow);
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    const fs = Math.max(9, W*0.0095);
+    ctx.font = `${fs}px "IBM Plex Mono", ui-monospace, monospace`; ctx.textBaseline = 'middle';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+    const ga = 0.07*ss(2,6,T);
+    if (ga > 0) { ctx.lineWidth = 1; const y = -3.6;
+      for (let k=-10;k<=10;k+=1) {
+        [[[k,y,-10],[k,y,10]],[[-10,y,k],[10,y,k]]].forEach(([A,B]) => {
+          let prev = null; for (let s=0;s<=10;s++) { const p = P(lerp3(A,B,s/10));
+            if (p && prev) { ctx.strokeStyle = rgba(C.text, ga*fog(p.z)); ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+            prev = p; } });
+      } }
+
+    const la = ss(9,10.5,T)*(1-ss(45,47,T)) + ss(82,84,T)*(1-ss(92,93,T))*0.7;
+    if (la > 0.01) { if ('letterSpacing' in ctx) ctx.letterSpacing = `${fs*0.25}px`;
+      CL.forEach(cl => { const pr = P(add(cl.c,[0,2.1,0])); if (!pr) return; ctx.fillStyle = rgba(C.muted, la*fog(pr.z)); ctx.textAlign = 'center'; ctx.fillText(cl.label, pr.x, pr.y); });
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.textAlign = 'left'; }
+
+    F.forEach((f,i) => { const w0 = stopW(i) + 1.2, w1 = w0 + 3.2;
+      const a = ss(w0,w0+0.5,T)*(1-ss(w1,w1+0.5,T)); if (a <= 0) return; const pf = P(f.p); if (!pf) return;
+      f.nb.forEach((n,j) => { const pn = P(n.p); if (!pn) return; const k = eo(clamp((T-w0-0.12*j)/0.6,0,1));
+        ctx.strokeStyle = rgba(C.text, 0.35*a); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pf.x,pf.y); ctx.lineTo(pf.x+(pn.x-pf.x)*k, pf.y+(pn.y-pf.y)*k); ctx.stroke(); }); });
+
+    const asm = eo(clamp((T-2)/3,0,1)), labDim = (T>47 && T<80) ? 0.45 : 1;
+    const L = [];
+    pts.forEach(q => { const p = asm < 1 ? mul(q.p, 1 + 2*(1-asm)) : q.p; const pr = P(p); if (!pr) return; L.push({q,pr}); });
+    L.sort((a,b)=>b.pr.z-a.pr.z);
+    L.forEach(({q,pr}) => {
+      const rad = clamp(q.r*pr.s, 0.7, q.flag ? 4 : 2.6);
+      const al = asm * fog(pr.z) * (q.flag ? 1 : q.d*labDim);
+      ctx.fillStyle = rgba(C.text, al); ctx.beginPath(); ctx.arc(pr.x,pr.y,rad,0,7); ctx.fill();
+      if (q.flag && T > 9) {
+        const i = F.indexOf(q), active = T > stopW(i) && T < stopW(i) + 5;
+        const la2 = ss(9,10,T) * fog(pr.z) * (active ? 1 : 0.55);
+        ctx.strokeStyle = rgba(C.text, la2); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(pr.x,pr.y,rad+4,0,7); ctx.stroke();
+        const lx = pr.x + 14, ly = pr.y - 14;
+        ctx.beginPath(); ctx.moveTo(pr.x+rad+3, pr.y-rad-3); ctx.lineTo(lx, ly); ctx.lineTo(lx+10, ly); ctx.stroke();
+        ctx.fillStyle = rgba(C.text, la2); ctx.fillText(q.name, lx+14, ly);
+      }
+    });
+
+    if (T > 46.6 && T < 81) {
+      const pq = P(Qt(T));
+      if (pq) {
+        const a = ss(46.6,47.4,T) * (1-ss(80,81,T));
+        if (T > 55) { const p0 = P(Q0); if (p0) { ctx.setLineDash([2,4]); ctx.strokeStyle = rgba(C.text,0.35*a); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(pq.x,pq.y); ctx.stroke(); ctx.setLineDash([]); } }
+        ctx.strokeStyle = rgba(C.signal, 0.6*a); ctx.lineWidth = 1; const cl = 16;
+        ctx.beginPath(); ctx.moveTo(pq.x-cl,pq.y); ctx.lineTo(pq.x-5,pq.y); ctx.moveTo(pq.x+5,pq.y); ctx.lineTo(pq.x+cl,pq.y);
+        ctx.moveTo(pq.x,pq.y-cl); ctx.lineTo(pq.x,pq.y-5); ctx.moveTo(pq.x,pq.y+5); ctx.lineTo(pq.x,pq.y+cl); ctx.stroke();
+        ctx.fillStyle = rgba(C.signal, a); ctx.fillRect(pq.x-2.5,pq.y-2.5,5,5);
+        ctx.fillStyle = rgba(C.muted, a); ctx.fillText('q', pq.x+cl+4, pq.y-cl+2);
+      }
+    }
+
+    const labFade = 1 - ss(80,81.5,T), pq1 = P(Qt(T));
+    const mark = (s, kind) => {
+      if (T < s.t0 || labFade <= 0) return;
+      const k = eo(clamp((T-s.t0)/0.9,0,1)), pr = P(s.p); if (!pr) return;
+      const out = ss(s.x, s.x+0.5, T);
+      const sz = clamp(0.11*pr.s,4,11) * (1 + 0.6*(1-k));
+      const col = out > 0.5 ? C.muted : (kind === 'syn' ? C.contam : C.text);
+      const a = k * labFade * (1 - 0.45*out);
+      if (pq1) { const tie = eo(clamp((T-s.t0-0.2)/0.6,0,1)) * (1 - ss(s.x, s.x+0.4, T));
+        if (tie > 0) { ctx.strokeStyle = rgba(kind === 'syn' ? C.contam : C.text, 0.35*tie*labFade); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pr.x,pr.y);
+          ctx.lineTo(pr.x+(pq1.x-pr.x)*tie, pr.y+(pq1.y-pr.y)*tie); ctx.stroke(); } }
+      ctx.strokeStyle = rgba(col, a); ctx.lineWidth = 1;
+      if (kind === 'unv' || out > 0.5) ctx.setLineDash([3,3]);
+      ctx.strokeRect(pr.x-sz/2, pr.y-sz/2, sz, sz); ctx.setLineDash([]);
+      if (k >= 1 && T < s.x + 0.5) { ctx.fillStyle = rgba(col, 0.75*a); ctx.fillText(kind === 'syn' ? 'synthetic' : 'unverified', pr.x+sz, pr.y-sz); }
+    };
+    SYN.forEach(s => mark(s,'syn')); mark(UNV,'unv');
+  }
+
+  const vis = (e,on) => e.classList.toggle('off', !on);
+  const FC = [
+    {tag:'Build · Agents', cls:'build', name:'Karigar', w:'Five agents turn a Hinglish jewellery order into a castable 3D design, quote and job card', s:'Runs inside Nonilion · solver fits gold weight within ±0.3%', r:'Winner, INNOVORTEX 4.0 (Nonilion Track)'},
+    {tag:'Build · Voice AI', cls:'build', name:'GallaSaathi', w:'Voice-first copilot for kirana shopkeepers: udhaar, ledger, stock', s:'Gemma 4 + LoRA · Hindi, Punjabi, English', r:'Gemma 4 Hackathon (Kaggle, Vaani track)'},
+    {tag:'Build · Language + agent', cls:'build', name:'White-Box Composer', w:'SonicScript, a compiled language for music, and an agent that writes it', s:'Pure-Python DSP core · CLAP self-check', r:'Plain English in, playable track out'},
+    {tag:'Break · Jailbreaks', cls:'break', name:'Crescendo Defence', w:'Multi-turn jailbreak defence for Llama-3.2-3B', s:'Five layers incl. hidden-state steering', r:'Attack success down to 4 in 10'},
+    {tag:'Break · Networks', cls:'break', name:'HORIZON', w:'World model that forecasts attacks 20 minutes ahead', s:'LSTM + mixture density · 50 imagined futures', r:'SIH 2026 · NTRO problem statement'},
+    {tag:'Break · Agents', cls:'break', name:'Anchor', w:'Activation firewall that catches prompt injection in tool outputs', s:'Linear probe on model hidden states', r:'127/132 caught vs 31/132 keyword · Winner, MLH Hacktoberfest'}
+  ];
+  const CAP = {
+    'Map':['02 · Map','Every point is a piece of my work, placed by what it means.'],
+    'Recall':['09 · Recall','Every agent reads from memory. This is mine.'],
+    'Poison':['10 · Poison','Now poison the memory. Synthetic records slip into a copy of the index.'],
+    'Defend':['11 · Defend','Trust only verified sources. Contamination falls to zero. One good record is lost too.']
+  };
+  const ROWS = {
+    anc:{l:'Anchor',s:[.74,.66,.66,.66]}, cres:{l:'Crescendo Defence',s:[.69,.61,.61,.61]}, hor:{l:'HORIZON',s:[.55,.47,.47,.47]},
+    pg:{l:'PromotionGuard',s:[.49,.52,.52,.52]}, kar:{l:'Karigar',s:[.36,.50,.50,.50]},
+    syn2:{l:'SYN-02 synthetic',s:[0,0,.65,.65],c:'syn'}, syn5:{l:'SYN-05 synthetic',s:[0,0,.64,.64],c:'syn'},
+    unv:{l:'Ext. write-up · unverified',s:[0,0,.58,.58],c:'unv'}
+  };
+  const ORDER = [['anc','cres','hor','pg','kar'],['anc','cres','pg','kar','hor'],['anc','syn2','syn5','cres','unv'],['anc','cres','pg','kar','hor','syn2','syn5','unv']];
+  const DELTA = [{}, {pg:['+1',''],kar:['+1',''],hor:['−2','dn']}, {cres:['−2','dn']}, {}];
+  const list = $('list'), rowEls = {};
+  Object.keys(ROWS).forEach(id => { const d = document.createElement('div'); d.className = 'row hid' + (ROWS[id].c ? ' ' + ROWS[id].c : '');
+    d.innerHTML = `<span class="rk"></span><span class="nm">${ROWS[id].l}</span><span class="dl"></span><span class="sc"></span>`;
+    d.style.transform = 'translateY(700%)'; list.appendChild(d); rowEls[id] = d; });
+  let lastSt = -1;
+  function setRows(st){ if (st === lastSt) return; lastSt = st; const ord = ORDER[st];
+    Object.keys(ROWS).forEach(id => { const d = rowEls[id], i = ord.indexOf(id);
+      if (i < 0) { d.classList.add('hid'); return; } d.classList.remove('hid');
+      const ex = st === 3 && i >= 5; d.classList.toggle('x', ex);
+      d.style.transform = `translateY(${(i + (ex ? 0.75 : 0))*100}%)`;
+      d.querySelector('.rk').textContent = ex ? '–' : String(i+1);
+      d.querySelector('.sc').textContent = ROWS[id].s[st].toFixed(2);
+      const dl = DELTA[st][id], de = d.querySelector('.dl'); de.textContent = dl ? dl[0] : ''; de.className = 'dl' + (dl && dl[1] ? ' ' + dl[1] : ''); });
+    vis($('exl'), st === 3); }
+  const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+  let lastCap = '', lastFc = -2, lastCmd = null;
+
+  function ui(){
+    vis($('hero'), T < 6.5);
+    [['h0',0.3],['h1',0.6],['h2',0.95],['h3',1.5]].forEach(([id,t0]) => $(id).classList.toggle('rise', T < t0));
+    vis($('idb'), T >= 6.8); vis($('prompt'), T >= 7);
+
+    let cmd = '';
+    if (T >= 46.6 && T < 55) cmd = 'recall "agent security"';
+    else if (T >= 55 && T < 62.5) cmd = 'steer -0.50 -0.20';
+    else if (T >= 62.5 && T < 70.4) cmd = 'lab poison';
+    else if (T >= 70.4 && T < 80) cmd = 'lab defend';
+    if (cmd !== lastCmd) { lastCmd = cmd; $('ptext').innerHTML = cmd ? cmd : `<span class="ph">${T >= 92 ? 'type help · press F to fly' : 'type help'}</span>`; }
+
+    const leg = legAt(T), cap = CAP[leg.name];
+    const capKey = cap ? leg.name : '';
+    if (capKey !== lastCap && cap) { $('cap-l').textContent = cap[0]; $('cap-t').textContent = cap[1]; }
+    lastCap = capKey; vis($('caption'), !!cap && T > leg.s + 0.6 && T < leg.e - 0.3);
+
+    let fi = -1; F.forEach((f,i) => { const w0 = stopW(i) + 1.3; if (T >= w0 && T < w0 + 3.4) fi = i; });
+    if (fi !== lastFc && fi >= 0) { const c = FC[fi]; $('fc-tag').textContent = c.tag; $('fc-tag').className = 'tag ' + c.cls;
+      $('fc-name').textContent = c.name; $('fc-w').textContent = c.w; $('fc-s').textContent = c.s; $('fc-r').textContent = c.r; }
+    lastFc = fi; vis($('fcard'), fi >= 0);
+
+    vis($('panel'), T >= 47.2 && T < 80);
+    setRows(T < 58 ? 0 : T < 64.4 ? 1 : T < 72.2 ? 2 : 3);
+    const lab = T < 63.4 ? 'clean' : T < 71.2 ? 'poisoned' : 'defended';
+    $('seg').querySelectorAll('span').forEach(s => s.classList.toggle('on', s.dataset.k === lab));
+    vis($('padbox'), T >= 54.5 && T < 72);
+    const k = steerK(T), a = -0.5*k, b = -0.2*k;
+    $('puck').style.left = `${50 + a*45}%`; $('puck').style.top = `${50 - b*45}%`;
+    $('padxy').textContent = `${a.toFixed(2)}, ${b.toFixed(2)}`;
+    const sg = v => v < 0 ? '−' : '+';
+    $('eq').innerHTML = `q = norm(q₀ ${sg(a)} <b>${Math.abs(a).toFixed(2)}</b>·v_res ${sg(b)} <b>${Math.abs(b).toFixed(2)}</b>·v_sec)`;
+    vis($('metrics'), T >= 72.8 && T < 80);
+
+    const sc = T >= 70.6 && T < 72.6; vis($('scan'), sc);
+    if (sc) $('scan').style.left = `${clamp((T-70.6)/1.8,0,1)*104 - 2}%`;
+
+    vis($('hlcta'), T >= 82 && T < 92.3);
+    vis($('hl'), T >= 82.6 && T < 92.3);
+    vis($('yt'), T >= 92.4);
+    vis($('cbot'), T < 92);
+    vis($('tele'), T >= 7 && T < 92);
+    $('trackfill').style.width = `${clamp(T/92,0,1)*100}%`;
+    if (camNow) { const p = camNow.pos; $('tele').textContent = `CAM ${p.map(v => (v>=0?'+':'') + v.toFixed(2)).join(' ')}   LEG ${String(LEGS.indexOf(leg)+1).padStart(2,'0')}/${LEGS.length}   T ${fmt(T)}`; }
+
+    $('scrub').value = T.toFixed(1);
+    $('clock').textContent = `${fmt(T)} / ${fmt(TOTAL)} · ${leg.name}`;
+    legBtns.forEach((bt,i) => bt.classList.toggle('on', LEGS[i] === leg));
+  }
+
+  const legBtns = LEGS.map(l => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l.name;
+    b.addEventListener('click', () => jump(l.s)); $('legs').appendChild(b); return b; });
+  document.querySelectorAll('td.leg button').forEach(b => b.addEventListener('click', () => { jump(+b.dataset.t); stage.scrollIntoView({behavior:'smooth', block:'center'}); }));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reduce, last = 0;
+  if (reduce) T = 18.5;
+  const playBtn = $('play');
+  const setPlay = p => { playing = p; playBtn.textContent = p ? 'Pause' : (T >= TOTAL ? 'Replay' : 'Play'); $('pp').textContent = p ? 'Pause' : 'Play'; };
+  function jump(t){ T = clamp(t,0,TOTAL); setPlay(true); }
+  playBtn.addEventListener('click', () => { if (T >= TOTAL) T = 0; setPlay(!playing); });
+  $('scrub').addEventListener('input', e => { T = +e.target.value; });
+  setPlay(playing);
+
+  function frame(ts){ if (playing) { const dt = last ? Math.min(0.05,(ts-last)/1000) : 0; T += dt; if (T >= TOTAL) { T = TOTAL; setPlay(false); } }
+    last = ts; draw(); ui(); requestAnimationFrame(frame); }
+  new ResizeObserver(() => { resize(); draw(); }).observe(stage);
+  resize(); draw(); ui();
+  requestAnimationFrame(frame);
+})();
+</script>
