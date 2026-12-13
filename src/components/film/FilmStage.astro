@@ -16,7 +16,7 @@ const { acts } = Astro.props;
 </a>
 <div class="film-root" data-film-root hidden>
   <div class="stage" data-stage>
-    <canvas class="ambient" data-ambient width="192" height="80" aria-hidden="true"></canvas>
+    <canvas class="ambient" data-ambient width="32" height="14" aria-hidden="true"></canvas>
     <div class="frame" data-frame>
       <img class="wait" data-film-wait alt="" hidden />
     </div>
@@ -107,11 +107,12 @@ const { acts } = Astro.props;
     opacity: 0;
   }
   /* The scene behind a pushed-in frame: the same picture, blurred and dimmed, so the band never
-     goes black around the screen in focus. */
+     goes black around the screen in focus. Cheap on purpose (2026-12-13): a 32x14 canvas scaled up
+     is its own blur, and mount.ts dims it in the canvas. A CSS blur filter here re-blurred the whole
+     screen on every seek (24% of frames over 25 ms while scrolling). */
   .ambient {
     position: absolute;
     transform: scale(1.12);
-    filter: blur(24px) brightness(0.68) saturate(1.1);
     opacity: 0;
   }
   .overlay {

@@ -92,19 +92,6 @@ test('turning the film on moves nothing on screen (CLS under 0.1)', async ({ pag
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02);
 });
 
-test('Acts II and III download only once the visitor scrolls', async ({ page }) => {
-  const asked: string[] = [];
-  page.on('request', (r) => asked.push(r.url()));
-  await filmOn(page);
-  await expect
-    .poll(() => page.locator('video[data-act-video="1"]').evaluate((v: HTMLVideoElement) => v.readyState))
-    .toBeGreaterThanOrEqual(2);
-  await page.waitForTimeout(1000);
-  expect(asked.some((u) => /act[23]\.mp4/.test(u))).toBe(false);
-  await page.mouse.wheel(0, 400);
-  await expect.poll(() => asked.filter((u) => /act[23]\.mp4/.test(u)).length).toBe(2);
-});
-
 test("each act's heading stays up from the act's start to its end", async ({ page }) => {
   await filmOn(page);
   const cap = (n: number) => page.locator(`[data-cap-act="${n}"]`);
@@ -151,6 +138,72 @@ test('around a pushed-in screen the band shows the scene, blurred, not black', a
     return s / (d.length / 4) / 3;
   });
   expect(mean).toBeGreaterThan(20);
+});
+
+test('the ambient glow is cheap: a tiny canvas scaled up, no CSS blur filter (laptop jitter, 2026-12-13)', async ({
+  page,
+}) => {
+  await filmOn(page);
+  const amb = page.locator('[data-ambient]');
+  expect(await amb.evaluate((c) => getComputedStyle(c).filter)).toBe('none');
+  expect(await amb.evaluate((c: HTMLCanvasElement) => c.width)).toBeLessThanOrEqual(48);
+});
+
+test('acts II and III load into memory right after Act I, without waiting for a scroll', async ({ page }) => {
+  await filmOn(page);
+  for (const n of [2, 3])
+    await expect
+      .poll(
+        () => page.locator(`video[data-act-video="${n}"]`).evaluate((v: HTMLVideoElement) => v.currentSrc),
+        {
+          timeout: 30_000,
+        },
+      )
+      .toMatch(/^blob:/);
+});
+
+test('the ambient glow costs no smoothness while scrolling (laptop jitter, 2026-12-13)', async ({ page }) => {
+  // Same scroll twice, glow shown then hidden: machine load hits both runs alike, the glow's own cost
+  // is the difference. Before the fix: 23.7% of frames over 25 ms with it, 0.3% without.
+  test.setTimeout(180_000);
+  await filmOn(page);
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll<HTMLVideoElement>('video[data-act-video]')].every(
+        (v) => v.currentSrc.startsWith('blob:') && v.readyState >= 2,
+      ),
+    null,
+    { timeout: 60_000 },
+  );
+  await page.mouse.move(700, 450);
+  const slowWhileScrolling = async (dy: number) => {
+    await page.evaluate(() => {
+      const w = window as unknown as { __t: number[]; __on: boolean };
+      w.__t = [];
+      w.__on = true;
+      let last = performance.now();
+      const f = (t: number) => {
+        w.__t.push(t - last);
+        last = t;
+        if (w.__on) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    for (let i = 0; i < 200; i++) {
+      await page.mouse.wheel(0, dy);
+      await page.waitForTimeout(16);
+    }
+    const t = await page.evaluate(() => {
+      const w = window as unknown as { __t: number[]; __on: boolean };
+      w.__on = false;
+      return w.__t.slice(5);
+    });
+    return t.filter((x) => x > 25).length / t.length;
+  };
+  const shown = await slowWhileScrolling(40);
+  await page.locator('[data-ambient]').evaluate((c: HTMLElement) => (c.style.display = 'none'));
+  const hidden = await slowWhileScrolling(-40);
+  expect(shown - hidden).toBeLessThan(0.05);
 });
 
 test('acts play from memory, so scroll seeks never wait on the network', async ({ page }) => {

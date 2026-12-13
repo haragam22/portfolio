@@ -4,6 +4,11 @@
  * jumps. The card under the picture names what is on screen; a tap on the picture at a project, or
  * "Read the write-up", opens the drawer full width. Visitors who get the wide-screen film, reduced
  * motion or no JS never see this.
+ *
+ * Since 2026-12-13 (owner) the player is a full-screen dialog opened by "View in 3D" under the title;
+ * the phone home stays the normal page. The page behind is locked while it is open; Close, Esc and the
+ * phone's Back button all leave it where the visitor was. A step asked while an act is still loading
+ * shows "Loading the film…" and further taps wait for it (they used to queue extra steps).
  */
 import film from '../../data/film.json';
 import { mountSound } from './soundSwitch';
@@ -22,20 +27,39 @@ export function canPhone(): boolean {
 
 export function mountPhone(): void {
   const root = document.documentElement;
-  const sec = document.querySelector<HTMLElement>('[data-phone]');
+  const sec = document.querySelector<HTMLDialogElement>('dialog[data-phone]');
+  const launch = document.querySelector<HTMLElement>('[data-phone-launch]');
+  const openBtn = launch?.querySelector<HTMLButtonElement>('[data-phone-open]');
   if (!sec || !canPhone()) return;
   const q = <T extends HTMLElement>(s: string) => sec.querySelector<T>(s);
   const pic = q<HTMLElement>('[data-phone-picture]');
   const kind = q<HTMLElement>('[data-phone-kind]');
   const title = q<HTMLElement>('[data-phone-title]');
   const line = q<HTMLElement>('[data-phone-line]');
+  const status = q<HTMLElement>('[data-phone-status]');
+  const closeBtn = q<HTMLButtonElement>('[data-phone-close]');
   const slot = q<HTMLElement>('[data-phone-read-slot]');
   const prev = q<HTMLButtonElement>('[data-phone-prev]');
   const next = q<HTMLButtonElement>('[data-phone-next]');
   const list = sec.querySelector<HTMLSelectElement>('[data-phone-chapters]');
   const videos = [...sec.querySelectorAll<HTMLVideoElement>('video[data-phone-video]')];
   const drawer = mountDrawer();
-  if (!pic || !kind || !title || !line || !slot || !prev || !next || !list || !videos.length || !drawer)
+  if (
+    !pic ||
+    !kind ||
+    !title ||
+    !line ||
+    !status ||
+    !slot ||
+    !prev ||
+    !next ||
+    !list ||
+    !videos.length ||
+    !drawer ||
+    !launch ||
+    !openBtn ||
+    !closeBtn
+  )
     return;
 
   const srcOf = (n: number) => `/film/phone/act${n}.mp4`;
@@ -49,7 +73,8 @@ export function mountPhone(): void {
     return v;
   };
   const fail = () => {
-    sec.hidden = true;
+    if (sec.open) sec.close();
+    launch.hidden = true;
     root.dataset.film = 'off';
   };
   videos[0]?.addEventListener('error', fail);
@@ -125,6 +150,12 @@ export function mountPhone(): void {
     raf = requestAnimationFrame(watch);
   };
 
+  const loading = (on: boolean) => {
+    if (on) sec.dataset.loading = '1';
+    else delete sec.dataset.loading;
+    status.textContent = on ? 'Loading the film…' : '';
+  };
+
   const run = (): void => {
     cancelAnimationFrame(raf);
     const leg = legs[0];
@@ -133,8 +164,16 @@ export function mountPhone(): void {
     if (!v) return arrive();
     show(leg.act);
     if (v.readyState < 1) {
-      // Not loaded yet (an act reached by a jump): seek and go on once it knows its length.
-      v.addEventListener('loadedmetadata', () => run(), { once: true });
+      // Not loaded yet: say so, and go on once it knows its length. Taps meanwhile wait (see go).
+      loading(true);
+      v.addEventListener(
+        'loadedmetadata',
+        () => {
+          loading(false);
+          run();
+        },
+        { once: true },
+      );
       return;
     }
     if (Math.abs(v.currentTime - leg.from) > 0.05) v.currentTime = leg.from;
@@ -150,6 +189,7 @@ export function mountPhone(): void {
 
   /** Play forward to stop i (Next, swipe), or cut straight to it (chapter list, Previous). */
   const go = (i: number, cut = false) => {
+    if (sec.dataset.loading === '1') return;
     const to = stops[Math.max(0, Math.min(stops.length - 1, i))];
     if (!to) return;
     idx = stops.indexOf(to);
@@ -184,7 +224,31 @@ export function mountPhone(): void {
     }
   });
 
-  sec.hidden = false;
+  // Full-screen mode. History gets one entry while it is open, so the phone's Back button closes it.
+  const STATE = 'avyakt-3d';
+  const openFilm = () => {
+    if (sec.open) return;
+    root.dataset.phone3d = '';
+    sec.showModal();
+    history.pushState({ [STATE]: true }, '');
+    next.focus();
+    want(1);
+  };
+  sec.addEventListener('close', () => {
+    cancelAnimationFrame(raf);
+    videos.forEach((v) => v.pause());
+    sec.dataset.playing = '0';
+    delete root.dataset.phone3d;
+    openBtn.focus();
+    if ((history.state as Record<string, unknown> | null)?.[STATE]) history.back();
+  });
+  addEventListener('popstate', () => {
+    if (sec.open) sec.close();
+  });
+  openBtn.addEventListener('click', openFilm);
+  closeBtn.addEventListener('click', () => sec.close());
+
+  launch.hidden = false;
   root.dataset.film = 'phone';
   const first = stops[0];
   if (first) card(first);

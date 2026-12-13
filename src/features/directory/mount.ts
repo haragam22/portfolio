@@ -40,6 +40,9 @@ export function mountDirectory(root: Document = document): void {
   const apply = (q: DirQuery, push: boolean) => {
     const shown = new Set(filterItems(rows, q).map((r) => r.id));
     for (const r of rows) r.el.hidden = !shown.has(r.id);
+    // A level (Flagship, Research, Archive) with nothing left after the filter hides its heading too.
+    for (const t of list.querySelectorAll<HTMLElement>('[data-tier]'))
+      t.hidden = ![...t.querySelectorAll<HTMLElement>('li[data-id]')].some((li) => !li.hidden);
     count.textContent = `${shown.size} ${shown.size === 1 ? 'project' : 'projects'}`;
     empty.hidden = shown.size > 0;
     if (push) {

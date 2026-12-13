@@ -550,3 +550,27 @@ sloplint rule 62 ("caption hidden at rest") is answered by the `<noscript>` styl
 **Decision.** Owner wants to test the site with the real screens now, without the ≈3–8 h render. `film/patch_screens.py` warps each capture (`film/assets/screens/<id>-screen.png`) onto the existing frames using the per-frame screen corners already in `film/act<n>/meta.json` (the outlines use the same data), with a per-act colour curve (lift + gain × src^gamma per channel) fitted by least squares to the nine Blender preview renders (RMS 0.03–0.07) and the shader's scanlines. Output in git-ignored `film/patched/`; `film/act<n>/` is untouched, so the later full render still renders every frame. `encode.py --src film/patched` encodes it. Act II's CRF goes 31 → 32 (9.53 MB → 8.66 MB, under its 9 MiB budget). Awards: VisionX → Devlens, SmoothSwipe → a blockchain project (owner).
 
 **Alternatives.** Re-render only the screen-visible frames in Blender (hours, still a render); composite on the page in WebGL/CSS over the video (new runtime code for a temporary preview).
+
+## 2026-12-13 — Host on Render (owner's call), config generated from the Cloudflare files
+
+**Decision.** Owner moves hosting from Cloudflare Workers to Render, expecting it to be smoother; advised that the film's smoothness is decided in the browser (video decode and seeking) and that Cloudflare's network is usually faster, owner chose Render anyway. `render.yaml` (Blueprint: static site, `npm ci && npm run build`, publish `./dist`, `PUBLIC_WEB3FORMS_KEY` as an unsynced secret) is generated from `public/_headers` and `public/_redirects` by `node scripts/render-yaml.ts`, so the CSP, security headers, cache rules and 301s stay one source; `tests/unit/renderConfig.test.ts` fails if it drifts. `assertFormKey` also guards Render builds (`RENDER=true`). `wrangler.jsonc` stays so the Cloudflare deploy keeps working until the owner switches DNS. Not verified until the first Render deploy: that Render serves `404.html` for unknown paths.
+
+**Alternatives.** Stay on Cloudflare (recommended, declined); hand-written `render.yaml` (drifts from `_headers`).
+
+## 2026-12-13 — /work in three levels, Anchor first
+
+**Decision.** `/work` groups every project into Flagship engineering (Anchor, Karigar, SonicScript), Research and advanced systems (Crescendo Defence, HORIZON, Thermal edge enhancement, Devlens) and The archive (all others, write-ups first), from `src/data/tiers.ts`. Nothing is removed. Anchor leads, fixed, matching the ML-security positioning (owner chose fixed over a role switch or per-résumé links). Filters still work across levels; a level with nothing left hides its heading. The film's order is unchanged (it is rendered).
+
+**Alternatives.** An "AI security / Agentic AI" switch; `?for=security|agents` links from each résumé.
+
+## 2026-12-13 — Phones: the film moves into a full-screen "View in 3D" mode
+
+**Decision.** Owner: on phones taps needed 2–3 tries and the film felt jittery inside the scrolling page. The phone home is now the normal page (title still, then a "View in 3D" button, then the stills, credits and actions, so the résumé and every project are reachable without the film). The player is a native `<dialog>` opened with `showModal()`: full screen (`100%` of the viewport, safe-area padding), picture on top and card plus controls at the bottom (landscape: beside the picture), the page behind locked (`html[data-phone-3d] { overflow: hidden }`) and inert. Close, Esc and the phone's Back button (one history entry while open) leave it where the visitor was. Controls use `touch-action: manipulation` (no double-tap-zoom wait) and are ≥ 44 px. A step asked while an act is still loading shows "Loading the film…" and further taps wait (they used to queue extra steps, which read as "it needs several taps"). Music hushes while the mode is closed.
+
+**Alternatives.** Keep the inline player and only fix taps (the page scroll still competes with swipes); a separate `/film` page (a page load and a lost scroll position).
+
+## 2026-12-13 — Desktop jitter: the ambient glow's CSS blur; all acts preloaded
+
+**Decision.** Measured in Chromium (1440×900, scripted wheel scroll, rAF intervals): 23.7 % of frames over 25 ms with the ambient glow, 0.3 % with it hidden. Cause: the glow canvas (192×80, scaled to the band) carried `filter: blur(24px) brightness(0.68) saturate(1.1)`, so the whole band was re-blurred on every seek. Now a 32×14 canvas scaled up (its own blur), dimmed inside the canvas (a translucent black fill), no CSS filter: 0.4 % slow frames with the glow kept. Acts II and III now start loading into memory (blobs) as soon as Act I has a frame, not at the first scroll (owner: everything preloaded). Tests: `film.spec.ts` (no CSS filter, small canvas; acts II/III become blobs without a scroll; glow shown vs hidden within 5 points of slow frames while scrolling; the old "II/III only after a scroll" test retired).
+
+**Alternatives.** Throttle the glow's redraws (still a full-band blur per redraw); drop the glow (the band goes black around a pushed-in screen); keep loading on scroll (an early scroll into Act II could wait on the network).

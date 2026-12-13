@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { getProjects } from '../../lib/projects';
 import { DOMAINS, DOMAIN_IDS } from '../../lib/site';
 import { LISTED } from '../../data/directory';
+import { TIERS, tierOf, orderInTier } from '../../data/tiers';
 
 const projects = await getProjects();
 // Write-ups first (they open as pages), then every other project in content.md (GitHub links).
@@ -23,6 +24,9 @@ const rows = [
   })),
   ...LISTED.map((p) => ({ ...p, period: '', page: null, text: [p.title, p.oneLiner].join(' ') })),
 ];
+// Grouped into the three levels (src/data/tiers.ts); named projects in their order, the rest as listed.
+const rank = (id: string) => Math.min(orderInTier(id), 1e9);
+const byTier = (t: string) => rows.filter((p) => tierOf(p.id) === t).sort((a, b) => rank(a.id) - rank(b.id));
 const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
 ---
 
@@ -97,45 +101,53 @@ const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
       <span class="num">{rows.length}</span> projects
     </p>
 
-    <ol class="list" data-dir-list>
-      {rows.map((p) => (
-        <li
-          data-id={p.id}
-          data-title={p.title}
-          data-side={p.side}
-          data-domain={p.domain}
-          data-text={p.text.toLowerCase()}
-        >
-          <div class="row">
-            {p.page ? (
-              <a class="title" href={p.page}>
-                {p.title}
-              </a>
-            ) : (
-              <span class="title plain">{p.title}</span>
-            )}
-            <span class="one">{p.oneLiner}</span>
-            <span class="tags">
-              <span>{p.side === 'build' ? 'Build' : 'Break'}</span>
-              <span>{DOMAINS[p.domain]}</span>
-              {p.period && <span class="num">{p.period}</span>}
-            </span>
-            <span class="links">
-              {p.github && (
-                <a href={p.github} rel="noopener noreferrer">
-                  GitHub
-                </a>
-              )}
-              {p.live && (
-                <a href={p.live} rel="noopener noreferrer">
-                  Live
-                </a>
-              )}
-            </span>
-          </div>
-        </li>
+    <div class="tiers" data-dir-list>
+      {TIERS.map((t) => (
+        <section class="tier" data-tier={t.id} aria-labelledby={`tier-${t.id}`}>
+          <h2 id={`tier-${t.id}`}>{t.title}</h2>
+          <p class="muted tier-line">{t.line}</p>
+          <ol class="list">
+            {byTier(t.id).map((p) => (
+              <li
+                data-id={p.id}
+                data-title={p.title}
+                data-side={p.side}
+                data-domain={p.domain}
+                data-text={p.text.toLowerCase()}
+              >
+                <div class="row">
+                  {p.page ? (
+                    <a class="title" href={p.page}>
+                      {p.title}
+                    </a>
+                  ) : (
+                    <span class="title plain">{p.title}</span>
+                  )}
+                  <span class="one">{p.oneLiner}</span>
+                  <span class="tags">
+                    <span>{p.side === 'build' ? 'Build' : 'Break'}</span>
+                    <span>{DOMAINS[p.domain]}</span>
+                    {p.period && <span class="num">{p.period}</span>}
+                  </span>
+                  <span class="links">
+                    {p.github && (
+                      <a href={p.github} rel="noopener noreferrer">
+                        GitHub
+                      </a>
+                    )}
+                    {p.live && (
+                      <a href={p.live} rel="noopener noreferrer">
+                        Live
+                      </a>
+                    )}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       ))}
-    </ol>
+    </div>
     <p class="empty" data-dir-empty hidden>
       Nothing matches. <a href="/work">Clear the filters</a>
     </p>
@@ -160,6 +172,16 @@ const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
     font-size: var(--fs-xl);
     line-height: var(--lh-tight);
     letter-spacing: -0.01em;
+  }
+  .tier {
+    margin-top: var(--space-6);
+  }
+  .tier h2 {
+    font-size: var(--fs-lg);
+    line-height: var(--lh-tight);
+  }
+  .tier-line {
+    margin-top: var(--space-1);
   }
   .filters {
     display: grid;

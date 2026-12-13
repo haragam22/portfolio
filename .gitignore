@@ -53,3 +53,6 @@ film/fly/
 
 # Screen-patched preview frames (film/patch_screens.py)
 film/patched/
+film/prev-*/
+film/render_act*.log
+film/render_done.txt

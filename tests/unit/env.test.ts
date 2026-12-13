@@ -24,3 +24,10 @@ describe('assertFormKey', () => {
     expect(() => assertFormKey({})).not.toThrow();
   });
 });
+
+describe('assertFormKey on Render', () => {
+  it('throws on Render (RENDER=true) when the key is missing', () => {
+    expect(() => assertFormKey({ RENDER: 'true' })).toThrow(/PUBLIC_WEB3FORMS_KEY/);
+    expect(() => assertFormKey({ RENDER: 'true', PUBLIC_WEB3FORMS_KEY: 'abc' })).not.toThrow();
+  });
+});

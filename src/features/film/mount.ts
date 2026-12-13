@@ -90,6 +90,17 @@ export function mountFilm(): void {
   const frameEl = q<HTMLElement>('[data-frame]');
   const ambient = q<HTMLCanvasElement>('[data-ambient]');
   const amb = ambient?.getContext('2d') ?? null;
+  // The ambient glow: the frame drawn into a tiny canvas (scaling it up blurs it), dimmed in place.
+  const dim = getComputedStyle(document.documentElement).getPropertyValue('--bars').trim();
+  const drawAmbient = (v: HTMLVideoElement) => {
+    if (!amb || !ambient) return;
+    amb.drawImage(v, 0, 0, ambient.width, ambient.height);
+    if (!dim) return;
+    amb.globalAlpha = 0.32; // about the old brightness(0.68), in the canvas instead of a CSS filter
+    amb.fillStyle = dim;
+    amb.fillRect(0, 0, ambient.width, ambient.height);
+    amb.globalAlpha = 1;
+  };
   const svg = q<SVGSVGElement>('[data-outline]');
   const hotsEl = q<HTMLElement>('[data-hots]');
   const brief = q<HTMLElement>('[data-brief]');
@@ -132,7 +143,7 @@ export function mountFilm(): void {
     v.tabIndex = -1;
     v.addEventListener('seeked', () => {
       shown[a.n] = v.currentTime;
-      if (a.n === drawnAct && amb && ambient) amb.drawImage(v, 0, 0, ambient.width, ambient.height);
+      if (a.n === drawnAct) drawAmbient(v);
     });
     v.addEventListener('loadeddata', () => (shown[a.n] ??= v.currentTime));
     frameEl.append(v);
@@ -184,9 +195,10 @@ export function mountFilm(): void {
     });
   });
   videos[0]?.addEventListener('loadeddata', () => {
-    if (amb && ambient && videos[0]) amb.drawImage(videos[0], 0, 0, ambient.width, ambient.height);
+    if (videos[0]) drawAmbient(videos[0]);
   });
-  // Acts II and III (≈ 16 MB) only once the visitor starts moving through the film.
+  // Acts II and III (≈ 16 MB) go into memory as soon as Act I can show a frame (owner 2026-12-13:
+  // everything preloaded), or at the first scroll if that comes sooner.
   let more = false;
   const loadMore = () => {
     if (more) return;
@@ -195,6 +207,7 @@ export function mountFilm(): void {
     load(3);
   };
   addEventListener('scroll', loadMore, { passive: true, once: true });
+  videos[0]?.addEventListener('loadeddata', loadMore, { once: true });
   load(1);
 
   // Hotspots: one per screen and artifact, a link for written projects.

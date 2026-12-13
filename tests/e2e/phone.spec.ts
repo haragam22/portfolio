@@ -1,5 +1,7 @@
 // The phone film (F3b, spec §5.7): a 4:3 chapter player. Each step plays forward to the next stop and
-// holds; the card sits below the picture; the write-up opens full width.
+// holds; the card sits below the picture; the write-up opens full width. Since 2026-12-13 (owner) it
+// lives in a full-screen "View in 3D" mode with the controls at the bottom; the phone home is the
+// normal page.
 import { devices, expect, test, type Page } from '@playwright/test';
 
 /** A device's emulation settings without its browser choice (these run in the Chromium project). */
@@ -16,14 +18,21 @@ const paused = (page: Page) =>
     return v ? v.paused : null;
   });
 
+/** The phone home: wait for the player to be set up, then open the full-screen 3D mode. */
+const open3d = async (page: Page) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+  await page.getByRole('button', { name: 'View in 3D' }).click();
+  await expect(page.locator('[data-phone]')).toBeVisible();
+};
+
 for (const [name, d] of Object.entries(phones)) {
   test.describe(name, () => {
     test.use({ ...d, reducedMotion: 'no-preference' });
     test.describe.configure({ timeout: 90_000 });
 
     test('the chapter player replaces the scrubbed film, the card below the picture', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      await open3d(page);
       const pic = page.locator('[data-phone-picture]');
       const card = page.locator('[data-phone-card]');
       await expect(pic).toBeVisible();
@@ -37,8 +46,7 @@ for (const [name, d] of Object.entries(phones)) {
     });
 
     test('Next plays to the next project and holds there', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      await open3d(page);
       await page.locator('[data-phone-next]').click();
       await expect.poll(() => paused(page)).toBe(false);
       await expect(page.locator('[data-phone-card] h2')).toHaveText('DEEPSIGHT', { timeout: 30_000 });
@@ -46,8 +54,7 @@ for (const [name, d] of Object.entries(phones)) {
     });
 
     test('Next again while playing goes on to the following stop; Previous cuts back', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      await open3d(page);
       await page.locator('[data-phone-next]').click();
       await page.locator('[data-phone-next]').click();
       await expect(page.locator('[data-phone-card] h2')).toHaveText('Jal Drishti', { timeout: 40_000 });
@@ -59,8 +66,7 @@ for (const [name, d] of Object.entries(phones)) {
     test('the chapter list jumps to a project; its write-up opens full width; Esc returns focus', async ({
       page,
     }) => {
-      await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      await open3d(page);
       await page.locator('[data-phone-chapters]').selectOption('anchor');
       await expect(page.locator('[data-phone-card] h2')).toHaveText('Anchor', { timeout: 30_000 });
       const read = page.locator('[data-phone-card] [data-phone-read]');
@@ -75,8 +81,7 @@ for (const [name, d] of Object.entries(phones)) {
     });
 
     test('a swipe left on the picture steps forward', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      await open3d(page);
       const pic = page.locator('[data-phone-picture]');
       const b = await pic.boundingBox();
       if (!b) throw new Error('no picture');
@@ -100,12 +105,12 @@ for (const [name, d] of Object.entries(phones)) {
 test.describe('phone, edges', () => {
   test.use({ ...emulate('Pixel 7'), reducedMotion: 'no-preference' });
 
-  test('landscape phones get the chapter player too, picture within the screen height', async ({ page }) => {
+  test('landscape phones get the 3D mode too: picture and controls within the screen', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+    await open3d(page);
     const p = await page.locator('[data-phone-picture]').boundingBox();
-    expect(p?.height ?? 999).toBeLessThanOrEqual(390 * 0.72);
+    expect(p?.height ?? 999).toBeLessThanOrEqual(390);
+    await expect(page.locator('[data-phone-next]')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
@@ -130,8 +135,7 @@ test.describe('phone, edges', () => {
     page.on('request', (r) => {
       if (r.url().includes('/audio/')) audio.push(new URL(r.url()).pathname);
     });
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+    await open3d(page);
     const btn = page.locator('[data-phone] [data-sound-switch]');
     await expect(btn).toHaveText('Music');
     expect(audio).toEqual([]);
@@ -148,6 +152,7 @@ test.describe('phone, edges', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-film', 'off');
     await expect(page.locator('[data-phone]')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'View in 3D' })).toBeHidden();
     await expect(page.locator('[data-stills]')).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -159,5 +164,103 @@ test.describe('phone, edges', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-film', 'off');
     expect(asked.some((u) => u.endsWith('.mp4'))).toBe(false);
+  });
+
+  test('the phone home is the normal page: projects visible, View in 3D under the title, film closed', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+    const launch = page.getByRole('button', { name: 'View in 3D' });
+    await expect(launch).toBeVisible();
+    const t = await page.locator('.title').boundingBox();
+    const l = await launch.boundingBox();
+    expect((l?.y ?? 0) + 1).toBeGreaterThanOrEqual((t?.y ?? 0) + (t?.height ?? 0) - 1);
+    await expect(page.locator('[data-phone]')).toBeHidden();
+    await expect(page.locator('[data-stills]')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download résumé' }).first()).toBeAttached();
+    for (const w of [360, 390, 430]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(w)).toBe(
+        true,
+      );
+    }
+  });
+
+  test('View in 3D covers the screen with the controls at the bottom and locks the page behind', async ({
+    page,
+  }) => {
+    await open3d(page);
+    const vp = page.viewportSize() ?? { width: 0, height: 0 };
+    const box = await page.locator('[data-phone]').boundingBox();
+    expect(box?.x).toBe(0);
+    expect(box?.y).toBe(0);
+    expect(box?.width).toBeCloseTo(vp.width, 0);
+    expect(box?.height).toBeCloseTo(vp.height, 0);
+    const controls = await page.locator('[data-phone] .controls').boundingBox();
+    expect((controls?.y ?? 0) + (controls?.height ?? 0)).toBeGreaterThan(vp.height - 120);
+    await expect(page.locator('[data-phone-next]')).toBeInViewport({ ratio: 1 });
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  });
+
+  test('Close and the Back button both leave 3D mode where the visitor was', async ({ page }) => {
+    await open3d(page);
+    await page.getByRole('button', { name: 'Close the 3D film' }).click();
+    await expect(page.locator('[data-phone]')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'View in 3D' })).toBeFocused();
+    await page.evaluate(() => scrollTo(0, 400));
+    const y = await page.evaluate(() => scrollY);
+    await page.getByRole('button', { name: 'View in 3D' }).click();
+    await expect(page.locator('[data-phone]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('[data-phone]')).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(2);
+  });
+
+  test('controls answer the first tap: no double-tap zoom wait, 44 px targets', async ({ page }) => {
+    await open3d(page);
+    for (const sel of [
+      '[data-phone-prev]',
+      '[data-phone-next]',
+      '[data-phone] [data-sound-switch]',
+      '[data-phone-chapters]',
+      '[data-phone-close]',
+    ]) {
+      const el = page.locator(sel);
+      expect(await el.evaluate((e) => getComputedStyle(e).touchAction), sel).toBe('manipulation');
+      const b = await el.boundingBox();
+      expect(b?.height ?? 0, sel).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator('[data-phone-next]').tap();
+    await expect(page.locator('[data-phone-card] h2')).toHaveText('DEEPSIGHT', { timeout: 30_000 });
+  });
+
+  test('a second tap while the act is still loading is not a second step', async ({ page }) => {
+    await page.route('**/film/phone/act1.mp4', async (r) => {
+      await new Promise((res) => setTimeout(res, 2500));
+      await r.continue();
+    });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+    await page.getByRole('button', { name: 'View in 3D' }).click();
+    const next = page.locator('[data-phone-next]');
+    await next.tap();
+    await expect(page.locator('[data-phone]')).toHaveAttribute('data-loading', '1');
+    await next.tap();
+    await expect(page.locator('[data-phone-card] h2')).toHaveText('DEEPSIGHT', { timeout: 30_000 });
+    await expect(page.locator('[data-phone]')).not.toHaveAttribute('data-loading', '1');
+    expect(await paused(page)).toBe(true);
+  });
+
+  test('closing 3D mode hushes the music', async ({ page }) => {
+    await open3d(page);
+    await page.locator('[data-phone] [data-sound-switch]').tap();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'on');
+    await page.getByRole('button', { name: 'Close the 3D film' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'hushed');
   });
 });

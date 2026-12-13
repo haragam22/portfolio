@@ -71,19 +71,41 @@ test.describe('directory', () => {
     await page.getByRole('radio', { name: 'Break' }).check();
     await expect(rows).toHaveCount(3);
     await expect(page).toHaveURL(/side=break/);
-    await page.getByLabel('Search').fill('jailbreak');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('jailbreak');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Crescendo Defence');
     await expect(page.locator('[data-dir-count]')).toHaveText('1 project');
     await page.getByRole('radio', { name: 'All' }).first().check();
-    await page.getByLabel('Search').fill('');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('');
     await page.getByRole('radio', { name: 'Products' }).check();
     await expect(rows).toHaveCount(6 + LISTED.filter((p) => p.domain === 'builds').length);
     await expect(page).toHaveURL(/domain=builds/);
     await page.getByRole('radio', { name: 'Security and networks' }).check();
     await expect(rows).toHaveCount(3 + LISTED.filter((p) => p.domain === 'security-networks').length);
-    await page.getByLabel('Search').fill('zzzz-nothing');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('zzzz-nothing');
     await expect(page.locator('[data-dir-empty]')).toBeVisible();
+  });
+
+  test('groups projects into Flagship, Research and Archive, Anchor first; empty groups hide', async ({
+    page,
+  }) => {
+    await page.goto('/work');
+    await expect(page.locator('[data-tier] h2')).toHaveText([
+      'Flagship engineering',
+      'Research and advanced systems',
+      'The archive',
+    ]);
+    const ids = (tier: string) =>
+      page
+        .locator(`[data-tier="${tier}"] li[data-id]`)
+        .evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
+    expect(await ids('flagship')).toEqual(['anchor', 'karigar', 'sonicscript']);
+    expect(await ids('research')).toEqual(['crescendo-defence', 'horizon', 'thermal-edge', 'devlens']);
+    await expect(page.locator('[data-dir-list] li:visible').first()).toContainText('Anchor');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('jailbreak');
+    await expect(page.locator('[data-tier="flagship"]')).toBeHidden();
+    await expect(page.locator('[data-tier="archive"]')).toBeHidden();
+    await expect(page.locator('[data-tier="research"]')).toBeVisible();
   });
 
   test('restores filters from a shared URL and ignores junk', async ({ page }) => {
@@ -112,7 +134,7 @@ test.describe('directory', () => {
       'href',
       'https://github.com/haragam22/anchor',
     );
-    await page.getByLabel('Search').fill('sonar');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('sonar');
     await expect(page.locator('[data-dir-list] li:visible').first()).toContainText('DEEPSIGHT');
   });
 });

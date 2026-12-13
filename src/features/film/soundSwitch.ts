@@ -16,7 +16,7 @@ export const TRACKS: Readonly<Record<Scene, string>> = {
 export const CREDIT = 'Score by SonicScript';
 const CARD_MS = 5000;
 let score: Score | null = null;
-let quiet = { drawer: false };
+let quiet = { drawer: false, panel: false };
 
 const stored = () => {
   try {
@@ -83,10 +83,10 @@ export function mountSound(scope: ParentNode): (scene: string) => void {
       b.textContent = wanted ? 'Mute' : 'Music';
       b.toggleAttribute('data-on', wanted);
     }
-    root.dataset.sound = !s.on ? 'off' : quiet.drawer || document.hidden ? 'hushed' : 'on';
+    root.dataset.sound = !s.on ? 'off' : quiet.drawer || quiet.panel || document.hidden ? 'hushed' : 'on';
   };
   const apply = () => {
-    s.hush(quiet.drawer);
+    s.hush(quiet.drawer || quiet.panel);
     paint();
   };
   const set = async (on: boolean) => {
@@ -126,6 +126,14 @@ export function mountSound(scope: ParentNode): (scene: string) => void {
       quiet = { ...quiet, drawer: dlg.hasAttribute('open') };
       apply();
     }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+  // The phone's full-screen film (a dialog): hushed while it is closed.
+  if (scope instanceof HTMLDialogElement) {
+    const panel = () => {
+      quiet = { ...quiet, panel: !scope.open };
+      apply();
+    };
+    new MutationObserver(panel).observe(scope, { attributes: true, attributeFilter: ['open'] });
+  }
   document.addEventListener('visibilitychange', () => {
     s.setHidden(document.hidden);
     paint();

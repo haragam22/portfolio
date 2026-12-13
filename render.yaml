@@ -1,0 +1,58 @@
+# Generated from public/_headers and public/_redirects by `node scripts/render-yaml.ts`.
+# Do not edit by hand: tests/unit/renderConfig.test.ts fails when it drifts.
+services:
+  - type: web
+    name: portfolio
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: PUBLIC_WEB3FORMS_KEY
+        sync: false
+    headers:
+      - path: "/*"
+        name: "Content-Security-Policy"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' blob: https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: "/*"
+        name: "Strict-Transport-Security"
+        value: "max-age=31536000; includeSubDomains"
+      - path: "/*"
+        name: "X-Content-Type-Options"
+        value: "nosniff"
+      - path: "/*"
+        name: "X-Frame-Options"
+        value: "DENY"
+      - path: "/*"
+        name: "Referrer-Policy"
+        value: "strict-origin-when-cross-origin"
+      - path: "/*"
+        name: "Permissions-Policy"
+        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      - path: "/*"
+        name: "Cross-Origin-Opener-Policy"
+        value: "same-origin"
+      - path: "/_astro/*"
+        name: "Cache-Control"
+        value: "public, max-age=31536000, immutable"
+      - path: "/film/*"
+        name: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=604800"
+      - path: "/fly/*"
+        name: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=604800"
+      - path: "/audio/*"
+        name: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=604800"
+    routes:
+      - type: redirect
+        source: "/space"
+        destination: "/fly"
+      - type: redirect
+        source: "/space/"
+        destination: "/fly"
+      - type: redirect
+        source: "/work/white-box-composer"
+        destination: "/work/sonicscript"
+      - type: redirect
+        source: "/work/white-box-composer/"
+        destination: "/work/sonicscript"

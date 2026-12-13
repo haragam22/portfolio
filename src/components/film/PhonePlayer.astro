@@ -1,7 +1,8 @@
 ---
-// The phone film (spec §5.7, F3b): a 4:3 picture played chapter by chapter, the card below it.
-// Hidden until src/features/film/phone.ts decides this visitor gets it (JS, motion allowed, and not
-// the wide-screen film); everyone else keeps the stills underneath.
+// The phone film (spec §5.7, F3b): a 4:3 picture played chapter by chapter. Since 2026-12-13 (owner)
+// it is a full-screen "View in 3D" mode: the phone home is the normal page (title, projects, credits),
+// a button under the title opens this dialog, controls at the bottom. Hidden until
+// src/features/film/phone.ts decides this visitor gets it (JS, motion allowed, not the wide-screen film).
 import type { ResolvedAct } from '../../lib/film';
 import film from '../../data/film.json';
 
@@ -15,20 +16,35 @@ const chapters = acts.flatMap((a, i) => [
 ]);
 ---
 
-<section class="phone container" data-phone hidden aria-label="The film, chapter by chapter">
-  <div class="picture" data-phone-picture>
-    {film.acts.map((a) => (
-      <video
-        data-phone-video={a.n}
-        muted
-        playsinline
-        preload="none"
-        poster={a.n === 1 ? `/film/phone/act${a.n}-poster.webp` : undefined}
-        data-poster={`/film/phone/act${a.n}-poster.webp`}
-        hidden={a.n !== 1}
-        aria-hidden="true"
-      />
-    ))}
+<div class="launch container" data-phone-launch hidden>
+  <button class="btn" type="button" data-phone-open>
+    View in 3D
+  </button>
+  <p class="muted">The film, full screen, one project at a time.</p>
+</div>
+
+<dialog class="phone" data-phone aria-label="The film, chapter by chapter">
+  <div class="bar">
+    <p class="label">Avyakt, the film</p>
+    <button class="ghost" type="button" data-phone-close aria-label="Close the 3D film">
+      Close
+    </button>
+  </div>
+  <div class="stage">
+    <div class="picture" data-phone-picture>
+      {film.acts.map((a) => (
+        <video
+          data-phone-video={a.n}
+          muted
+          playsinline
+          preload="none"
+          poster={a.n === 1 ? `/film/phone/act${a.n}-poster.webp` : undefined}
+          data-poster={`/film/phone/act${a.n}-poster.webp`}
+          hidden={a.n !== 1}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
   </div>
   <div class="card" data-phone-card aria-live="polite">
     <p class="label" data-phone-kind>
@@ -38,6 +54,7 @@ const chapters = acts.flatMap((a, i) => [
     <p class="line" data-phone-line>
       Swipe the picture or press Next to play to the first project.
     </p>
+    <p class="status" data-phone-status></p>
     <p class="read" data-phone-read-slot></p>
   </div>
   <div class="controls">
@@ -60,21 +77,70 @@ const chapters = acts.flatMap((a, i) => [
       </select>
     </label>
   </div>
-</section>
+</dialog>
 
 <style>
-  .phone {
+  .launch {
     display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    padding-block: var(--space-4) var(--space-5);
+  }
+  .launch[hidden] {
+    display: none;
+  }
+  .launch .btn {
+    min-height: 3rem;
+    padding-inline: var(--space-5);
+    touch-action: manipulation;
+  }
+
+  /* Full screen, controls at the bottom; landscape puts the card and controls beside the picture. */
+  .phone {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border: 0;
+    color: var(--text);
+    background: var(--bars);
+    overscroll-behavior: contain;
+  }
+  .phone[open] {
+    display: grid;
+    grid-template-areas: 'bar' 'stage' 'card' 'controls';
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     gap: var(--space-3);
-    padding-block: var(--space-4) var(--section-gap);
+  }
+  .phone::backdrop {
+    background: var(--bars);
+  }
+  .bar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) 0;
+  }
+  .stage {
+    grid-area: stage;
+    display: grid;
+    place-items: end center;
+    min-height: 0;
+    container-type: size;
   }
   .picture {
     position: relative;
+    width: min(100cqw, 100cqh * 4 / 3);
     aspect-ratio: 4 / 3;
-    width: min(100%, 72svh * 4 / 3);
-    margin-inline: auto;
     background: var(--bars);
-    touch-action: pan-y;
+    touch-action: none;
     cursor: pointer;
   }
   .picture video {
@@ -85,10 +151,10 @@ const chapters = acts.flatMap((a, i) => [
     object-fit: cover;
   }
   .card {
+    grid-area: card;
     display: grid;
     gap: var(--space-1);
-    width: min(100%, 72svh * 4 / 3);
-    margin-inline: auto;
+    padding-inline: var(--space-3);
   }
   .card h2 {
     font-family: var(--f-display);
@@ -96,26 +162,32 @@ const chapters = acts.flatMap((a, i) => [
     font-weight: 400;
     line-height: var(--lh-tight);
   }
-  .line {
+  .line,
+  .status {
     color: var(--muted);
   }
+  .status:empty {
+    display: none;
+  }
   .controls {
-    display: flex;
-    flex-wrap: wrap;
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
     gap: var(--space-2);
-    width: min(100%, 72svh * 4 / 3);
-    margin-inline: auto;
+    padding: 0 var(--space-3) var(--space-3);
   }
   .controls [data-on] {
     color: var(--accent);
     border-color: var(--accent);
   }
-  .controls button,
-  .chapters select {
+  .phone button,
+  .phone select,
+  .phone :global(.btn) {
     min-height: 44px;
+    touch-action: manipulation;
   }
   .chapters {
-    flex: 1 1 10rem;
+    grid-column: 1 / -1;
   }
   .chapters select {
     width: 100%;
@@ -129,7 +201,21 @@ const chapters = acts.flatMap((a, i) => [
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  :global(html[data-film='phone']) :global([data-stills]) {
-    display: none;
+  @media (orientation: landscape) and (max-height: 520px) {
+    .phone[open] {
+      grid-template-areas: 'bar bar' 'stage card' 'stage controls';
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .card {
+      align-content: end;
+    }
+    .stage {
+      place-items: center;
+      padding: 0 0 var(--space-3) var(--space-3);
+    }
+  }
+  :global(html[data-phone-3d]) {
+    overflow: hidden;
   }
 </style>
