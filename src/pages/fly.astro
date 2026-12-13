@@ -1,0 +1,228 @@
+---
+// /fly (spec §5.3): the film's three worlds, live. The picker shows each world's download before it
+// starts; the stills list below stays for no JS, no WebGL 2 and phones that cannot hold the frame rate.
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import Acts from '../components/film/Acts.astro';
+import Writeups from '../components/film/Writeups.astro';
+import Drawer from '../components/film/Drawer.astro';
+import { getProjects } from '../lib/projects';
+import { resolveActs } from '../lib/film';
+
+const acts = resolveActs((await getProjects()).map((p) => p.data));
+const WORLD = ['The shallows at dusk', 'The lunar outpost', 'The night city'];
+const mb = (n: number) => {
+  const dir = join(process.cwd(), 'public', 'fly', `act${n}`);
+  try {
+    const bytes = readdirSync(dir).reduce((t, f) => t + statSync(join(dir, f)).size, 0);
+    return (bytes / 1e6).toFixed(1);
+  } catch {
+    return null;
+  }
+};
+const worlds = acts.map((a, i) => ({ n: i + 1, a, world: WORLD[i] ?? '', size: mb(i + 1) }));
+---
+
+<Base
+  title="Fly it yourself"
+  description="The three worlds of the film, live in your browser: the builds, the agents and the security work of Har Agam Deep Singh."
+  current="fly"
+>
+  <div class="fly" data-fly>
+    <section class="head band container" aria-labelledby="fly-h">
+      <h1 id="fly-h">Fly it yourself</h1>
+      <p class="muted">The three worlds of the film, live. Pick one; every screen opens its project.</p>
+      <ul class="picker" role="list" data-fly-picker hidden>
+        {worlds
+          .filter((w) => w.size)
+          .map((w) => (
+            <li>
+              <button
+                class="world"
+                type="button"
+                data-world={w.n}
+                data-name={`Act ${w.a.numeral}, ${w.a.title}`}
+              >
+                <span class="label">Act {w.a.numeral}</span>
+                <span class="w-title">{w.a.title}</span>
+                <span class="muted">
+                  {w.world}, {w.size} MB
+                </span>
+              </button>
+            </li>
+          ))}
+      </ul>
+      <p class="note" data-fly-note hidden></p>
+      <p class="keys muted" data-fly-keys>
+        Click the world to steer with the mouse (Esc lets go), or drag. W A S D or the arrows to move, Space
+        and Shift to rise and sink, N for the next project, Enter or a click on a screen to read about it.
+      </p>
+    </section>
+
+    <section class="stage" data-fly-stage hidden aria-label="Live world">
+      <canvas
+        data-fly-canvas
+        tabindex="0"
+        aria-label="The live world. Use N to go to the next project and Enter to open the screen in view."
+      ></canvas>
+      <div class="hud">
+        <p class="status" data-fly-status aria-live="polite"></p>
+        <div
+          class="progress"
+          data-fly-progress
+          role="progressbar"
+          aria-label="Download"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          hidden
+        >
+          <i></i>
+        </div>
+        <div class="buttons">
+          <button class="btn" type="button" data-fly-next>
+            Next project
+          </button>
+          <button class="ghost" type="button" data-fly-open hidden>
+            Read the write-up
+          </button>
+          <button class="ghost" type="button" data-fly-back>
+            Back to the worlds
+          </button>
+        </div>
+      </div>
+      <div class="stick" data-fly-stick hidden aria-hidden="true">
+        <i></i>
+      </div>
+    </section>
+  </div>
+  <Acts acts={acts} />
+  <Writeups />
+  <Drawer />
+</Base>
+
+<script>
+  import { mountFly } from '../features/fly/mount';
+  mountFly();
+</script>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-3);
+  }
+  h1 {
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    line-height: var(--lh-tight);
+  }
+  .head p {
+    max-width: var(--measure);
+  }
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .world {
+    display: grid;
+    gap: var(--space-1);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-4);
+    text-align: left;
+    color: var(--text);
+    background: var(--bars);
+    border: 1px solid var(--edge);
+    cursor: pointer;
+    transition: border-color var(--dur-sm) var(--ease-out);
+  }
+  .world:hover {
+    border-color: var(--accent);
+  }
+  .world:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    transition: none;
+  }
+  .w-title {
+    font-family: var(--f-display);
+    font-size: var(--fs-lg);
+  }
+  .note {
+    color: var(--accent);
+  }
+  .stage {
+    position: relative;
+    height: min(78svh, 56rem);
+    background: var(--bars);
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .stage canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .hud {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--gutter);
+    background: linear-gradient(to top, var(--scrim-strong), transparent);
+    pointer-events: none;
+  }
+  .hud > * {
+    pointer-events: auto;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .progress {
+    position: relative;
+    height: 3px;
+    background: var(--line);
+  }
+  .progress i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .stick {
+    position: absolute;
+    left: var(--space-4);
+    bottom: 7rem;
+    width: 7.5rem;
+    height: 7.5rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--veil-soft);
+    touch-action: none;
+  }
+  .stick i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+  :global(html[data-fly='on']) .keys,
+  :global(html[data-fly='loading']) .keys {
+    display: none;
+  }
+</style>

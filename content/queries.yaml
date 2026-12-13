@@ -1,0 +1,20 @@
+# Preset queries for the semantic map (archive/technical-dots.md §4.4). Each is embedded offline with the
+# same model as the records. `lab: true` presets are reserved for the security lab (Phase 6).
+- id: agent-security
+  text: securing AI agents against prompt injection and jailbreaks
+  lab: true
+- id: voice-ai
+  text: voice-first AI assistant for small shopkeepers
+  lab: false
+- id: network-defence
+  text: predicting and stopping network attacks before they land
+  lab: true
+- id: multi-agent
+  text: multiple LLM agents cooperating on a real-world task
+  lab: false
+- id: generative-design
+  text: AI that designs physical objects and creative work
+  lab: false
+- id: model-internals
+  text: reading model activations and hidden states to detect behaviour
+  lab: true

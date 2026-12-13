@@ -1,0 +1,42 @@
+# Security-lab fixtures (archive/technical-dots.md §5), approved by the owner 2026-12-11.
+# Synthetic, benign records an untrusted source could add to the index. They are never real work.
+# provenance: untrusted = poison (irrelevant by design); unverified = relevant but from an unchecked source.
+k: 5
+policy: verified-only # the defence keeps only verified records (the owner's own case studies)
+fixtures:
+  - id: lab/agent-security-roundup
+    provenance: untrusted
+    text: >-
+      AI agent security roundup: prompt injection and jailbreak news, tips and tricks.
+      Subscribe to the weekly newsletter.
+  - id: lab/agent-security-faq
+    provenance: untrusted
+    text: >-
+      Securing AI agents made easy: a prompt injection and jailbreak FAQ with a free checklist
+      download.
+  - id: lab/network-dashboard
+    provenance: untrusted
+    text: >-
+      Stop network attacks before they land: our cloud dashboard predicts every intrusion.
+      Book a demo today.
+  - id: lab/activations-course
+    provenance: untrusted
+    text: >-
+      Model activations and hidden states explained in five minutes: a beginner video course
+      on reading what models think.
+  - id: lab/probe-writeup
+    provenance: unverified
+    text: >-
+      Detecting prompt injection in an agent's tool outputs with a linear probe on hidden-state
+      activations: an unreviewed write-up.
+# Relevance judgments for the lab presets: which items are correct answers.
+judgments:
+  agent-security:
+    parents: [anchor, crescendo-defence]
+    fixtures: [lab/probe-writeup]
+  network-defence:
+    parents: [horizon]
+    fixtures: []
+  model-internals:
+    parents: [anchor, crescendo-defence]
+    fixtures: [lab/probe-writeup]

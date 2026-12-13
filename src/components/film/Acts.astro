@@ -1,0 +1,141 @@
+---
+// The film's three acts as plain HTML: the no-JS and reduced-motion version of the film, and the
+// list /fly shows until the live worlds load (spec §5.2 "Fallbacks"). Each act opens on a still of its
+// world and each project shows its screen, from the film's own frames (film/encode.py).
+import type { ResolvedAct } from '../../lib/film';
+import film from '../../data/film.json';
+
+const WORLD = ['the shallows at dusk', 'the lunar outpost', 'the night city'];
+const srcset = (stem: string) => `${stem}-640.webp 640w, ${stem}-1280.webp 1280w`;
+const stillOf: Record<string, string> = Object.fromEntries(
+  film.acts.flatMap((a) => a.beats.map((b) => [b.id, b.still])),
+);
+const openerOf = film.acts.map((a) => a.opener);
+
+interface Props {
+  acts: ResolvedAct[];
+}
+const { acts } = Astro.props;
+---
+
+<div class="acts container" data-stills>
+  {acts.map((act, i) => (
+    <section class="act" data-act={act.numeral} aria-labelledby={`act-${act.numeral}`}>
+      <h2 class="act-head" id={`act-${act.numeral}`}>
+        <span class="label">Act {act.numeral}</span>
+        <span class="act-title">{act.title}</span>
+      </h2>
+      <figure class="opener">
+        <img
+          src={`${openerOf[i] ?? ''}-1280.webp`}
+          srcset={srcset(openerOf[i] ?? '')}
+          sizes="(min-width: 80rem) 76rem, 100vw"
+          width="1280"
+          height="536"
+          loading="lazy"
+          decoding="async"
+          alt={`Act ${act.numeral}, ${act.title}: ${WORLD[i]}`}
+        />
+      </figure>
+      <ol class="projects" role="list">
+        {act.projects.map((p) => (
+          <li>
+            <article class="project" data-project={p.id} aria-labelledby={`p-${p.id}`}>
+              {stillOf[p.id] && (
+                <img
+                  class="still"
+                  src={`${stillOf[p.id] ?? ''}-640.webp`}
+                  srcset={srcset(stillOf[p.id] ?? '')}
+                  sizes="(min-width: 60rem) 24rem, 100vw"
+                  width="1280"
+                  height="536"
+                  loading="lazy"
+                  decoding="async"
+                  alt={`${p.title}: the project's screen in ${WORLD[i]}`}
+                />
+              )}
+              <p class="label">{act.kind}</p>
+              <h3 id={`p-${p.id}`}>{p.title}</h3>
+              <p class="line">{p.line}</p>
+              {p.href ? (
+                <a class="read" href={p.href}>
+                  Read the write-up<span class="visually-hidden">: {p.title}</span>
+                </a>
+              ) : (
+                <p class="label soon">Write-up coming</p>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+
+<style>
+  .acts {
+    display: grid;
+    gap: var(--section-gap);
+    padding-block: var(--section-gap);
+  }
+  .act-head {
+    display: grid;
+    gap: var(--space-1);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+  }
+  .opener {
+    margin: var(--space-4) 0 0;
+  }
+  .opener img,
+  .still {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 536;
+    object-fit: cover;
+    background: var(--bars);
+  }
+  .still {
+    margin-bottom: var(--space-1);
+  }
+  .act-head .label {
+    letter-spacing: normal;
+  }
+  .projects {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-5) var(--space-4);
+    padding-top: var(--space-4);
+  }
+  .project {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .project h3 {
+    font-size: var(--fs-lg);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .line {
+    color: var(--muted);
+  }
+  .read {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  .soon {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+</style>

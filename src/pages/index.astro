@@ -1,0 +1,126 @@
+---
+// Home (spec §5.2): the stills version of the film is the server-rendered page. With JS, motion
+// allowed and a wide fine-pointer screen, src/features/film/mount.ts plays the film over it.
+import Base from '../layouts/Base.astro';
+import PromptBar from '../components/PromptBar.astro';
+import Acts from '../components/film/Acts.astro';
+import Credits from '../components/film/Credits.astro';
+import Actions from '../components/film/Actions.astro';
+import FilmStage from '../components/film/FilmStage.astro';
+import PhonePlayer from '../components/film/PhonePlayer.astro';
+import Writeups from '../components/film/Writeups.astro';
+import Drawer from '../components/film/Drawer.astro';
+import { getProjects } from '../lib/projects';
+import { resolveActs } from '../lib/film';
+import { HEADLINE, OWNER } from '../lib/site';
+import film from '../data/film.json';
+
+const poster = film.acts[0]?.poster ?? '/film/posters/act1';
+
+const projects = await getProjects();
+const acts = resolveActs(projects.map((p) => p.data));
+---
+
+<Base current="home">
+  <FilmStage acts={acts} />
+  <section class="title" aria-labelledby="title-h">
+    <img
+      class="poster"
+      src={`${poster}-1280.webp`}
+      srcset={`${poster}-640.webp 640w, ${poster}-1280.webp 1280w`}
+      sizes="100vw"
+      width="1280"
+      height="536"
+      fetchpriority="high"
+      decoding="async"
+      alt="Act I, Builds: dusk over the shallows, where the film opens"
+    />
+    <div class="words container">
+      <h1 id="title-h">{OWNER}</h1>
+      <p class="headline">{HEADLINE.join(' ')}</p>
+      <p class="who mono">AI engineer, ML security</p>
+    </div>
+  </section>
+  <div class="film-track" data-track hidden aria-hidden="true"></div>
+  <PhonePlayer acts={acts} />
+  <Acts acts={acts} />
+  <Credits />
+  <Actions />
+  <div class="container prompt-wrap">
+    <PromptBar ids={projects.map((p) => p.data.id)} />
+  </div>
+  <Writeups />
+  <Drawer />
+</Base>
+
+<script>
+  import { mountFilm } from '../features/film/mount';
+  import { mountPhone } from '../features/film/phone';
+  mountFilm();
+  mountPhone();
+</script>
+
+<style>
+  .title {
+    display: grid;
+    background: var(--bars);
+  }
+  .poster {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 536;
+    object-fit: cover;
+  }
+  .words {
+    display: grid;
+    align-content: end;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+  }
+  /* Wide screens: a title card. The poster sits exactly where the film's frame will (centred in the
+     viewport, 2.39:1), so when the film takes over nothing moves: only the poster is hidden. */
+  @media (min-width: 48rem) {
+    .title {
+      position: relative;
+      container-type: inline-size;
+      min-height: calc(100svh - var(--nav-h));
+      align-content: end;
+      overflow: clip;
+    }
+    .poster {
+      position: absolute;
+      left: 50%;
+      top: calc(50svh - var(--nav-h));
+      width: min(100%, 100svh * 2.39);
+      transform: translate(-50%, -50%);
+    }
+    .words {
+      position: relative;
+      max-width: none;
+      padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+      padding-bottom: calc((100svh - min(100svh, 100cqw / 2.39)) / 2 + 7svh);
+      background: linear-gradient(to top, var(--scrim-strong), transparent 60%);
+    }
+  }
+  :global(html[data-film='on']) .title,
+  :global(html[data-film='on']) .words {
+    background: none;
+  }
+  :global(html[data-film='on']) .poster {
+    visibility: hidden;
+  }
+  h1 {
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: var(--lh-tight);
+    letter-spacing: -0.015em;
+  }
+  .headline {
+    font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  }
+  .who {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+</style>

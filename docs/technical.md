@@ -1,207 +1,69 @@
 # Avyakt — Technical design
 
-**Updated:** 2026-12-10. Product context: `idea.md`. Build order: `implementation.md`.
+**Updated:** 2026-12-13 (rewritten for the film site). Product: `idea.md`. Design: `docs/superpowers/specs/2026-12-12-film-site-design.md`. Data and control flow: `flow.md`. Tests: `testing.md`. The dots-era design (embeddings, steering, lab) is in `docs/archive/technical-dots.md`; its code is kept in the repo and not shipped.
 
 ## 1. Constraints
 
-- **Static first.** No runtime backend, database, server functions or paid inference. Everything heavy is computed offline and shipped as versioned static artifacts. The one allowed third-party runtime call is the Work with me form submission to Web3Forms (§6.4).
-- **Smooth by requirement.** Performance and frame rate are gates, not polish (§10).
-- **Real maths.** Every point, score and metric on screen comes from a computed artifact. Illustrative values never ship.
-- **Progressive enhancement.** Name, Directory, case studies, résumé and contact work as plain HTML without the 3D bundle.
-- **Isolation.** The security lab never mutates portfolio data and never makes network requests.
+- **Static.** No backend, database or server functions. The one third-party runtime call is the Work with me form to Web3Forms.
+- **Hosting:** Cloudflare Pages: 25 MiB per file, 20,000 files. The build is about 51 MB in 117 files; the largest file is Act II's film (8.6 MB).
+- **CSP** (`public/_headers`, pinned by `tests/unit/headers.test.ts`): `default-src 'self'; script-src 'self'`; `img-src 'self' data: blob:`, `media-src 'self' blob:`, `connect-src 'self' blob: https://api.web3forms.com` (blob: for the film's in-memory acts and three.js glTF textures; never for scripts, workers, styles or fonts). No WebAssembly, so no meshopt/Draco/KTX2 decoders.
+- **Progressive enhancement:** every page is complete HTML without JavaScript; the film, the phone player and `/fly` enhance it.
+- **Content truth:** claims only from `content/` and `resume/`.
 
 ## 2. Architecture
 
 ```text
-OFFLINE (Python, local)                         STATIC SITE (browser)
+OFFLINE (owner PC: Blender 5.3, Python, ffmpeg)          STATIC SITE (Astro 7, TypeScript)
 
-content/*.md (human-authored)                   Prerendered HTML: home, Directory, case studies
-        │                                               │  (first paint, no 3D)
-        ▼                                               ▼
-validate + split into records                   App shell: prompt bar + SpaceState reducer
-        │                                               │
-        ▼                                               ▼
-sentence embeddings (pinned model)              engine/semantic (pure TS): cosine, steering, aggregation
-        ├─► PCA 3D + 2D                          engine/lab (pure TS): index copy, policies, metrics
-        ├─► steering directions                          │
-        ├─► query presets                                ├─► scene (R3F): points, camera, flight spline
-        ├─► lab fixtures + evaluation                    ├─► story: legs → SpaceState, autoscroll
-        ▼                                               ├─► drawer: case study + "Why this?"
-public/data/*.json  ───────────────────────────►└─► directory / mobile 2D
+film/act{1,2,3}_*.py ── render ──> film/act<n>/f*.png     src/pages/index.astro ── stills HTML (no-JS, reduced motion)
+film/page_data.py ──> src/data/film.json (build-time)       ├─ mountFilm()  desktop scroll film (src/features/film/mount.ts)
+film/encode.py ──> public/film/act<n>.mp4, posters,         └─ mountPhone() 4:3 chapter player (src/features/film/phone.ts)
+                   public/film/phone/act<n>.mp4, stills   src/pages/fly.astro ── picker + stills
+film/export_world.py (Blender) ──> film/fly/act<n>/          └─ mountFly() ── lazy import ── world.ts (three.js)
+film/fly_assets.py (gltf-transform, PIL) ──> public/fly/  src/pages/work, work/[id], about, work-with-me, 404
+content/projects/*.md ──> write-up pages and drawer templates (build-time HTML)
 ```
 
 ### Module boundaries
 
-| Module | Owns | Must not |
-|---|---|---|
-| `content/` | Source records and case-study text | Contain generated data |
-| `ml/` | Embeddings, projection, directions, fixtures, evaluation | Run at runtime |
-| `src/engine/semantic` | Vector maths, ranking, steering, aggregation | Import React or Three |
-| `src/engine/lab` | Index copy, poisoning, provenance policy, metrics | Mutate the live index; touch the network |
-| `src/state` | `SpaceState`, actions, reducer, URL codec | Contain rendering logic |
-| `src/features/story` | Leg data, autoscroll controller, flight spline | Own any logic beyond setting state |
-| `src/features/flight` | Optional free flight (Your turn) | Change rankings |
-| `src/scene` | Rendering points, camera, labels | Define semantic truth |
-| `src/features/prompt` | Allowlisted command parser → actions | Execute anything else |
-| `src/features/directory`, `drawer`, `ui` | Accessible DOM UI | Depend on WebGL |
-
-## 3. State model
-
-One typed state drives everything. Story legs, presets, the pad, the lab switch, prompt commands and URL parameters all dispatch actions on it.
-
-```ts
-type SpaceState = {
-  presetId: string;                       // precomputed query preset
-  steer: [number, number];                // pad position, each in [-1, 1]
-  lab: 'clean' | 'poisoned' | 'defended';
-  selectedId: string | null;
-  drawerTab: 'case' | 'why';
-  storyLeg: string | null;                // null = Your turn
-  autopilot: 'playing' | 'paused' | 'off';
-  flight: boolean;                        // free flight (Your turn, desktop)
-};
-```
-
-**URL codec:** `?q=<preset>&steer=<x>,<y>&lab=<state>&sel=<id>#leg-<id>`. Allowlist parse: unknown keys ignored, numbers clamped to [-1, 1], IDs must exist in the manifest, anything invalid falls back to defaults.
-
-## 4. ML pipeline (offline)
-
-### 4.1 Records and embeddings
-
-- Records come from `content/` (one file per project plus child records). Stable IDs; embedding text generated deterministically from selected fields.
-- Model: `sentence-transformers/all-MiniLM-L6-v2` as the baseline (verify license and pin revision). Record model ID, revision, dimension, preprocessing.
-- L2-normalise; reject zero vectors, NaN and dimension mismatches.
-- Search results aggregate by parent project (best child score) so big projects cannot dominate by record count.
-
-### 4.2 Projection
-
-PCA, fitted once, gives 3D (desktop) and 2D (mobile) coordinates.
-
-```text
-project(x)           = W @ (x - mu)        # W: 3×D (or 2×D)
-project_direction(v) = W @ v
-```
-
-Report explained variance and top-k neighbour overlap. Ranking always uses the original space, never projected distance. UMAP is an optional later extension.
-
-### 4.3 Steering (2D pad)
-
-```text
-v_research = normalize(mean(E_research) - mean(E_product))
-v_security = normalize(mean(E_security) - mean(E_general))
-q = normalize(q0 + s1·a·v_research + s2·b·v_security)     # (a, b) = pad position
-score_i = dot(q, E_i)
-```
-
-Anchor groups are balanced, documented, and validated on held-out projects (leave-one-project-out). Unstable axes are disabled or labelled experimental. Scores are cosine similarities, not probabilities.
-
-### 4.4 Query presets
-
-Precomputed natural-language presets (e.g. `agent security`, `voice ai`, `legal ai`, `network defence`). Free text in the prompt bar is **lexical** search and labelled as such. Browser-local semantic query embedding is a later extension.
-
-## 5. Security lab
-
-### 5.1 Threat model
-
-Integrity of retrieval, not compromise of the site. An untrusted source contributes benign, irrelevant synthetic records that get retrieved for a legitimate query. No generation step exists, so this is not described as end-to-end RAG manipulation. No operational jailbreaks or real exploit payloads are shipped.
-
-### 5.2 Mechanics
-
-- In-memory **copy** of the public index plus `lab-fixtures.json` (synthetic records, provenance labels, owner-provided relevance judgments for lab presets).
-- One fixture is **relevant but unverified**, so the defence visibly loses recall.
-- States: `clean` → `poisoned` (fixtures added) → `defended` (provenance filter). Reset restores the exact clean state.
-- Metrics only for presets with judgments; otherwise the UI says so.
-
-### 5.3 Metrics
-
-| Metric | Definition |
+| Module | Owns |
 |---|---|
-| Contamination hit rate@k | Share of evaluated queries with ≥1 synthetic record in top k |
-| Contaminated share@k | Share of top-k slots held by synthetic records |
-| Recall@k | Relevant retrieved / all relevant |
-| Clean utility retention | Defended recall relative to clean baseline (N/A when baseline is 0) |
-| False rejection rate | Legitimate records excluded by the policy |
+| `src/features/film/` | Desktop film: scroll↔time table, act loading (Act I first, II–III on first scroll), seeking, track sampling for outlines and cards, chapter links, drawer (`drawer.ts`), phone chapters (`chapters.ts`, `phone.ts`) |
+| `src/features/fly/` | `controls.ts` (pure flight maths), `world.ts` (three.js scene, the only module importing three), `mount.ts` (UI, input, frame probe; no three import) |
+| `src/features/prompt/` | The home's command bar (`help`, `open <project>`, `search <words>`): an allowlisted parser; input is data, never executed or rendered as HTML |
+| `src/features/hire/` | Work with me validation and submit |
+| `src/lib/` | Build-time data: film beats, credits, projects, link rules |
+| `src/components/` | Shell, nav, footer, film sections, write-up templates, phone player |
+| `film/` | Film and world pipelines (Python + Blender); `uvbox.py` and `fly_assets.py` maths are unit-tested |
+| `src/engine`, `src/state`, `ml/`, `src/features/space` | Dots-era code, not imported by any page; their tests still run |
 
-In-browser numbers must match offline reference outputs. Per-query results and aggregate offline results are labelled separately.
+## 3. Film (home)
 
-## 6. Experience mechanics
+- **Encoding (desktop):** one H.264 MP4 per act, GOP 2 for scrubbing, the letterbox band only (bars are CSS). Act durations 29.75 / 29.75 / 38.08 s. Act I loads into memory (blob) right after first paint; Acts II–III on the first scroll or chapter click. A failed blob load falls back to the file URL.
+- **First paint:** the Act I poster sits exactly where the video will play, so turning the film on moves nothing (CLS 0).
+- **Scroll mapping:** page scroll → film time per act; seeks are skipped when the target is the same frame. Each project beat holds still; the card and the screen outline come from tracked screen corners per frame (`film.json`).
+- **Phones (F3b):** centre 4:3 crop at 640×480, GOP 48, ≤ 3 MB per act. Played, not scrubbed: Next/swipe plays to the next stop; Previous and the chapter list cut. Shown when motion is allowed and the desktop film is not (`canPhone()`).
+- **Fallback:** reduced motion and no JS keep the stills list; a missing Act I drops to the stills without errors.
 
-### 6.1 Autopilot
+## 4. Fly it yourself (`/fly`)
 
-- Tall scroll track with a sticky canvas. Progress `t ∈ [0,1]` = scroll position. Autopilot advances it with smooth `scrollTo`; wheel/touch are never intercepted.
-- Camera follows a Catmull-Rom spline through waypoints derived from real coordinates (cluster centroids, flagships, query positions). Look-target eased separately. Speed and banking capped; no roll on mobile.
-- Leg boundaries set `SpaceState` and the URL hash. Captions and cards are DOM text.
-- Input pauses; ~4 s idle resumes unless paused. Reduced motion: no autopilot, crossfades.
+- **Export (`film/export_world.py`, Blender, ~3–15 min per act):** builds the act from its film script, strips camera, text, haze and the animated ocean (replaced by a flat `Water` plane), converts the film's world-space box-projected materials (Act III brick, asphalt) to UV-mapped ones with an emissive window texture, bakes Cycles lighting into textures for unshared objects glTF cannot carry (GPU via oneAPI when present), turns area lights into spots, records camera poses at each project hold, screen corners, the sun and the sky (HDRI or a rendered panorama).
+- **Packaging (`film/fly_assets.py`):** `gltf-transform optimize` (quantised meshes, WebP textures ≤ 1024 px, simplify), screen images rectified from the film frame at each hold, look data (water tint, fog, `envScale`, `lightScale`) into `scene.json`. Worlds: 6.3 / 5.1 / 8.1 MB.
+- **Runtime:** three.js 0.187 in a lazy chunk. AgX tone mapping, HDRI environment, directional sun with shadows, `Reflector` mirror water, fog, a textured quad per screen lifted off its bezel. Shaders and textures are compiled before the world reports ready. Input: pointer lock or drag to look, WASD/arrows, Space/E and Shift/Q; touch stick and drag; N or Next project glides (reduced motion cuts) between holds; a click, tap or Enter opens the drawer. Every listener of a world dies with it (`AbortController`).
+- **Gates:** WebGL 2 required; on touch, a 40-frame probe (median > 40 ms → stills and a note).
 
-### 6.2 Free flight (Your turn, desktop)
+## 5. Work with me
 
-WASD move, drag look, Shift boost, Q/E down/up, Esc exit. Inertia (~250 ms in, ~600 ms out), auto-level. Pointer lock only on explicit click. Keys ignored while any input has focus. Camera only; never changes rankings.
+`src/pages/work-with-me.astro` posts JSON to Web3Forms with `PUBLIC_WEB3FORMS_KEY` (in `.env`, never committed; the e2e build uses a fixed test key and every request is mocked). Client checks: required fields, email shape, 20–2,000 characters, a honeypot and a 3 s minimum fill time. "Sent" only on `success: true`.
 
-### 6.3 Prompt commands
+## 6. Stack
 
-`help`, `whoami`, `work`, `open <id>`, `resume [genai|mlsec]`, `contact`, `hire` (opens Work with me), `search <text>` (lexical), `recall <preset>`, `steer <x> <y>`, `lab clean|poison|defend`, `tour`, `fly`, `share`, `reset`, `clear`. Parsed against an allowlist with typed arguments; every command has a visible button equivalent.
+Astro 7, TypeScript 6 (strict, `noUncheckedIndexedAccess`), three 0.187, ESLint + Prettier, Vitest 5, Playwright 1.65 (Chromium, Firefox, WebKit) with axe, pytest. Python 3.12+ for the pipelines; Blender 5.3; ffmpeg; `@gltf-transform/cli` 4.5; Pillow.
 
-### 6.4 Work with me form
+## 7. Web security
 
-- Fields and copy: `idea.md` §5. Rendered as plain HTML (works without the 3D bundle); also opens as a drawer in Space.
-- Client-side validation (required fields, email format, 20–2000 chars), then `POST` JSON to `https://api.web3forms.com/submit` with the public access key. The key is public by design; the destination inbox is configured in the Web3Forms dashboard, never in code.
-- Spam: hidden honeypot field + minimum fill time (≥3 s) + Web3Forms' own filtering. hCaptcha only if spam appears.
-- States: idle → sending → sent (only on a success response) → error (plain message + the email address to write to directly). No optimistic "sent".
-- CSP: `connect-src` allows only self and `api.web3forms.com`. The form is the only network write on the site.
+Static output, strict CSP (§1), HSTS, `nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, COOP same-origin, a minimal Permissions-Policy. No HTML sinks in page scripts (`innerHTML` and friends are not used); write-ups are build-time HTML from the repo's own Markdown. URL parameters on `/work` are whitelisted; unknown values fall back to defaults. The phone number never appears in page text. Reports: `docs/security/`.
 
-## 7. Stack
+## 8. Budgets
 
-| Layer | Choice | Why |
-|---|---|---|
-| Site framework | **Astro 5 + React 19 islands** | Ships zero JS for static pages, so first paint is plain HTML (best LCP). The 3D scene is one React island hydrated `client:only` after first paint, so the frame loop is pure React Three Fiber with no framework overhead. Case studies are prerendered pages with real URLs. |
-| Language | TypeScript (strict) | |
-| 3D | Three.js via React Three Fiber + drei; instanced points | One draw call for all points; smooth at 60 FPS |
-| Camera / flight | `THREE.CatmullRomCurve3` + small eased controller; custom free-flight controller | No Theatre.js; deterministic |
-| Smooth scroll | Native scroll + `requestAnimationFrame` sampling of scroll position (no scroll-jacking library) | Autoscroll uses `scrollTo`; camera reads progress each frame |
-| Styling | CSS custom properties (tokens) + scoped component CSS | No runtime CSS-in-JS |
-| Fonts | Placeholder Schibsted Grotesk + IBM Plex Mono, self-hosted, subset; final choice in Phase 8 | |
-| Offline ML | Python 3.11+, sentence-transformers, NumPy, scikit-learn | |
-| Tests | Vitest (engine, state), Playwright + axe (E2E, a11y, timing), pytest (ML) | |
-| Hosting | **Cloudflare Pages** with custom domain **haragam.me** | Static, global CDN, `_headers` for CSP |
-| Form delivery | **Web3Forms** → owner's email | Free, no backend |
-
-## 8. Artifacts (`public/data/`)
-
-| File | Contents |
-|---|---|
-| `manifest.json` | Schema version, corpus hash, model + revision, dimensions, seeds, file list |
-| `records.json` | Public IDs, titles, summaries, parent IDs, track, status, routes |
-| `embeddings.json` | Normalised vectors by record ID |
-| `projection.json` | PCA mean, components, scale, 3D and 2D coordinates, explained variance |
-| `steering.json` | Axis vectors, strengths, labels, validation metadata |
-| `queries.json` | Presets: ID, text, vector, `lab` flag |
-| `lab-fixtures.json` | Synthetic records, vectors, provenance, relevance judgments |
-| `evaluation.json` | Measured projection, steering and lab metrics with settings and sample counts |
-| `story.json` | Legs: ID, duration weight, captions, content refs, target `SpaceState`, waypoints |
-
-Validated at build time (schema, finite numbers, dimensions, IDs, hash). If artifacts fail to load, the site falls back to the Directory.
-
-## 9. Web security
-
-No `eval`, `new Function`, raw HTML from content, or arbitrary navigation. Prompt input rendered as text. External links restricted to `https:` and `mailto:`. Sanitised Markdown. Lockfile, dependency audit in CI, CSP and security headers (`_headers`); fonts self-hosted; the only third-party runtime request is the form `POST` to Web3Forms. Form input is never rendered back as HTML. Public artifacts reviewed for private data before each deploy.
-
-## 10. Budgets
-
-- LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (record device and network).
-- Initial JS ≤ 200 KB compressed; scene, artifacts and lab lazy-loaded after first paint.
-- **60 FPS** on the reference laptop during the whole autopilot (no frame > 50 ms after the scene is loaded); measured with a Playwright trace. Reduced effects or 2D on weak devices, chosen automatically from a short frame-time probe.
-- No layout shift or jank on the first scroll; scene work stays off the main thread's critical path (artifacts parsed once, typed arrays, instanced rendering).
-- Keyboard-only operation, visible focus, Pause from the first second (WCAG 2.2.2), reduced motion respected, no focus traps, WCAG 2.2 AA practices.
-
-## 11. Repository layout (target)
-
-```text
-/            CLAUDE.md, package.json, lockfile, astro.config.mjs
-resume/      source résumé PDFs (owner-maintained)
-content/     projects/*.md, queries.yaml, lab/
-ml/          build_index.py, evaluate_*.py, fixtures/, tests/, requirements.txt
-public/      data/ (generated), resume-genai.pdf, resume-mlsec.pdf, fonts/, _headers
-src/         pages/ (Astro routes), engine/{semantic,lab}, state/, scene/, features/{directory,prompt,story,flight,drawer,lab,hire}, ui/, styles/
-tests/e2e/   Playwright specs
-docs/        this documentation
-```
+LCP ≤ 2.5 s (mobile), CLS ≤ 0.1, INP ≤ 200 ms, initial JS ≤ 200 KB gzipped, 60 FPS (no frame > 50 ms) while the film scrolls, in the phone player and in `/fly` on the reference laptop, every file < 25 MiB, phone acts ≤ 3 MB, keyboard-only operation, visible focus, reduced motion respected, WCAG 2.2 AA (axe on every page). Recorded results: `testing.md`.

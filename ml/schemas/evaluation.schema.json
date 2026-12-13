@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "projection", "steering", "lab"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "projection": {
+      "type": "object",
+      "required": [
+        "method",
+        "n_records",
+        "explained_variance_ratio",
+        "explained_variance_3d",
+        "explained_variance_2d",
+        "neighbour_overlap_k",
+        "neighbour_overlap_3d",
+        "neighbour_overlap_2d"
+      ],
+      "properties": {
+        "explained_variance_3d": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "neighbour_overlap_3d": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "neighbour_overlap_2d": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "steering": {
+      "type": "object",
+      "required": ["enable_threshold", "research", "security"]
+    },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "n_queries",
+        "queries",
+        "aggregate",
+        "clean_utility_retention",
+        "false_rejection_rate",
+        "false_rejections",
+        "note"
+      ],
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_queries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "queries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "states"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "states": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["clean", "poisoned", "defended"],
+                "properties": {
+                  "clean": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["top", "contaminated", "contaminated_share", "recall"],
+                    "properties": {
+                      "top": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "contaminated": {
+                        "type": "boolean"
+                      },
+                      "contaminated_share": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "recall": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  "poisoned": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["top", "contaminated", "contaminated_share", "recall"],
+                    "properties": {
+                      "top": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "contaminated": {
+                        "type": "boolean"
+                      },
+                      "contaminated_share": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "recall": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  "defended": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["top", "contaminated", "contaminated_share", "recall"],
+                    "properties": {
+                      "top": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "contaminated": {
+                        "type": "boolean"
+                      },
+                      "contaminated_share": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "recall": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "aggregate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clean", "poisoned", "defended"],
+          "properties": {
+            "clean": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contamination_hit_rate", "contaminated_share", "recall"],
+              "properties": {
+                "contamination_hit_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contaminated_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "recall": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "poisoned": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contamination_hit_rate", "contaminated_share", "recall"],
+              "properties": {
+                "contamination_hit_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contaminated_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "recall": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "defended": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contamination_hit_rate", "contaminated_share", "recall"],
+              "properties": {
+                "contamination_hit_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contaminated_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "recall": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "clean_utility_retention": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "false_rejection_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "false_rejections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

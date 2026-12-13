@@ -1,0 +1,194 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects, type ProjectEntry } from '../../lib/projects';
+import { DOMAINS } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((p, i) => ({
+    params: { id: p.data.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: ProjectEntry;
+  next: ProjectEntry | undefined;
+}
+
+const { project, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={d.title} description={d.oneLiner} current="work">
+  <article class="container case">
+    <header class="head band">
+      <p class="crumb label">
+        <a href="/work">Work</a>
+      </p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.oneLiner}</p>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>Side</dt>
+        <dd>
+          {d.side === 'build' ? 'Build' : 'Break'}, {DOMAINS[d.domain].toLowerCase()}
+        </dd>
+      </div>
+      <div>
+        <dt>Role</dt>
+        <dd>{d.role}</dd>
+      </div>
+      <div>
+        <dt>When</dt>
+        <dd class="num">{d.period}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>{d.status.charAt(0).toUpperCase() + d.status.slice(1)}</dd>
+      </div>
+      {d.award && (
+        <div>
+          <dt>Recognition</dt>
+          <dd>{d.award}</dd>
+        </div>
+      )}
+      {(d.links.github || d.links.demo) && (
+        <div>
+          <dt>Links</dt>
+          <dd class="links">
+            {d.links.github && (
+              <a href={d.links.github} rel="noopener noreferrer">
+                Source on GitHub
+              </a>
+            )}
+            {d.links.demo && (
+              <a href={d.links.demo} rel="noopener noreferrer">
+                Live demo
+              </a>
+            )}
+          </dd>
+        </div>
+      )}
+    </dl>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <ul class="tags" aria-label="Topics">
+      {d.tags.map((t) => (
+        <li>{t}</li>
+      ))}
+    </ul>
+
+    {next && next.data.id !== d.id && (
+      <nav class="next" aria-label="Next project">
+        <span class="muted">Next</span>
+        <a href={`/work/${next.data.id}`}>{next.data.title}</a>
+      </nav>
+    )}
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-5) var(--space-6);
+  }
+  .head {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .crumb a {
+    color: var(--text);
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  h1 {
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: var(--fs-lg);
+    line-height: 1.35;
+    max-width: 34ch;
+    color: var(--muted);
+  }
+  .facts {
+    margin: 0;
+    align-self: start;
+    position: sticky;
+    top: var(--space-4);
+    display: grid;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+  }
+  .facts div {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .links {
+    display: grid;
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  .tags {
+    grid-column: 2;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .next {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-1);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .next a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+    text-decoration-color: var(--line-2);
+  }
+  @media (max-width: 52rem) {
+    .case {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      position: static;
+    }
+    .tags {
+      grid-column: 1;
+    }
+  }
+</style>

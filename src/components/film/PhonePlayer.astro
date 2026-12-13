@@ -1,0 +1,135 @@
+---
+// The phone film (spec §5.7, F3b): a 4:3 picture played chapter by chapter, the card below it.
+// Hidden until src/features/film/phone.ts decides this visitor gets it (JS, motion allowed, and not
+// the wide-screen film); everyone else keeps the stills underneath.
+import type { ResolvedAct } from '../../lib/film';
+import film from '../../data/film.json';
+
+interface Props {
+  acts: ResolvedAct[];
+}
+const { acts } = Astro.props;
+const chapters = acts.flatMap((a, i) => [
+  { id: `act-${i + 1}`, label: `Act ${a.numeral}, ${a.title}` },
+  ...a.projects.map((p) => ({ id: p.id, label: p.title })),
+]);
+---
+
+<section class="phone container" data-phone hidden aria-label="The film, chapter by chapter">
+  <div class="picture" data-phone-picture>
+    {film.acts.map((a) => (
+      <video
+        data-phone-video={a.n}
+        muted
+        playsinline
+        preload="none"
+        poster={a.n === 1 ? `/film/phone/act${a.n}-poster.webp` : undefined}
+        data-poster={`/film/phone/act${a.n}-poster.webp`}
+        hidden={a.n !== 1}
+        aria-hidden="true"
+      />
+    ))}
+  </div>
+  <div class="card" data-phone-card aria-live="polite">
+    <p class="label" data-phone-kind>
+      Act I
+    </p>
+    <h2 data-phone-title>{acts[0]?.title}</h2>
+    <p class="line" data-phone-line>
+      Swipe the picture or press Next to play to the first project.
+    </p>
+    <p class="read" data-phone-read-slot></p>
+  </div>
+  <div class="controls">
+    <button class="ghost" type="button" data-phone-prev>
+      Previous
+    </button>
+    <button class="btn" type="button" data-phone-next>
+      Next
+    </button>
+    <button class="ghost" type="button" data-sound-switch>
+      Music
+    </button>
+    <label class="chapters">
+      <span class="visually-hidden">Go to a chapter</span>
+      <select data-phone-chapters>
+        {chapters.map((c) => (
+          <option value={c.id}>{c.label}</option>
+        ))}
+        <option value="end">Credits</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<style>
+  .phone {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-4) var(--section-gap);
+  }
+  .picture {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    width: min(100%, 72svh * 4 / 3);
+    margin-inline: auto;
+    background: var(--bars);
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  .picture video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .card {
+    display: grid;
+    gap: var(--space-1);
+    width: min(100%, 72svh * 4 / 3);
+    margin-inline: auto;
+  }
+  .card h2 {
+    font-family: var(--f-display);
+    font-size: var(--fs-lg);
+    font-weight: 400;
+    line-height: var(--lh-tight);
+  }
+  .line {
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    width: min(100%, 72svh * 4 / 3);
+    margin-inline: auto;
+  }
+  .controls [data-on] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .controls button,
+  .chapters select {
+    min-height: 44px;
+  }
+  .chapters {
+    flex: 1 1 10rem;
+  }
+  .chapters select {
+    width: 100%;
+    padding-inline: var(--space-2);
+    color: var(--text);
+    background: var(--bars);
+    border: 1px solid var(--edge);
+    font: inherit;
+  }
+  .chapters select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  :global(html[data-film='phone']) :global([data-stills]) {
+    display: none;
+  }
+</style>

@@ -1,0 +1,152 @@
+{
+ "fps": 24,
+ "xf": 0.5,
+ "band": {
+  "w": 1280,
+  "h": 536,
+  "top": 92
+ },
+ "acts": [
+  {
+   "n": 1,
+   "frames": 714,
+   "duration": 29.75,
+   "src": "/film/act1.mp4",
+   "poster": "/film/posters/act1",
+   "opener": "/film/posters/act1-opener",
+   "tracks": "/film/tracks-act1.json",
+   "beats": [
+    {
+     "id": "deepsight",
+     "pass": [
+      5.208,
+      7.708
+     ],
+     "focus": [
+      8.458,
+      9.958
+     ],
+     "still": "/film/stills/deepsight"
+    },
+    {
+     "id": "jal-drishti",
+     "pass": [
+      13.458,
+      15.958
+     ],
+     "focus": [
+      16.708,
+      18.208
+     ],
+     "still": "/film/stills/jal-drishti"
+    },
+    {
+     "id": "markettrace",
+     "pass": [
+      21.708,
+      24.208
+     ],
+     "focus": [
+      24.958,
+      26.458
+     ],
+     "still": "/film/stills/markettrace"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "frames": 714,
+   "duration": 29.75,
+   "src": "/film/act2.mp4",
+   "poster": "/film/posters/act2",
+   "opener": "/film/posters/act2-opener",
+   "tracks": "/film/tracks-act2.json",
+   "beats": [
+    {
+     "id": "karigar",
+     "pass": [
+      5.208,
+      7.708
+     ],
+     "focus": [
+      8.458,
+      9.958
+     ],
+     "still": "/film/stills/karigar"
+    },
+    {
+     "id": "sonicscript",
+     "pass": [
+      13.458,
+      15.958
+     ],
+     "focus": [
+      16.708,
+      18.208
+     ],
+     "still": "/film/stills/sonicscript"
+    },
+    {
+     "id": "gallasaathi",
+     "pass": [
+      21.708,
+      24.208
+     ],
+     "focus": [
+      24.958,
+      26.458
+     ],
+     "still": "/film/stills/gallasaathi"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "frames": 914,
+   "duration": 38.083,
+   "src": "/film/act3.mp4",
+   "poster": "/film/posters/act3",
+   "opener": "/film/posters/act3-opener",
+   "tracks": "/film/tracks-act3.json",
+   "beats": [
+    {
+     "id": "anchor",
+     "pass": [
+      6.208,
+      8.292
+     ],
+     "focus": [
+      9.042,
+      10.542
+     ],
+     "still": "/film/stills/anchor"
+    },
+    {
+     "id": "crescendo-defence",
+     "pass": [
+      13.375,
+      15.458
+     ],
+     "focus": [
+      16.208,
+      17.708
+     ],
+     "still": "/film/stills/crescendo-defence"
+    },
+    {
+     "id": "horizon",
+     "pass": [
+      20.542,
+      22.625
+     ],
+     "focus": [
+      23.375,
+      24.875
+     ],
+     "still": "/film/stills/horizon"
+    }
+   ]
+  }
+ ]
+}

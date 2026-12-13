@@ -1,0 +1,368 @@
+---
+// The film (spec §5.2): a fixed stage the page scrolls through. Hidden until
+// src/features/film/mount.ts decides this visitor gets the film (JS, motion allowed, a wide screen
+// with a fine pointer); everyone else keeps the stills version underneath.
+import type { ResolvedAct } from '../../lib/film';
+import { FILM_CUES } from '../../lib/film';
+
+interface Props {
+  acts: ResolvedAct[];
+}
+const { acts } = Astro.props;
+---
+
+<a class="skip-film" href="#credits-h" data-skip-film hidden>
+  Skip the film
+</a>
+<div class="film-root" data-film-root hidden>
+  <div class="stage" data-stage>
+    <canvas class="ambient" data-ambient width="192" height="80" aria-hidden="true"></canvas>
+    <div class="frame" data-frame>
+      <img class="wait" data-film-wait alt="" hidden />
+    </div>
+  </div>
+  <div class="overlay" data-overlay>
+    <svg class="outline" data-outline aria-hidden="true"></svg>
+    <div class="hots" data-hots></div>
+    <div class="prog" aria-hidden="true">
+      <i data-prog></i>
+    </div>
+    {acts.map((a, i) => (
+      <p class="cap act-cap" data-cap-act={i + 1} aria-hidden="true">
+        <span class="label">Act {a.numeral}</span>
+        <span class="cap-title">{a.title}</span>
+      </p>
+    ))}
+    {FILM_CUES.map((c, i) => (
+      <p class="cap cue" data-cue={i} aria-hidden="true">
+        {c.text}
+      </p>
+    ))}
+    <p class="loading label" data-film-loading role="status" hidden></p>
+    <aside class="brief" data-brief aria-live="polite" aria-label="Project on screen">
+      <p class="label" data-brief-kind></p>
+      <h2 data-brief-title></h2>
+      <p class="b-line" data-brief-line></p>
+      <span data-brief-slot></span>
+    </aside>
+    <button class="sound" type="button" data-sound-switch>
+      Music
+    </button>
+    <nav class="chapters" aria-label="Chapters">
+      <ol role="list">
+        {acts.flatMap((a) =>
+          a.projects.map((p) => (
+            <li>
+              <button type="button" data-chapter={p.id}>
+                {p.title}
+              </button>
+            </li>
+          )),
+        )}
+        <li>
+          <a href="#credits-h" data-chapter-credits>
+            Credits
+          </a>
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .skip-film {
+    position: absolute;
+    z-index: 5;
+    left: var(--gutter);
+    top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    background: var(--accent);
+    color: var(--on-accent);
+    transform: translateY(-200%);
+  }
+  .skip-film:focus-visible {
+    transform: none;
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  /* Two fixed layers: the picture below the page (the credits scroll over the dawn), the
+     outline, hotspots, card and chapters above it. */
+  .stage,
+  .overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: clip;
+  }
+  .stage {
+    z-index: 0;
+    background: var(--bars);
+    transition: opacity var(--dur-sm) var(--ease-out);
+  }
+  /* Past the film: the credits sit on black. */
+  .stage.past {
+    opacity: 0;
+  }
+  /* The scene behind a pushed-in frame: the same picture, blurred and dimmed, so the band never
+     goes black around the screen in focus. */
+  .ambient {
+    position: absolute;
+    transform: scale(1.12);
+    filter: blur(24px) brightness(0.68) saturate(1.1);
+    opacity: 0;
+  }
+  .overlay {
+    z-index: 2;
+  }
+  .frame {
+    position: absolute;
+    transform-origin: 0 50%;
+    will-change: transform;
+  }
+  /* An act still downloading shows the project's still (or the act's poster) in its place. */
+  .wait {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  .wait[hidden] {
+    display: none;
+  }
+  .loading {
+    position: absolute;
+    left: var(--gutter);
+    bottom: calc(var(--space-6) + var(--space-4));
+    margin: 0;
+    color: var(--text);
+  }
+  .frame :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+  }
+  .outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: visible;
+  }
+  .outline :global(polygon) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity var(--dur-xs);
+  }
+  .outline :global(polygon.on) {
+    opacity: 0.45;
+  }
+  .outline :global(polygon.hi) {
+    opacity: 0.95;
+  }
+  .hots :global(.hot) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: auto;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 0;
+    color: transparent;
+  }
+  .hots :global(.hot:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .prog {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(var(--film-bar, 0px) - 2px);
+    height: 2px;
+    background: transparent;
+    z-index: 3;
+  }
+  .prog i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .cap {
+    position: absolute;
+    z-index: 2;
+    right: 6%;
+    top: calc(var(--film-bar, 0px) + 3svh);
+    display: grid;
+    justify-items: end;
+    gap: var(--space-1);
+    color: var(--text);
+    text-shadow: 0 1px 12px var(--bars);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity var(--dur-sm) var(--ease-out),
+      transform var(--dur-sm) var(--ease-out);
+  }
+  .cap.on {
+    opacity: 1;
+    transform: none;
+  }
+  .cap-title,
+  .cue {
+    font-family: var(--f-display);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+  }
+  .brief {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: min(22rem, 28vw);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    display: grid;
+    gap: var(--space-2);
+    background: var(--veil);
+    border: 1px solid var(--line);
+    pointer-events: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-sm) var(--ease-out),
+      visibility var(--dur-none) linear var(--dur-sm);
+  }
+  .brief.on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--dur-sm) var(--ease-out);
+  }
+  .brief h2 {
+    font-size: var(--fs-lg);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .b-line {
+    color: var(--muted);
+  }
+  .brief :global([data-read]) {
+    justify-self: start;
+  }
+  /* The score switch (off by default): bottom-right, the chapters' type, lit when on. */
+  .sound {
+    position: absolute;
+    z-index: 4;
+    right: var(--gutter);
+    bottom: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-family: var(--font-outlier);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .sound:hover {
+    color: var(--text);
+  }
+  .sound[data-on] {
+    color: var(--accent);
+  }
+  .sound:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .chapters {
+    position: absolute;
+    z-index: 3;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    pointer-events: auto;
+  }
+  .chapters ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding: 0;
+    margin: 0;
+  }
+  .chapters button,
+  .chapters a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    font: inherit;
+    font-family: var(--font-outlier);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .chapters button:hover,
+  .chapters a:hover,
+  .chapters [aria-current='true'] {
+    color: var(--text);
+  }
+  .chapters button:focus-visible,
+  .chapters a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .overlay.past {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cap,
+    .brief,
+    .outline :global(polygon) {
+      transition: none;
+    }
+  }
+
+  /* The page around the film, once it is on. */
+  :global(html[data-film='on'] [data-stills]) {
+    display: none;
+  }
+  :global(html[data-film='on'] header.nav),
+  :global(html[data-film='on'] main > :not(.film-root, .skip-film, dialog)),
+  :global(html[data-film='on'] footer) {
+    position: relative;
+    z-index: 1;
+  }
+  :global(html[data-film='on'] [data-actions]) {
+    min-height: 100svh;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+  }
+  :global(html[data-film='on'] footer),
+  :global(html[data-film='on'] main > .prompt-wrap) {
+    background: var(--bg);
+  }
+</style>

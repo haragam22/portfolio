@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "formula": {
+      "type": "string"
+    },
+    "axes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": ["research", "security"]
+          },
+          "label": {
+            "type": "string"
+          },
+          "positive_label": {
+            "type": "string"
+          },
+          "negative_label": {
+            "type": "string"
+          },
+          "vector": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "validation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "accuracy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["method", "accuracy", "n"]
+          },
+          "experimental": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "positive_label",
+          "negative_label",
+          "vector",
+          "strength",
+          "enabled",
+          "validation",
+          "experimental"
+        ]
+      }
+    }
+  },
+  "required": ["schema_version", "formula", "axes"]
+}

@@ -1,0 +1,82 @@
+---
+// Every film project's write-up, rendered at build time into inert <template>s for the drawer
+// (spec §5.2: nothing is fetched as HTML). Same content as /work/<id>.
+import { render } from 'astro:content';
+import { getProjects } from '../../lib/projects';
+import { ACTS, FALLBACK } from '../../lib/film';
+import { LISTED } from '../../data/directory';
+
+const projects = await getProjects();
+const byId = new Map(projects.map((p) => [p.data.id, p]));
+const items = await Promise.all(
+  ACTS.flatMap((a) => a.ids).map(async (id) => {
+    const p = byId.get(id);
+    const f = FALLBACK[id] ?? { title: id, line: '' };
+    if (!p)
+      return {
+        id,
+        title: f.title,
+        line: f.line,
+        entry: null,
+        github: LISTED.find((l) => l.id === id)?.github,
+      };
+    return { id, title: p.data.title, line: p.data.oneLiner, entry: p, Content: (await render(p)).Content };
+  }),
+);
+---
+
+{items.map((it) => (
+  <template data-writeup={it.id}>
+    <h2 class="w-title" data-drawer-title>
+      {it.title}
+    </h2>
+    <p class="w-line">{it.line}</p>
+    {it.entry && it.Content ? (
+      <>
+        <dl class="w-meta">
+          <div>
+            <dt>Role</dt>
+            <dd>{it.entry.data.role}</dd>
+          </div>
+          <div>
+            <dt>When</dt>
+            <dd class="num">{it.entry.data.period}</dd>
+          </div>
+          {it.entry.data.award && (
+            <div>
+              <dt>Recognition</dt>
+              <dd>{it.entry.data.award}</dd>
+            </div>
+          )}
+        </dl>
+        <p class="w-links">
+          <a href={`/work/${it.id}`}>Open as a page</a>
+          {it.entry.data.links.github && (
+            <a href={it.entry.data.links.github} rel="noopener noreferrer">
+              Source on GitHub
+            </a>
+          )}
+          {it.entry.data.links.demo && (
+            <a href={it.entry.data.links.demo} rel="noopener noreferrer">
+              Live demo
+            </a>
+          )}
+        </p>
+        <div class="prose">
+          <it.Content />
+        </div>
+      </>
+    ) : (
+      <>
+        <p class="w-soon">The full write-up for this project is coming.</p>
+        {it.github && (
+          <p class="w-links">
+            <a href={it.github} rel="noopener noreferrer">
+              Source on GitHub
+            </a>
+          </p>
+        )}
+      </>
+    )}
+  </template>
+))}

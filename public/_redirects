@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects. Pinned by tests/unit/headers.test.ts.
+# The dots map (/space) was retired for the film site on 2026-12-12; its links land on Fly it yourself.
+/space /fly 301
+/space/ /fly 301
+# White-Box Composer was renamed SonicScript (its repo name) on 2026-12-13.
+/work/white-box-composer /work/sonicscript 301
+/work/white-box-composer/ /work/sonicscript 301

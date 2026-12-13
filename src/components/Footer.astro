@@ -1,0 +1,88 @@
+---
+import { CONTACT, OWNER, RESUME } from '../lib/site';
+---
+
+<footer class="foot container">
+  <div class="who">
+    <p>{OWNER}</p>
+    <p class="muted">Avyakt is Sanskrit for the unmanifest: what is there before it takes shape.</p>
+  </div>
+  <dl class="ledger">
+    <div>
+      <dt>Email</dt>
+      <dd>
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>LinkedIn</dt>
+      <dd>
+        <a href={CONTACT.linkedin} rel="noopener noreferrer">
+          {CONTACT.linkedinLabel}
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>GitHub</dt>
+      <dd>
+        <a href={CONTACT.github} rel="noopener noreferrer">
+          {CONTACT.githubLabel}
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>Résumé</dt>
+      <dd>
+        <a href={RESUME.mlsec}>ML security version</a>, or the <a href={RESUME.genai}>GenAI version</a>
+      </dd>
+    </div>
+  </dl>
+</footer>
+
+<style>
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--space-5);
+    margin-top: var(--section-gap);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+  }
+  .who {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    max-width: 22rem;
+  }
+  .ledger {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .ledger div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .ledger div {
+    align-items: center;
+  }
+  @media (max-width: 48rem) {
+    .foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

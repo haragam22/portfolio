@@ -1,0 +1,49 @@
+{
+  "name": "avyakt",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Avyakt: Har Agam Deep Singh's portfolio (haragam.me)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:ml": "node scripts/run-ml-tests.mjs",
+    "test:all": "npm run lint && npm run check && npm run test && npm run test:e2e && npm run test:ml"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "astro": "^7.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^1.7.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

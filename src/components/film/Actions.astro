@@ -1,0 +1,41 @@
+---
+// What the film ends on: the résumé (ML security, spec §5.2), the form, Fly and all work.
+import { RESUME } from '../../lib/site';
+---
+
+<nav class="actions container" data-actions aria-label="Next steps">
+  <a class="btn" href={RESUME.mlsec}>
+    Download résumé
+  </a>
+  <a class="ghost" href="/work-with-me">
+    Work with me
+  </a>
+  <a class="ghost" href="/fly">
+    Fly it yourself
+  </a>
+  <a class="ghost" href="/work">
+    All work
+  </a>
+</nav>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    padding-bottom: var(--section-gap);
+  }
+  .ghost {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-2);
+    text-decoration: none;
+    transition: border-color var(--dur-xs) var(--ease-out);
+  }
+  .ghost:hover {
+    border-color: var(--text);
+  }
+</style>

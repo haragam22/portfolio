@@ -1,0 +1,55 @@
+# The self-playing story on / (archive/idea-dots.md §4, storyboard v2; owner decision 2026-12-11).
+# weight = seconds at autopilot speed (total 92 s to Your turn). focus = what the camera looks at:
+# all | <project id> | query. Flagship captions come from the approved case-study front matter.
+legs:
+  - id: launch
+    weight: 8
+    focus: all
+    dist: 1.15
+    title: I build AI agents. Then I make them hard to break.
+  - id: map
+    weight: 8
+    focus: all
+    dist: 0.95
+    title: Every point is a piece of my work, placed by what it means.
+    caption: Three regions, one map. Positions come from the embeddings, not from labels.
+  - { id: karigar, weight: 5, focus: karigar, dist: 0.5, sel: karigar }
+  - { id: gallasaathi, weight: 5, focus: gallasaathi, dist: 0.5, sel: gallasaathi }
+  - { id: sonicscript, weight: 5, focus: sonicscript, dist: 0.5, sel: sonicscript }
+  - { id: crescendo-defence, weight: 5, focus: crescendo-defence, dist: 0.5, sel: crescendo-defence }
+  - { id: horizon, weight: 5, focus: horizon, dist: 0.5, sel: horizon }
+  - { id: anchor, weight: 5, focus: anchor, dist: 0.5, sel: anchor }
+  - id: recall
+    weight: 14
+    focus: query
+    dist: 0.7
+    preset: agent-security
+    title: Every agent reads from memory. This is mine.
+    caption: The query "securing AI agents against prompt injection and jailbreaks", ranked live in your browser.
+  - id: poison
+    weight: 8
+    focus: query
+    dist: 0.6
+    preset: agent-security
+    lab: poisoned
+    title: Now someone poisons it.
+    caption: An untrusted source adds harmless, irrelevant records worded to match the query.
+  - id: defend
+    weight: 10
+    focus: query
+    dist: 0.6
+    preset: agent-security
+    lab: defended
+    title: Then I defend it.
+    caption: A provenance filter keeps only verified records. It also drops one relevant record nobody verified.
+  - id: close
+    weight: 14
+    focus: all
+    dist: 1.05
+    title: Let's build something that holds up.
+  - id: your-turn
+    weight: 6
+    focus: all
+    dist: 1.0
+    title: Your turn.
+    caption: The autopilot is off. Pick a query, steer it, poison it, defend it.

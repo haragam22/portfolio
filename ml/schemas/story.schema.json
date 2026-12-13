@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "total_seconds", "legs"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "total_seconds": { "type": "number", "exclusiveMinimum": 0 },
+    "legs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "weight",
+          "target",
+          "dist",
+          "state",
+          "kind",
+          "title",
+          "caption",
+          "side",
+          "signal",
+          "award"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+          "target": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "dist": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+          "kind": { "enum": ["flagship", "scene"] },
+          "state": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["preset", "lab", "sel"],
+            "properties": {
+              "preset": { "type": ["string", "null"] },
+              "lab": { "enum": ["clean", "poisoned", "defended"] },
+              "sel": { "type": ["string", "null"] }
+            }
+          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "caption": { "type": ["string", "null"], "maxLength": 300 },
+          "side": { "enum": ["Build", "Break", null] },
+          "signal": { "type": ["string", "null"], "maxLength": 120 },
+          "award": { "type": ["string", "null"], "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

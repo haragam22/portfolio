@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dim": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["id", "revision", "dim"]
+    },
+    "corpus_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decimals": {
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "type": "integer"
+        },
+        "projects": {
+          "type": "integer"
+        },
+        "queries": {
+          "type": "integer"
+        }
+      },
+      "required": ["records", "projects", "queries"]
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "required": [
+        "records.json",
+        "embeddings.json",
+        "projection.json",
+        "steering.json",
+        "queries.json",
+        "evaluation.json"
+      ]
+    }
+  },
+  "required": ["schema_version", "model", "corpus_hash", "decimals", "counts", "files"]
+}

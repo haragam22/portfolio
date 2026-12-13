@@ -1,0 +1,350 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  BUDGETS,
+  DESCRIPTION_MAX,
+  DESCRIPTION_MIN,
+  EXTENTS,
+  NEEDS,
+  TIMELINES,
+} from '../features/hire/validate';
+import { CONTACT } from '../lib/site';
+
+const choices = (t: Record<string, string>) => Object.entries(t);
+---
+
+<Base
+  title="Work with me"
+  current="hire"
+  description="Freelance AI agents, web and mobile apps, backends and AI security reviews. Tell Har Agam Deep Singh about your project."
+>
+  <div class="container page">
+    <header class="head">
+      <h1>Work with me</h1>
+      <p class="lede">Tell me what you need. I read every enquiry and reply by email.</p>
+      <p class="muted">
+        Prefer email? Write to <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+      </p>
+    </header>
+
+    <!-- method="post" and a disabled button: without the script nothing typed can reach a URL. -->
+    <form class="form" data-hire-form method="post" novalidate>
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input
+          id="f-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          required
+          maxlength="100"
+          aria-describedby="e-name"
+        />
+        <p class="err" id="e-name" data-err="name"></p>
+      </div>
+
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input
+          id="f-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          maxlength="254"
+          aria-describedby="e-email"
+        />
+        <p class="err" id="e-email" data-err="email"></p>
+      </div>
+
+      <div class="field">
+        <label for="f-phone">
+          Phone or WhatsApp <span class="opt">optional</span>
+        </label>
+        <input
+          id="f-phone"
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          maxlength="30"
+          aria-describedby="e-phone"
+        />
+        <p class="err" id="e-phone" data-err="phone"></p>
+      </div>
+
+      <fieldset class="field wide" aria-describedby="e-need">
+        <legend>What do you need?</legend>
+        <div class="choices">
+          {choices(NEEDS).map(([v, l]) => (
+            <label class="choice">
+              <input type="radio" name="need" value={v} required />
+              <span>{l}</span>
+            </label>
+          ))}
+        </div>
+        <p class="err" id="e-need" data-err="need"></p>
+      </fieldset>
+
+      <fieldset class="field wide" aria-describedby="e-extent">
+        <legend>How big is it?</legend>
+        <div class="choices">
+          {choices(EXTENTS).map(([v, l]) => (
+            <label class="choice">
+              <input type="radio" name="extent" value={v} required />
+              <span>{l}</span>
+            </label>
+          ))}
+        </div>
+        <p class="err" id="e-extent" data-err="extent"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="f-timeline">
+          Timeline <span class="opt">optional</span>
+        </label>
+        <select id="f-timeline" name="timeline" aria-describedby="e-timeline">
+          <option value="">Not sure yet</option>
+          {choices(TIMELINES).map(([v, l]) => (
+            <option value={v}>{l}</option>
+          ))}
+        </select>
+        <p class="err" id="e-timeline" data-err="timeline"></p>
+      </div>
+
+      <div class="field">
+        <label for="f-budget">
+          Budget <span class="opt">optional</span>
+        </label>
+        <select id="f-budget" name="budget" aria-describedby="e-budget">
+          <option value="">Prefer not to say</option>
+          {choices(BUDGETS).map(([v, l]) => (
+            <option value={v}>{l}</option>
+          ))}
+        </select>
+        <p class="err" id="e-budget" data-err="budget"></p>
+      </div>
+
+      <div class="field wide">
+        <label for="f-description">Describe the project</label>
+        <textarea
+          id="f-description"
+          name="description"
+          rows="7"
+          required
+          minlength={DESCRIPTION_MIN}
+          maxlength={DESCRIPTION_MAX}
+          aria-describedby="h-description e-description"
+        ></textarea>
+        <p class="help" id="h-description">
+          What it should do, who it is for, and anything already built.{' '}
+          <span class="num" data-counter>
+            0
+          </span>{' '}
+          of
+          <span class="num">{DESCRIPTION_MAX}</span> characters, at least {DESCRIPTION_MIN}.
+        </p>
+        <p class="err" id="e-description" data-err="description"></p>
+      </div>
+
+      <div class="trap" aria-hidden="true">
+        <label for="f-website">Leave this empty</label>
+        <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="send wide">
+        <button class="btn" type="submit" data-hire-submit disabled>
+          Send enquiry
+        </button>
+        <p id="hire-status" class="status" role="status" aria-live="polite" data-hire-status></p>
+      </div>
+      <noscript>
+        <p class="wide">
+          This form needs JavaScript. Please email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>{' '}
+          instead.
+        </p>
+      </noscript>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { mountHire } from '../features/hire/mount';
+  mountHire(import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '');
+</script>
+
+<style>
+  .page {
+    /* The site's other headers are full-width bands; this one is a sticky side column, and a band
+       there painted over the form. Same breathing room as a band, without it. */
+    padding-top: clamp(var(--space-5), 6vw, var(--space-6));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .head {
+    display: grid;
+    gap: var(--space-3);
+    position: sticky;
+    top: var(--space-4);
+  }
+  h1 {
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: var(--fs-lg);
+    line-height: 1.35;
+    max-width: 24ch;
+  }
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--space-4);
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-width: 0;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  label,
+  legend {
+    padding: 0;
+    font-size: var(--fs-sm);
+  }
+  legend {
+    margin-bottom: var(--space-2);
+  }
+  .opt {
+    color: var(--muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--edge);
+    border-radius: 0;
+    background: var(--bg);
+    transition: border-color var(--dur-xs) var(--ease-out);
+  }
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--muted);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+    border-color: var(--text);
+  }
+  input[aria-invalid='true'],
+  select[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-color: var(--text);
+    border-width: 2px;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .choice {
+    position: relative;
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .choice span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--edge);
+    color: var(--muted);
+    transition:
+      color var(--dur-xs) var(--ease-out),
+      background-color var(--dur-xs) var(--ease-out),
+      border-color var(--dur-xs) var(--ease-out);
+  }
+  .choice input:hover + span {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+  .choice input:checked + span {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  fieldset[data-invalid='true'] .choice span {
+    border-color: var(--text);
+  }
+  .help {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .err {
+    font-size: var(--fs-sm);
+    color: var(--text);
+  }
+  .err:empty {
+    display: none;
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .status {
+    font-size: var(--fs-sm);
+  }
+  .status[data-state='sent'] {
+    color: var(--text);
+  }
+  @media (max-width: 56rem) {
+    .page,
+    .form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .head {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,4 @@
+# Core offline pipeline: records, PCA, steering, schemas. Runs in CI (no model needed).
+numpy==2.5.5
+PyYAML==6.0.4
+jsonschema==4.26.0

@@ -1,0 +1,129 @@
+---
+interface Props {
+  ids: string[];
+}
+const { ids } = Astro.props;
+---
+
+<div class="prompt" data-ids={ids.join(' ')}>
+  <form class="bar" data-prompt-form novalidate>
+    <label for="prompt-input" class="hint">
+      Type a command. Try <code>help</code>.
+    </label>
+    <div class="row" data-focus-ring>
+      <span class="caret mono" aria-hidden="true">
+        &gt;
+      </span>
+      <input
+        id="prompt-input"
+        class="mono"
+        name="cmd"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="200"
+        placeholder="open karigar"
+        aria-describedby="prompt-out"
+      />
+      <button class="run" type="submit">
+        Run
+      </button>
+    </div>
+  </form>
+  <output id="prompt-out" class="out mono" aria-live="polite" data-prompt-out></output>
+  <noscript>
+    <p class="hint">The command line needs JavaScript. Every command has a link on this page.</p>
+  </noscript>
+</div>
+
+<script>
+  import { mountPrompt } from '../features/prompt/mount';
+  mountPrompt();
+</script>
+
+<style>
+  .prompt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .hint {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .hint code {
+    font-family: var(--f-mono);
+    color: var(--text);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: 1px solid var(--edge);
+    padding-inline: var(--space-3) 0;
+    transition: border-color var(--dur-xs) var(--ease-out);
+  }
+  .row:focus-within {
+    border-color: var(--text);
+  }
+  /* The input's own outline is off; the ring is drawn around the whole row (caret, input, Run). */
+  .row:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .caret {
+    color: var(--muted);
+  }
+  input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--signal);
+    font-family: var(--f-mono);
+  }
+  input::placeholder {
+    color: var(--muted);
+  }
+  input:focus-visible {
+    outline: none;
+  }
+  .run {
+    align-self: stretch;
+    min-width: 4rem;
+    border: 0;
+    border-left: 1px solid var(--edge);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--dur-xs) var(--ease-out);
+  }
+  .run:hover {
+    color: var(--text);
+  }
+  .run:focus-visible {
+    outline-offset: -3px;
+  }
+  .out {
+    display: block;
+    min-height: 0;
+    white-space: pre-wrap;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .out:empty {
+    display: none;
+  }
+  .out[data-state='error'] {
+    color: var(--text);
+  }
+</style>

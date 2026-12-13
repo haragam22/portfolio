@@ -1,0 +1,101 @@
+---
+import { RESUME, SITE_NAME } from '../lib/site';
+
+interface Props {
+  current?: 'home' | 'work' | 'fly' | 'about' | 'hire' | undefined;
+}
+const { current } = Astro.props;
+const cur = (k: string) => (current === k ? 'page' : undefined);
+const links = [
+  { key: 'work', href: '/work', label: 'Work' },
+  { key: 'about', href: '/about', label: 'About' },
+  { key: 'hire', href: '/work-with-me', label: 'Work with me' },
+  { key: 'fly', href: '/fly', label: 'Fly' },
+] as const;
+---
+
+<header class="nav container">
+  <a class="mark" href="/" aria-current={cur('home')}>
+    {SITE_NAME}
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a href={l.href} aria-current={cur(l.key)}>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <a class="btn resume" href={RESUME.mlsec}>
+    Download résumé
+  </a>
+</header>
+
+<style>
+  .nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'mark links resume';
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: var(--nav-h);
+    border-bottom: 1px solid var(--line);
+  }
+  .mark {
+    grid-area: mark;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.125rem;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  nav {
+    grid-area: links;
+    justify-self: end;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    list-style: none;
+  }
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur-xs) var(--ease-out);
+  }
+  ul a:hover,
+  ul a[aria-current='page'] {
+    color: var(--text);
+  }
+  ul a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .resume {
+    grid-area: resume;
+  }
+  @media (max-width: 48rem) {
+    .nav {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'mark resume'
+        'links links';
+      padding-block: var(--space-2);
+    }
+    nav {
+      justify-self: start;
+    }
+    ul {
+      gap: 0 var(--space-3);
+    }
+  }
+</style>

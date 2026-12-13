@@ -1,0 +1,4 @@
+# Keep LF everywhere: public/data and tests/fixtures are hashed byte-for-byte (manifest SHA-256).
+* text=auto eol=lf
+*.pdf binary
+*.png binary

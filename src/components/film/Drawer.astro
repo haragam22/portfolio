@@ -1,0 +1,102 @@
+---
+// The write-up drawer: a modal dialog on the right. Filled from <Writeups /> templates by
+// src/features/film/drawer.ts. Esc, Close or the backdrop close it; focus returns to the opener.
+---
+
+<dialog class="drawer" data-drawer aria-labelledby="drawer-title">
+  <div class="bar" data-drawer-bar>
+    <button type="button" class="close" data-drawer-close>
+      Close
+    </button>
+  </div>
+  <div class="body" data-drawer-body></div>
+</dialog>
+
+<style>
+  .drawer {
+    margin: 0 0 0 auto;
+    inline-size: min(40rem, 100%);
+    max-inline-size: 100%;
+    block-size: 100svh;
+    max-block-size: 100svh;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    background: var(--bg-2);
+    color: var(--text);
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .drawer::backdrop {
+    background: var(--scrim);
+  }
+  /* A sticky bar of its own, so Close never rides over the text as it scrolls. */
+  .bar {
+    position: sticky;
+    top: calc(-1 * var(--space-5));
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+    padding: var(--space-3) var(--space-5);
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .close {
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    font: inherit;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .close:hover {
+    border-color: var(--text);
+  }
+  .close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .body :global(.w-title) {
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    line-height: var(--lh-tight);
+    margin-block: var(--space-2) var(--space-3);
+  }
+  .body :global(.w-line) {
+    color: var(--muted);
+  }
+  .body :global(.w-meta) {
+    display: grid;
+    gap: var(--space-1);
+    margin-block: var(--space-4);
+    font-family: var(--font-outlier);
+    font-size: var(--fs-sm);
+  }
+  .body :global(.w-meta div) {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .body :global(.w-meta dt) {
+    color: var(--muted);
+  }
+  .body :global(.w-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .body :global(.w-links a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent);
+  }
+  .body :global(.w-soon) {
+    margin-top: var(--space-4);
+    color: var(--muted);
+  }
+  .body :global(.prose) {
+    margin-top: var(--space-5);
+  }
+</style>

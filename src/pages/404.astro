@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" description="This page does not exist.">
+  <div class="container page">
+    <header class="band head">
+      <h1>Nothing here.</h1>
+      <p class="muted">The link may be old. The work is all in one place.</p>
+    </header>
+    <p>
+      <a class="btn" href="/work">
+        See the work
+      </a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .head {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .page > p {
+    justify-self: start;
+  }
+  h1 {
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+  }
+</style>

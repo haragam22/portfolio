@@ -1,0 +1,358 @@
+/* Hallmark · shape: Long Document under a film title (acts, credits, actions) · genre: atmospheric · theme: custom (the film) · job: hire · hero: title card on the stage (name, headline, role) · idea: "the site is the film's world in print: the three acts and their credits, read like a title sequence" · signature: the 2.39:1 letterbox (home title, inner-page head bands)
+ * paper: warm near-black stage --bg, panel --bg-2 (the film's palette, owner-approved 2026-12-12) · accent: amber --accent, the one filled action, current page and focus · display: Domitian (Palatino design, owner: "the fonts on film look great") · body: Domitian · labels/data: JetBrains Mono (the film's caption face) · imagery: none until F3 (film stills and video)
+ * axes: dark/oldstyle-serif/warm · posture: cinematic, restrained · contrast: pass (tokens.test) · fold: pass · copy: verbatim (headline and credits approved by owner) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, F1 has no pictures yet; the film (F3) and its stills carry the visuals, the letterbox bands hold the frame until then */
+/* Hallmark · waive 64 · labels are JetBrains Mono (--font-outlier) because the film's captions are (Act I, kind, dates) · mono is the material here, not a default; the approved spec keeps it */
+/* Hallmark · waive 44c · /work, /about and /work-with-me open straight onto their list, record or form · inner pages are tools a recruiter scans; the home film carries the first screen */
+/* Hallmark · waive 79 · the space under the inner-page heads is where the filtered list, the case-study body or the form begins · padding it with copy would break the one-idea screen */
+/* Hallmark · waive 77 · the home's last block is the one-line command bar under the actions · a tool row, kept narrow on purpose; widening it would invent content */
+/* Hallmark · dismissed 77 · inner pages are one list, one record or one form by design, not landing strips */
+/* Hallmark · answered F3 · text-wrap: balance is set once on h1, h2, h3 in global.css, not per page */
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import './tokens.css';
+
+/* The film's serif: Domitian (SIL OFL 1.1, ./fonts/OFL.txt), self-hosted and subset (docs/decisions.md). */
+@font-face {
+  font-family: 'Domitian';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/domitian-roman.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Domitian';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/domitian-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Domitian';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/domitian-bold.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+html {
+  scrollbar-color: var(--line-2) var(--bg);
+  scroll-padding-top: var(--space-6);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-display);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--edge);
+  transition: text-decoration-color var(--dur-xs) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* Small monospace labels, as the film's captions use them. */
+.label {
+  font-family: var(--font-outlier);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/*
+ * The film's letterbox as the page-head frame on inner pages (spec §5.1): the head sits in a
+ * full-bleed panel between two black bars, thinner on phones (§5.7).
+ */
+.band {
+  --bar: clamp(6px, 1.2vw, 14px);
+  position: relative;
+  padding-block: calc(var(--bar) + clamp(var(--space-5), 6vw, var(--space-6)));
+  /* An outer box-shadow never paints under its own box: the background fills it, the shadow the sides. */
+  background: var(--bg-2);
+  box-shadow: 0 0 0 100vmax var(--bg-2);
+  clip-path: inset(0 -100vmax);
+}
+
+.band::before,
+.band::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: var(--bar);
+  background: var(--bars);
+  box-shadow: 0 0 0 100vmax var(--bars);
+  clip-path: inset(0 -100vmax);
+}
+
+.band::before {
+  top: 0;
+}
+
+.band::after {
+  bottom: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.mono,
+.num {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* One primary action style across the site: the film's amber, filled (spec §5.1). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-xs) var(--ease-out),
+    color var(--dur-xs) var(--ease-out);
+}
+
+.btn:hover {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+/* Amber focus on an amber button would vanish; the ring is ink. */
+.btn:focus-visible {
+  outline-color: var(--text);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: progress;
+  border-color: var(--line-2);
+  background: var(--bg-2);
+  color: var(--muted);
+}
+
+.link {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* The radio card (src/features/film/soundSwitch.ts): what the score is playing, and who wrote it.
+   Bottom-right above the Sound switch on the film; top-left inside the picture on the phone. */
+.now-playing {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: calc(2.75rem + var(--space-2));
+  max-width: 19rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--scrim-strong);
+  border: 1px solid var(--line-2);
+  border-left: 2px solid var(--accent);
+  pointer-events: none;
+  animation: np-in var(--dur-sm) var(--ease-out);
+}
+.now-playing[hidden] {
+  display: none;
+}
+[data-phone-picture] .now-playing {
+  top: var(--space-2);
+  left: var(--space-2);
+  right: auto;
+  bottom: auto;
+  max-width: min(17rem, calc(100% - 2 * var(--space-2)));
+  padding: var(--space-2) var(--space-3);
+}
+[data-phone-picture] .np-title {
+  font-size: var(--fs-sm);
+}
+[data-phone-picture] .np-credit,
+[data-phone-picture] .np-station {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.now-playing p {
+  margin: 0;
+}
+.np-station {
+  font-family: var(--font-outlier);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+.np-title {
+  font-family: var(--f-display);
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.np-credit {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+@keyframes np-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Write-up prose: the /work/<id> page and the film's write-up drawer share it. */
+.prose {
+  max-width: var(--measure);
+  min-width: 0;
+}
+.prose h2 {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.015em;
+  margin: var(--space-5) 0 var(--space-3);
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin-bottom: var(--space-3);
+}
+.prose ul,
+.prose ol {
+  padding-left: var(--space-4);
+}
+.prose li + li {
+  margin-top: var(--space-2);
+}
+.prose strong {
+  font-weight: 500;
+  color: var(--text);
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--space-3);
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.prose th {
+  font-weight: 400;
+  color: var(--muted);
+}
+.prose code {
+  font-family: var(--f-mono);
+  font-size: 0.92em;
+}

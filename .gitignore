@@ -1,0 +1,52 @@
+# secrets / local env
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+ml/.cache/
+
+# test output
+playwright-report/
+test-results/
+coverage/
+
+# tool caches
+.impeccable/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.hallmark/
+sim/out/
+
+.superpowers/
+
+# film: rendered frames and downloaded assets stay local (film/README.md)
+film/act*/*.png
+film/act*/meta.cut*.json
+film/assets/
+film/__pycache__/
+film/tests/__pycache__/
+
+.pytest_cache/
+
+# Owner's original photos (full size, may carry location); the site uses stripped copies in public/credits/
+photos/
+
+# /fly raw exports (film/export_world.py); packaged copies live in public/fly/
+film/fly/
+
+# Owner-supplied score archive (its audio ships as public/audio/*.flac)
+/Avyakt_Adaptive_Score_V3.zip

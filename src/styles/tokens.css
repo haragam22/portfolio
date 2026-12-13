@@ -1,0 +1,74 @@
+/*
+ * Avyakt design tokens. The ONLY place colours and motion values are defined
+ * (enforced by tests/unit/tokens.test.ts). Direction: the film
+ * (docs/superpowers/specs/2026-12-12-film-site-design.md §5.1). Single dark theme by design.
+ */
+:root {
+  /* colour: the film's palette */
+  --bg: #080706; /* warm near-black stage */
+  --bg-2: #0d0c0b; /* panel */
+  --line: #2d2b28; /* hairline: rgba(237, 231, 221, 0.16) over --bg */
+  --line-2: #3d3a36;
+  --text: #ede7dd; /* ink */
+  --muted: #a8a093; /* dim */
+  --faint: #4a4743; /* decoration only, never text */
+  --edge: #66615b; /* control edges: 3:1 on --bg (WCAG 1.4.11) */
+  --accent: #ffd08a; /* amber: the one filled action, active states, focus */
+  --on-accent: #111111; /* text on --accent */
+  --band-ratio: 2.39; /* the letterbox */
+  --bars: #030201; /* letterbox bars: black, warmed toward the stage */
+  /* Film overlays: the stage seen through a panel or scrim. */
+  --scrim: color-mix(in srgb, var(--bars) 60%, transparent);
+  --scrim-strong: color-mix(in srgb, var(--bars) 70%, transparent);
+  --veil: color-mix(in srgb, var(--bg) 82%, transparent);
+  --veil-soft: color-mix(in srgb, var(--bg) 78%, transparent);
+  /* kept for the unshipped dots code (src/features/space); not used by shipped pages */
+  --signal: #ffffff;
+  --contam: #cb5f54;
+  --defense: #9db0c4;
+
+  /* type: the film's serif (self-hosted Domitian, see global.css); mono for labels */
+  --f-display: 'Domitian', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-outlier: var(--f-mono); /* the one outlier role: the film's caption face, for labels and data */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1.0625rem; /* body: the serif reads small at 16 px */
+  --fs-lg: 1.5rem;
+  --fs-xl: clamp(2.25rem, 6vw, 4.5rem);
+  --fs-2xl: clamp(2.25rem, 7vw, 5.5rem);
+  --lh-tight: 1.02;
+
+  /* space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --nav-h: 4.5rem; /* the nav's height on wide screens: the home's title fills the rest */
+  --container: 76rem; /* capped; gutters grow past it */
+  --measure: 38rem; /* reading width */
+  --section-gap: clamp(4rem, 10vw, 8rem);
+
+  /* motion */
+  --dur-none: 0ms; /* for visibility hand-offs in transitions */
+  --dur-xs: 200ms;
+  --dur-sm: 400ms;
+  --dur-md: 700ms;
+  --dur-lg: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-xs: 0ms;
+    --dur-sm: 0ms;
+    --dur-md: 0ms;
+    --dur-lg: 0ms;
+  }
+}

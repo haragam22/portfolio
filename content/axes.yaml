@@ -1,0 +1,37 @@
+# Steering axes for the 2D pad (archive/technical-dots.md §4.3).
+#
+# security: defined by the owner's own Build/Break split. Positive = records of `side: break`
+#   projects, negative = `side: build`. Validated leave-one-project-out.
+# research: no project-level label exists for research vs product, so the axis is defined by
+#   short anchor phrases. The `train` phrases build the axis; the `heldout` phrases are never
+#   used to build it and only check that it generalises.
+security:
+  label: Security
+  positive_label: Break
+  negative_label: Build
+research:
+  label: Research
+  positive_label: Research
+  negative_label: Product
+  positive:
+    train:
+      - an experiment measuring a hypothesis on a benchmark
+      - evaluating a model on a held-out test set
+      - ablation study comparing baselines
+      - research on model internals and activations
+      - a paper reporting accuracy, AUROC and limitations
+      - adversarial machine learning research
+    heldout:
+      - measuring attack success rate across runs
+      - a probe trained on hidden states and evaluated on unseen data
+  negative:
+    train:
+      - a product that customers use every day
+      - a web app with a dashboard and user accounts
+      - shipping a mobile app to shop owners
+      - a deployed service with an API and pricing
+      - an assistant that helps people finish everyday tasks
+      - a user interface designed for non-technical users
+    heldout:
+      - an app that lets a shopkeeper manage orders by voice
+      - a tool that turns a customer request into a finished design and a quote

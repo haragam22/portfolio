@@ -1,0 +1,213 @@
+---
+import Base from '../layouts/Base.astro';
+import { RESUME } from '../lib/site';
+
+// Every line below comes from resume/ (docs/content.md "About"). Do not add anything that is not there.
+const results = [
+  ['Winner', 'INNOVORTEX 4.0, Nonilion Track, IGDTUW', 'Nov 2026', 'karigar'],
+  [
+    '1st runner-up',
+    'The Corporate Glitch, Delhi edition, Paytm, Noida (₹6,000 and credits)',
+    'Nov 2026',
+    'anchor',
+  ],
+  ['Winner', 'Hacktoberfest Hackathon, MLH, USICT', 'Oct 2026', 'anchor'],
+  ['Winner', 'Smartohack 3.0, R&D Department, MAIT', 'Mar 2026', ''],
+  ['1st runner-up', 'VisionX Hackathon, GfG and HackBriven', 'Mar 2026', ''],
+  ['Winner', 'SmoothSwipe Track, Ctrl Alt Vibe, MSC MSIT', 'Nov 2025', ''],
+  ['1st runner-up', 'Research Quest, Research Nexus, MAIT', 'May 2025', ''],
+  ['Winner', 'Verdict, debating competition, IIT Roorkee', 'Mar 2025', ''],
+  ['Winner', "Founder's Gambit, E-Summit, IIT BHU", 'Feb 2024', ''],
+] as const;
+
+const certs = [
+  ['Machine Learning Specialization', 'DeepLearning.AI'],
+  ['Generative AI with Large Language Models', 'DeepLearning.AI'],
+  ['Application Security with Bedrock Guardrails and GenAI', 'AWS'],
+] as const;
+
+const stack = [
+  ['Languages', 'Python, C++, Go'],
+  ['Backend', 'FastAPI, Django, WebSockets'],
+  ['AI and ML', 'PyTorch, Hugging Face, LoRA and PEFT, RAG, multi-agent systems, MCP'],
+  ['Front end and mobile', 'React, Next.js, React Native, Flutter'],
+  ['Infrastructure', 'Docker, AWS EC2'],
+] as const;
+---
+
+<Base
+  title="About"
+  current="about"
+  description="Experience, education, hackathon results and certifications of Har Agam Deep Singh."
+>
+  <div class="container page">
+    <header class="head band">
+      <h1>About</h1>
+      <p class="lede">
+        I'm Har Agam Deep Singh, an AI engineer studying computer science in Delhi. I build multi-agent
+        systems, then test how they fail.
+      </p>
+    </header>
+
+    <section class="block" aria-labelledby="exp">
+      <h2 id="exp">Experience</h2>
+      <div class="entry">
+        <p class="what">Applied AI intern, SSPL, DRDO</p>
+        <p class="muted">Timarpur, Delhi</p>
+        <p class="num when">Jun to Jul 2026</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="edu">
+      <h2 id="edu">Education</h2>
+      <div class="entry">
+        <p class="what">B.Tech, Computer Science and Engineering</p>
+        <p class="muted">
+          Maharaja Agrasen Institute of Technology (GGSIPU). CGPA <span class="num">8.46</span>
+        </p>
+        <p class="num when">2024 to 2028</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="wins">
+      <h2 id="wins">Hackathons</h2>
+      <ol class="table">
+        {results.map(([place, event, when, id]) => (
+          <li>
+            <span class="place">{place}</span>
+            <span>{id ? <a href={`/work/${id}`}>{event}</a> : event}</span>
+            <span class="num when">{when}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="certs">
+      <h2 id="certs">Certifications</h2>
+      <ul class="table">
+        {certs.map(([name, by]) => (
+          <li>
+            <span>{name}</span>
+            <span class="muted">{by}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="tools">
+      <h2 id="tools">Works in</h2>
+      <dl class="table">
+        {stack.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="cv">
+      <h2 id="cv">Résumé</h2>
+      <div class="entry">
+        <p>
+          <a href={RESUME.genai}>GenAI and agents version</a> (PDF)
+        </p>
+        <p>
+          <a href={RESUME.mlsec}>ML security version</a> (PDF)
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: 0;
+  }
+  .head {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+  h1 {
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: var(--fs-lg);
+    line-height: 1.35;
+    max-width: 32ch;
+  }
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-3) var(--space-5);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--fs-md);
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .entry {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .what {
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+  }
+  .when {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .table {
+    margin: 0;
+    list-style: none;
+    display: grid;
+  }
+  .table li,
+  .table div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--line);
+  }
+  ul.table li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .table div {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+  .table li:last-child,
+  .table div:last-child {
+    border-bottom: 0;
+  }
+  .place,
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .table a,
+  .entry a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  @media (max-width: 48rem) {
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .table li,
+    .table div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+</style>
