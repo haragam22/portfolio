@@ -7,7 +7,8 @@
 
 Widths: 1280 and 640. No dissolves are baked in: the page crossfades acts.
 
-Usage: python film/encode.py [--crf N] [--gop N] [--only video|posters|stills] [--acts 1,2,3]
+Usage: python film/encode.py [--crf N] [--gop N] [--only video|posters|stills] [--acts 1,2,3] [--src DIR]
+  --src: read DIR/act<n>/f*.png instead of film/act<n> (e.g. film/patched, from patch_screens.py)
 """
 import argparse
 import json
@@ -25,8 +26,8 @@ WIDTHS = (1280, 640)
 # that reset on every seek (owner's smoothness check, 2026-12-12; GOP 6 was not smooth enough).
 GOP = 2
 # Tuned per act to the ~4 MB target (docs/decisions.md): Act II's starfield and regolith cost the
-# most; at CRF 31 only the stars soften, the screens stay clean.
-CRF_BY_ACT = {1: 26, 2: 31, 3: 29}
+# most; at CRF 31-32 only the stars soften, the screens stay clean.
+CRF_BY_ACT = {1: 26, 2: 32, 3: 29}  # Act II 31 -> 32 (2026-12-13): the real screens cost ~0.9 MB
 # Phones (F3b, owner chose 4:3 on 2026-12-12): the centre 4:3 of the full render, 640x480, played forward
 # (never scrubbed), so keyframes can be sparse; tuned per act to <= 3 MB.
 PHONE_CROP = 'crop=960:720:160:0'
@@ -34,16 +35,16 @@ PHONE_GOP = 48
 PHONE_CRF_BY_ACT = {1: 24, 2: 28, 3: 26}
 
 
-def ffmpeg_args(act: int, crf: int, gop: int, out: str = 'out.mp4') -> list:
-    src = str(FILM / f'act{act}' / 'f%04d.png')
+def ffmpeg_args(act: int, crf: int, gop: int, out: str = 'out.mp4', src: Path = FILM) -> list:
+    src = str(Path(src) / f'act{act}' / 'f%04d.png')
     return ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '24', '-i', src,
             '-vf', f'{CROP},{GRADE},format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film',
             '-crf', str(crf), '-g', str(gop), '-keyint_min', str(gop), '-sc_threshold', '0',
             '-movflags', '+faststart', '-an', out]
 
 
-def phone_args(act: int, crf: int, out: str = 'out.mp4') -> list:
-    src = str(FILM / f'act{act}' / 'f%04d.png')
+def phone_args(act: int, crf: int, out: str = 'out.mp4', src: Path = FILM) -> list:
+    src = str(Path(src) / f'act{act}' / 'f%04d.png')
     return ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '24', '-i', src,
             '-vf', f'{PHONE_CROP},{GRADE},scale=640:480,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow',
             '-tune', 'film', '-crf', str(crf), '-g', str(PHONE_GOP), '-keyint_min', '12',
@@ -92,23 +93,24 @@ def main() -> int:
     ap.add_argument('--gop', type=int, default=GOP)
     ap.add_argument('--only', choices=['video', 'posters', 'stills', 'phone'])
     ap.add_argument('--acts', default='1,2,3')
+    ap.add_argument('--src', type=Path, default=FILM, help='frames root holding act<n>/f*.png')
     a = ap.parse_args()
     acts = [int(x) for x in a.acts.split(',')]
     for d in (OUT, OUT / 'posters', OUT / 'stills', OUT / 'phone'):
         d.mkdir(parents=True, exist_ok=True)
     for n in acts:
-        frames = FILM / f'act{n}'
+        frames = a.src / f'act{n}'
         if not (frames / 'f0001.png').exists():
             print(f'act{n}: no rendered frames in {frames}; render first (film/README.md)', file=sys.stderr)
             return 1
-        meta = json.loads((frames / 'meta.json').read_text(encoding='utf-8'))
+        meta = json.loads((FILM / f'act{n}' / 'meta.json').read_text(encoding='utf-8'))
         if a.only in (None, 'video'):
             target = OUT / f'act{n}.mp4'
-            atomic_write(target, lambda tmp: run(ffmpeg_args(n, a.crf or CRF_BY_ACT[n], a.gop, str(tmp))))
+            atomic_write(target, lambda tmp: run(ffmpeg_args(n, a.crf or CRF_BY_ACT[n], a.gop, str(tmp), a.src)))
             print(target.relative_to(ROOT).as_posix(), target.stat().st_size, 'bytes')
         if a.only in (None, 'phone'):
             target = OUT / 'phone' / f'act{n}.mp4'
-            atomic_write(target, lambda tmp: run(phone_args(n, a.crf or PHONE_CRF_BY_ACT[n], str(tmp))))
+            atomic_write(target, lambda tmp: run(phone_args(n, a.crf or PHONE_CRF_BY_ACT[n], str(tmp), a.src)))
             print(target.relative_to(ROOT).as_posix(), target.stat().st_size, 'bytes')
             for name, png in (('poster', frames / 'f0001.png'),
                               *((b['id'], frames / f'f{still_frame(b):04d}.png') for b in meta['beats'])):

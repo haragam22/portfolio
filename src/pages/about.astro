@@ -2,22 +2,19 @@
 import Base from '../layouts/Base.astro';
 import { RESUME } from '../lib/site';
 
-// Every line below comes from resume/ (docs/content.md "About"). Do not add anything that is not there.
+// Every line below comes from resume/ or the owner (docs/content.md "About"). Do not add anything that
+// is not there. Columns: place, event, when, the project that won it (owner, 2026-12-13: name the
+// project, no cash prizes), its write-up id when it has one.
 const results = [
-  ['Winner', 'INNOVORTEX 4.0, Nonilion Track, IGDTUW', 'Nov 2026', 'karigar'],
-  [
-    '1st runner-up',
-    'The Corporate Glitch, Delhi edition, Paytm, Noida (₹6,000 and credits)',
-    'Nov 2026',
-    'anchor',
-  ],
-  ['Winner', 'Hacktoberfest Hackathon, MLH, USICT', 'Oct 2026', 'anchor'],
-  ['Winner', 'Smartohack 3.0, R&D Department, MAIT', 'Mar 2026', ''],
-  ['1st runner-up', 'VisionX Hackathon, GfG and HackBriven', 'Mar 2026', ''],
-  ['Winner', 'SmoothSwipe Track, Ctrl Alt Vibe, MSC MSIT', 'Nov 2025', ''],
-  ['1st runner-up', 'Research Quest, Research Nexus, MAIT', 'May 2025', ''],
-  ['Winner', 'Verdict, debating competition, IIT Roorkee', 'Mar 2025', ''],
-  ['Winner', "Founder's Gambit, E-Summit, IIT BHU", 'Feb 2024', ''],
+  ['Winner', 'INNOVORTEX 4.0, Nonilion Track, IGDTUW', 'Nov 2026', 'Karigar', 'karigar'],
+  ['1st runner-up', 'The Corporate Glitch, Delhi edition, Paytm, Noida', 'Nov 2026', 'Anchor', 'anchor'],
+  ['Winner', 'Hacktoberfest Hackathon, MLH, USICT', 'Oct 2026', 'Anchor', 'anchor'],
+  ['Winner', 'Smartohack 3.0, R&D Department, MAIT', 'Mar 2026', 'Jal Drishti', 'jal-drishti'],
+  ['1st runner-up', 'VisionX Hackathon, GfG and HackBriven', 'Mar 2026', 'Devlens', ''],
+  ['Winner', 'SmoothSwipe Track, Ctrl Alt Vibe, MSC MSIT', 'Nov 2025', 'A blockchain project', ''],
+  ['1st runner-up', 'Research Quest, Research Nexus, MAIT', 'May 2025', "PTSD and Alzheimer's wearable", ''],
+  ['Winner', 'Verdict, debating competition, IIT Roorkee', 'Mar 2025', '', ''],
+  ['Winner', "Founder's Gambit, E-Summit, IIT BHU", 'Feb 2024', '', ''],
 ] as const;
 
 const certs = [
@@ -71,11 +68,18 @@ const stack = [
 
     <section class="block" aria-labelledby="wins">
       <h2 id="wins">Hackathons</h2>
-      <ol class="table">
-        {results.map(([place, event, when, id]) => (
+      <ol class="table" data-results>
+        {results.map(([place, event, when, project, id]) => (
           <li>
             <span class="place">{place}</span>
-            <span>{id ? <a href={`/work/${id}`}>{event}</a> : event}</span>
+            <span>
+              {event}
+              {project && (
+                <span class="project" data-project-name>
+                  {id ? <a href={`/work/${id}`}>{project}</a> : project}
+                </span>
+              )}
+            </span>
             <span class="num when">{when}</span>
           </li>
         ))}
@@ -186,6 +190,11 @@ const stack = [
   .table li:last-child,
   .table div:last-child {
     border-bottom: 0;
+  }
+  .project {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
   .place,
   dt {

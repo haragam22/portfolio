@@ -58,7 +58,7 @@ Source: the owner's `Avyakt_Adaptive_Score_V3.zip` (WAV → FLAC with ffmpeg, `-
 0. Screens: one capture per project in `film/assets/screens/<id>-screen.png` (git-ignored); `filmlib.screen_mat` puts it on the screen face as an emissive texture.
 1. Blender renders each act (`film/act*_*.py` via `film/render_all.cmd`) into `film/act<n>/f*.png` (not in git) and, with `meta`, writes `film/act<n>/meta.json` (beats in frames; per-frame screen quads and boxes in full-frame fractions).
 2. `python film/page_data.py` → `src/data/film.json` (clock; imported by pages at build time) and `public/film/tracks-act<n>.json` (band fractions; fetched by the page per act).
-3. `python film/encode.py` → `public/film/act<n>.mp4`, `posters/`, `stills/` (copied to `dist/film/` by `astro build`).
+3. `python film/encode.py` → `public/film/act<n>.mp4`, `posters/`, `stills/` (copied to `dist/film/` by `astro build`). Preview path without a render: `python film/patch_screens.py` (real captures pasted onto `film/act<n>/` frames via `meta.json` quads → `film/patched/act<n>/`), then `python film/encode.py --src film/patched` (current state, 2026-12-13).
 4. `npm run test:ml` runs `film/tests` (including `page_data.py --check`); `tests/unit/filmData.test.ts` checks the files the data points at.
 
 ## Styles

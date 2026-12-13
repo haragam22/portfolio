@@ -23,15 +23,15 @@ The home page's film and its data are made here. Design: `docs/superpowers/specs
 
 Blender: `B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"`.
 
-| Step                                              | Command                                                                                                            | Time (owner PC) |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------- |
-| Render all acts                                   | `film\render_all.cmd` (start it with low priority: `start /low film\render_all.cmd`)                               | ≈ 8 h           |
-| Render one act                                    | `"$B" -b --python film/act1_shallows.py -- film/act1 all`                                                          | ≈ 2–3 h         |
-| Re-export the screen data only (frames untouched) | `"$B" -b --python film/act1_shallows.py -- film/act1 meta`                                                         | ≈ 45 s per act  |
-| Film data                                         | `python film/page_data.py` (then `--check` must print `identical`)                                                 | seconds         |
-| Encode                                            | `python film/encode.py` (options: `--only video`, `--only posters`, `--only stills`, `--acts 2`, `--crf N`)        | ≈ 5 min         |
-| Tests                                             | `python -m pytest film/tests -q`                                                                                   | seconds         |
-| Score (3 loops → `public/audio/`)                 | `<venv>/python film/score/render_score.py --wbc <sonicscript>/sonic_script` (venv with SonicScript's requirements) | ≈ 1 min         |
+| Step                                              | Command                                                                                                     | Time (owner PC) |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------- |
+| Render all acts                                   | `film\render_all.cmd` (start it with low priority: `start /low film\render_all.cmd`)                        | ≈ 8 h           |
+| Render one act                                    | `"$B" -b --python film/act1_shallows.py -- film/act1 all`                                                   | ≈ 2–3 h         |
+| Re-export the screen data only (frames untouched) | `"$B" -b --python film/act1_shallows.py -- film/act1 meta`                                                  | ≈ 45 s per act  |
+| Preview real screens without a render (2D patch)  | `python film/patch_screens.py` then `python film/encode.py --src film/patched`                              | ≈ 2 + 2 min     |
+| Film data                                         | `python film/page_data.py` (then `--check` must print `identical`)                                          | seconds         |
+| Encode                                            | `python film/encode.py` (options: `--only video`, `--only posters`, `--only stills`, `--acts 2`, `--crf N`) | ≈ 5 min         |
+| Tests                                             | `python -m pytest film/tests -q`                                                                            | seconds         |
 
 The camera must stay identical between a render and its `meta.json`, or the outlines drift off the screens: after any camera change, re-render the act (or at least re-export `meta` and re-render) before encoding.
 

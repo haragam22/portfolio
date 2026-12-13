@@ -66,6 +66,36 @@ test('the credits come from the résumé', async ({ page }) => {
   await expect(credits).toContainText('Verdict, debating competition, IIT Roorkee');
   await expect(credits).toContainText('Applied AI Intern');
   await expect(credits).toContainText('Poly Haven');
+  await expect(credits).toContainText('Mar 2026, Jal Drishti');
+  await expect(credits).not.toContainText('₹');
+  // "Made with": one item per line, no commas (owner, 2026-12-13).
+  const made = credits.locator('[data-made-with] li');
+  await expect(made).toHaveCount(4);
+  await expect(made.first()).toHaveText('Blender');
+  for (const t of await made.allTextContents()) expect(t).not.toContain(',');
+});
+
+test('the About page names the project behind each win and shows no cash prize', async ({ page }) => {
+  await page.goto('/about');
+  const results = page.locator('[data-results]');
+  const wins: [string, string][] = [
+    ['INNOVORTEX 4.0', 'Karigar'],
+    ['The Corporate Glitch', 'Anchor'],
+    ['Hacktoberfest', 'Anchor'],
+    ['Smartohack 3.0', 'Jal Drishti'],
+    ['Research Quest', "PTSD and Alzheimer's wearable"],
+    ['VisionX', 'Devlens'],
+    ['SmoothSwipe', 'A blockchain project'],
+  ];
+  for (const [event, project] of wins) {
+    await expect(results.locator('li', { hasText: event }).locator('[data-project-name]')).toHaveText(
+      project,
+    );
+  }
+  await expect(
+    results.locator('li', { hasText: 'Smartohack 3.0' }).getByRole('link', { name: 'Jal Drishti' }),
+  ).toHaveAttribute('href', '/work/jal-drishti');
+  await expect(results).not.toContainText('₹');
 });
 
 test('without JavaScript the whole home is there', async ({ browser }) => {

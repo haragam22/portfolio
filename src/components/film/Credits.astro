@@ -74,7 +74,11 @@ const groups = [
   <p class="note">{CREDITS.education.school}</p>
 
   <h3 class="mono">Made with</h3>
-  <p class="note">{CREDITS.madeWith}</p>
+  <ul class="made" data-made-with>
+    {CREDITS.madeWith.map((line) => (
+      <li class="note">{line}</li>
+    ))}
+  </ul>
 </section>
 
 <style>
@@ -111,6 +115,11 @@ const groups = [
   dd {
     margin: 0;
     text-align: left;
+  }
+  .made {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
   .note {
     display: block;

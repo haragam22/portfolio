@@ -50,3 +50,6 @@ film/fly/
 
 # Owner-supplied score archive (its audio ships as public/audio/*.flac)
 /Avyakt_Adaptive_Score_V3.zip
+
+# Screen-patched preview frames (film/patch_screens.py)
+film/patched/

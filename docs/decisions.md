@@ -538,3 +538,15 @@ sloplint rule 62 ("caption hidden at rest") is answered by the `<noscript>` styl
 **Decision.** The owner's Cloudflare project is Workers Builds (build `npm run build`, deploy `npx wrangler deploy`), which has no output-folder field. `wrangler.jsonc` at the root serves `./dist` as static assets, no Worker script, `not_found_handling: "404-page"`; `_headers` and `_redirects` in `dist/` apply as on Pages. Without a config file `wrangler deploy` runs its auto-setup, which adds `@astrojs/cloudflare` and fails the build. Pinned by `tests/unit/wrangler.test.ts`.
 
 **Alternatives.** `npx wrangler deploy --assets ./dist` in the dashboard (works, but the setting lives outside the repo); the Astro Cloudflare adapter (needs a server runtime the static site does not use); a Pages project (no output-folder problem, but the owner already set up Workers).
+
+## 2026-12-13 — Wins name their project; no cash prizes; "Made with" as lines
+
+**Decision.** Owner's asks: each award in the credits (`CREDITS.awards[].note`) and on About (a project line under the event, linked when written) names the project that won it, only where the résumé or the owner says so (Smartohack 3.0 → Jal Drishti is the owner's). Cash amounts are not shown. `CREDITS.madeWith` becomes a list rendered one per line, no commas.
+
+**Alternatives.** Project in brackets after the event (harder to scan); guessing the projects for VisionX and SmoothSwipe (not allowed: unbacked claim).
+
+## 2026-12-13 — Real screens on the site before the re-render: 2D patch of the existing frames
+
+**Decision.** Owner wants to test the site with the real screens now, without the ≈3–8 h render. `film/patch_screens.py` warps each capture (`film/assets/screens/<id>-screen.png`) onto the existing frames using the per-frame screen corners already in `film/act<n>/meta.json` (the outlines use the same data), with a per-act colour curve (lift + gain × src^gamma per channel) fitted by least squares to the nine Blender preview renders (RMS 0.03–0.07) and the shader's scanlines. Output in git-ignored `film/patched/`; `film/act<n>/` is untouched, so the later full render still renders every frame. `encode.py --src film/patched` encodes it. Act II's CRF goes 31 → 32 (9.53 MB → 8.66 MB, under its 9 MiB budget). Awards: VisionX → Devlens, SmoothSwipe → a blockchain project (owner).
+
+**Alternatives.** Re-render only the screen-visible frames in Blender (hours, still a render); composite on the page in WebGL/CSS over the video (new runtime code for a temporary preview).

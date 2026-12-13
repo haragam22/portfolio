@@ -31,7 +31,7 @@ def test_keyframe_every_2_frames_by_default_for_smooth_scrubbing():
 
 
 def test_each_act_has_its_tuned_crf():
-    assert encode.CRF_BY_ACT == {1: 26, 2: 31, 3: 29}
+    assert encode.CRF_BY_ACT == {1: 26, 2: 32, 3: 29}
 
 
 def test_opener_is_4_s_in_or_the_first_pass_if_sooner():
@@ -68,3 +68,11 @@ def test_phone_args_centre_4_3_crop_640x480_played_not_scrubbed():
 def test_phone_poster_is_the_same_4_3_crop():
     a = encode.phone_image_args(Path('f.png'), 'p.webp')
     assert a[a.index('-vf') + 1].startswith('crop=960:720:160:0,') and a[-1] == 'p.webp'
+
+
+def test_frames_can_come_from_another_root(tmp_path):
+    """--src: encode the patched preview frames (film/patched/act<n>) without touching film/act<n>."""
+    for args in (encode.ffmpeg_args(2, 31, 2, src=tmp_path), encode.phone_args(2, 28, src=tmp_path)):
+        src = args[args.index('-i') + 1]
+        assert Path(src) == tmp_path / 'act2' / 'f%04d.png'
+    assert Path(encode.ffmpeg_args(2, 31, 2)[encode.ffmpeg_args(2, 31, 2).index('-i') + 1]) == FILM / 'act2' / 'f%04d.png'

@@ -74,6 +74,27 @@ describe('credits', () => {
     expect(CREDITS.awards.at(-2)?.title).toBe('Verdict, debating competition, IIT Roorkee');
   });
 
+  it('names the project behind each win, and no cash prize (owner, 2026-12-13)', () => {
+    const note = (t: string) => CREDITS.awards.find((a) => a.title.startsWith(t))?.note;
+    expect(note('Smartohack 3.0')).toBe('Mar 2026, Jal Drishti');
+    expect(note('The Corporate Glitch')).toBe('Nov 2026, Anchor');
+    expect(note('Hacktoberfest')).toBe('Oct 2026, Anchor');
+    expect(note('Research Quest')).toBe("May 2025, PTSD and Alzheimer's wearable");
+    expect(note('VisionX')).toBe('Mar 2026, Devlens');
+    expect(note('SmoothSwipe')).toBe('Nov 2025, a blockchain project');
+    expect(JSON.stringify(CREDITS.awards)).not.toMatch(/₹|cash|prize/i);
+  });
+
+  it('lists what the film is made with one item per line, no commas (owner, 2026-12-13)', () => {
+    expect(CREDITS.madeWith).toEqual([
+      'Blender',
+      'Free CC0 models and skies from Poly Haven',
+      "Earth imagery from NASA's Blue Marble",
+      'Score by SonicScript',
+    ]);
+    for (const line of CREDITS.madeWith) expect(line).not.toContain(',');
+  });
+
   it('never carries a phone number or email', () => {
     expect(JSON.stringify(CREDITS)).not.toMatch(/@|\+?\d[\d\s-]{8,}/);
   });

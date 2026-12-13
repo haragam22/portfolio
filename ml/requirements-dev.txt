@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest==9.2.0
 Pillow==12.3.0  # film/fly_assets.py: screen rectification
+opencv-python-headless==4.13.0.90  # film/patch_screens.py: screen patch preview

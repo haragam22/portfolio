@@ -19,7 +19,8 @@ export const CREDITS: {
   awards: Entry[];
   certifications: Entry[];
   education: { degree: string; school: string };
-  madeWith: string;
+  /** One item per line, no commas (owner, 2026-12-13). */
+  madeWith: string[];
 } = {
   name: 'Har Agam Deep Singh',
   tagline: 'AI engineer, ML security',
@@ -84,17 +85,25 @@ export const CREDITS: {
     {
       label: '1st runner-up',
       title: 'The Corporate Glitch, Delhi edition, Paytm, Noida',
-      note: 'Nov 2026, Anchor, ₹6,000 and credits',
+      note: 'Nov 2026, Anchor',
     },
     { label: 'Winner', title: 'Hacktoberfest Hackathon, MLH, USICT', note: 'Oct 2026, Anchor' },
-    { label: 'Winner', title: 'Smartohack 3.0, R&D Department MAIT', note: 'Mar 2026' },
-    { label: '1st runner-up', title: 'VisionX Hackathon, GeeksforGeeks / HackBriven', note: 'Mar 2026' },
+    { label: 'Winner', title: 'Smartohack 3.0, R&D Department MAIT', note: 'Mar 2026, Jal Drishti' },
+    {
+      label: '1st runner-up',
+      title: 'VisionX Hackathon, GeeksforGeeks / HackBriven',
+      note: 'Mar 2026, Devlens',
+    },
     {
       label: 'Winner',
       title: 'SmoothSwipe Track, Ctrl Alt Vibe, Microsoft Student Chapter MSIT',
-      note: 'Nov 2025',
+      note: 'Nov 2025, a blockchain project',
     },
-    { label: '1st runner-up', title: 'Research Quest, Research Nexus, MAIT', note: 'May 2025' },
+    {
+      label: '1st runner-up',
+      title: 'Research Quest, Research Nexus, MAIT',
+      note: "May 2025, PTSD and Alzheimer's wearable",
+    },
     { label: 'Winner', title: 'Verdict, debating competition, IIT Roorkee', note: 'Mar 2025' },
     { label: 'Winner', title: "Founder's Gambit, E-Summit, IIT BHU", note: 'Feb 2024' },
   ],
@@ -107,6 +116,10 @@ export const CREDITS: {
     degree: 'B.Tech, Computer Science & Engineering',
     school: 'Maharaja Agrasen Institute of Technology (GGSIPU), 2024 – 2028',
   },
-  madeWith:
-    "Blender, free CC0 models and skies from Poly Haven, Earth imagery from NASA's Blue Marble. Score by SonicScript",
+  madeWith: [
+    'Blender',
+    'Free CC0 models and skies from Poly Haven',
+    "Earth imagery from NASA's Blue Marble",
+    'Score by SonicScript',
+  ],
 };
