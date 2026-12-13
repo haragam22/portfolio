@@ -19,12 +19,12 @@
 
 ## Build and deploy
 
-1. `astro build` (config `astro.config.ts`) renders `src/pages/**` into static HTML in `dist/`. On Cloudflare Pages (`CF_PAGES=1`) the build fails if `PUBLIC_WEB3FORMS_KEY` is empty (`src/lib/env.ts`). Page scripts are bundled into external `/_astro/*.js` files (no inline scripts, so CSP `script-src 'self'` holds). Styles come from `src/styles/global.css`, which declares the self-hosted film serif (`src/styles/fonts/domitian-*.woff2`, roman preloaded by `Base.astro`), imports JetBrains Mono (`@fontsource`) and `tokens.css`.
-2. `public/` is copied as-is into `dist/`. That includes `_headers` (CSP and security headers), `_redirects` (`/space` → `/fly`, 301), which Cloudflare Pages applies, and `robots.txt`. After the build, the `drop-unshipped-data` integration in `astro.config.ts` deletes `dist/data/` (the dots' ML artifacts are not shipped).
+1. `astro build` (config `astro.config.ts`) renders `src/pages/**` into static HTML in `dist/`. On Cloudflare (Pages `CF_PAGES=1`, Workers Builds `WORKERS_CI=1`) the build fails if `PUBLIC_WEB3FORMS_KEY` is empty (`src/lib/env.ts`). Page scripts are bundled into external `/_astro/*.js` files (no inline scripts, so CSP `script-src 'self'` holds). Styles come from `src/styles/global.css`, which declares the self-hosted film serif (`src/styles/fonts/domitian-*.woff2`, roman preloaded by `Base.astro`), imports JetBrains Mono (`@fontsource`) and `tokens.css`.
+2. `public/` is copied as-is into `dist/`. That includes `_headers` (CSP and security headers), `_redirects` (`/space` → `/fly`, 301), which Cloudflare applies (Workers static assets, as on Pages), and `robots.txt`. After the build, the `drop-unshipped-data` integration in `astro.config.ts` deletes `dist/data/` (the dots' ML artifacts are not shipped).
 3. CI (`.github/workflows/ci.yml`) runs on every push to `main` or `master` (the local branch is `master`) and on every PR:
    - **web job:** lint → typecheck → unit → build → e2e → `npm audit --audit-level=high`.
    - **ml job:** pytest on Python 3.12.
-4. Cloudflare Pages builds from GitHub on push and serves `dist/` *(owner connects it later)*.
+4. Cloudflare Workers Builds builds from GitHub on push (`npm run build`), then `npx wrangler deploy` reads `wrangler.jsonc` and serves `dist/` as static assets (unknown paths → `404.html`).
 
 ## Home film (F3; browser)
 

@@ -15,6 +15,11 @@ describe('assertFormKey', () => {
     expect(() => assertFormKey({ CF_PAGES: '1', PUBLIC_WEB3FORMS_KEY: 'abc' })).not.toThrow();
   });
 
+  it('throws on Cloudflare Workers Builds (WORKERS_CI=1) when the key is missing', () => {
+    expect(() => assertFormKey({ WORKERS_CI: '1' })).toThrow(/PUBLIC_WEB3FORMS_KEY/);
+    expect(() => assertFormKey({ WORKERS_CI: '1', PUBLIC_WEB3FORMS_KEY: 'abc' })).not.toThrow();
+  });
+
   it('does not block local or CI builds without the key', () => {
     expect(() => assertFormKey({})).not.toThrow();
   });

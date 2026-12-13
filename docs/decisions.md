@@ -532,3 +532,9 @@ sloplint rule 62 ("caption hidden at rest") is answered by the `<noscript>` styl
 ## 2026-12-13 — White-Box Composer is renamed SonicScript; three new write-ups
 
 **Decision.** The project is titled SonicScript everywhere (its repo is `sonic_script`); id `white-box-composer` → `sonicscript`, with 301s from the old URL. DEEPSIGHT, Jal Drishti and MarketTrace are published from the owner's answers (teams, roles, Jal Drishti's 60 FPS confirmed by the owner); every film project now has a write-up, so `FALLBACK` is empty. The ML index grows to 59 records; the engine parity test compares the stored top 6 (`TOP_K`), and record counts are read from `records.json`.
+
+## 2026-12-13 — Deploy on Cloudflare Workers Builds as static assets (`wrangler.jsonc`)
+
+**Decision.** The owner's Cloudflare project is Workers Builds (build `npm run build`, deploy `npx wrangler deploy`), which has no output-folder field. `wrangler.jsonc` at the root serves `./dist` as static assets, no Worker script, `not_found_handling: "404-page"`; `_headers` and `_redirects` in `dist/` apply as on Pages. Without a config file `wrangler deploy` runs its auto-setup, which adds `@astrojs/cloudflare` and fails the build. Pinned by `tests/unit/wrangler.test.ts`.
+
+**Alternatives.** `npx wrangler deploy --assets ./dist` in the dashboard (works, but the setting lives outside the repo); the Astro Cloudflare adapter (needs a server runtime the static site does not use); a Pages project (no output-folder problem, but the owner already set up Workers).
