@@ -12,6 +12,8 @@
  */
 import film from '../../data/film.json';
 import { mountSound } from './soundSwitch';
+import { askSound } from './gate';
+import { createProgress, fetchWhole } from './preload';
 import { ACTS } from '../../lib/film';
 import { buildStops, planMove, type Leg, type Stop } from './chapters';
 import { mountDrawer } from './drawer';
@@ -63,12 +65,22 @@ export function mountPhone(): void {
     return;
 
   const srcOf = (n: number) => `/film/phone/act${n}.mp4`;
+  const bytes = createProgress([1, 2, 3].map(srcOf));
+  const asked = new Set<number>();
+  // Each act is downloaded whole and played from memory (owner 2026-12-14: no step waits on the
+  // network). A copy the engine cannot play falls back to streaming the file (see the error handler).
   const want = (n: number) => {
     const v = videos[n - 1];
-    if (v && !v.getAttribute('src')) {
+    if (v && !asked.has(n)) {
+      asked.add(n);
       if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster;
-      v.src = srcOf(n);
-      v.preload = 'auto';
+      fetchWhole(srcOf(n), (l, t) => bytes.update(srcOf(n), l, t))
+        .then((b) => {
+          if (root.dataset.film === 'off') return;
+          v.preload = 'auto';
+          v.src = URL.createObjectURL(b);
+        })
+        .catch(() => (n === 1 ? fail() : ((v.preload = 'auto'), (v.src = srcOf(n)))));
     }
     return v;
   };
@@ -77,7 +89,14 @@ export function mountPhone(): void {
     launch.hidden = true;
     root.dataset.film = 'off';
   };
-  videos[0]?.addEventListener('error', fail);
+  videos.forEach((v, i) =>
+    v.addEventListener('error', () => {
+      if (v.src.startsWith('blob:')) {
+        URL.revokeObjectURL(v.src);
+        v.src = srcOf(i + 1);
+      } else if (i === 0) fail();
+    }),
+  );
   // Act I's video (≈ 2 MB) waits for the page's own load, so it never competes with the poster and
   // fonts for first paint on a slow phone connection. Next before then simply starts it.
   if (document.readyState === 'complete') want(1);
@@ -96,6 +115,7 @@ export function mountPhone(): void {
     videos.forEach((v, i) => (v.hidden = i !== n - 1));
   };
 
+  let toCredits = false; // set by Roll the credits, read when the dialog closes
   const card = (s: Stop) => {
     slot.replaceChildren();
     if (s.kind === 'opener') {
@@ -119,6 +139,12 @@ export function mountPhone(): void {
       a.href = '#credits-h';
       a.className = 'btn';
       a.textContent = 'Roll the credits';
+      // Leave 3D mode and start at the credits themselves, the name first (owner 2026-12-13).
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        toCredits = true;
+        sec.close();
+      });
       slot.append(a);
     }
     list.value = s.id;
@@ -226,21 +252,40 @@ export function mountPhone(): void {
 
   // Full-screen mode. History gets one entry while it is open, so the phone's Back button closes it.
   const STATE = 'avyakt-3d';
+  const creditsHead = document.getElementById('credits-h');
+  const rollCredits = () => {
+    if (!creditsHead) return;
+    creditsHead.scrollIntoView({ block: 'start' });
+    creditsHead.focus({ preventScroll: true });
+  };
   const openFilm = () => {
     if (sec.open) return;
     root.dataset.phone3d = '';
     sec.showModal();
     history.pushState({ [STATE]: true }, '');
     next.focus();
+    // All three acts download now; a first-timer is asked about sound meanwhile.
     want(1);
+    want(2);
+    want(3);
+    void askSound(() => bytes.fraction()).then(() => {
+      if (sec.open) next.focus();
+    });
   };
   sec.addEventListener('close', () => {
     cancelAnimationFrame(raf);
     videos.forEach((v) => v.pause());
     sec.dataset.playing = '0';
     delete root.dataset.phone3d;
-    openBtn.focus();
-    if ((history.state as Record<string, unknown> | null)?.[STATE]) history.back();
+    const credits = toCredits;
+    toCredits = false;
+    if (!credits) openBtn.focus();
+    const ours = (history.state as Record<string, unknown> | null)?.[STATE];
+    // Going back restores the old scroll spot, so the jump to the credits waits until it has.
+    if (credits && ours)
+      addEventListener('popstate', () => requestAnimationFrame(rollCredits), { once: true });
+    else if (credits) rollCredits();
+    if (ours) history.back();
   });
   addEventListener('popstate', () => {
     if (sec.open) sec.close();

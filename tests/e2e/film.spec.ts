@@ -379,12 +379,12 @@ test.describe('sound', () => {
     });
     await filmOn(page);
     const btn = page.locator('[data-sound-switch]').first();
-    await expect(btn).toHaveText('Music');
+    await expect(btn).toHaveText('Music: off');
     await page.mouse.wheel(0, 3000);
     await page.waitForTimeout(800);
     expect(audio).toEqual([]);
     await btn.click();
-    await expect(btn).toHaveText('Mute');
+    await expect(btn).toHaveText('Music: on');
     await expect(page.locator('html')).toHaveAttribute('data-sound', 'on');
     await expect.poll(() => audio).toContain('/audio/opening.flac');
   });
@@ -430,7 +430,7 @@ test.describe('sound', () => {
     });
     await page.addInitScript(() => localStorage.setItem('avyakt-sound', 'on'));
     await filmOn(page);
-    await expect(page.locator('[data-sound-switch]').first()).toHaveText('Mute');
+    await expect(page.locator('[data-sound-switch]').first()).toHaveText('Music: on');
     await page.waitForTimeout(500);
     expect(audio).toEqual([]); // browsers forbid sound before a gesture; nothing is fetched early
     await page.mouse.click(700, 400);
@@ -446,7 +446,7 @@ test.describe('sound', () => {
     await filmOn(page);
     const btn = page.locator('[data-sound-switch]').first();
     await btn.click();
-    await expect(btn).toHaveText('Music');
+    await expect(btn).toHaveText('Music: off');
     await page.waitForTimeout(500);
     expect(audio).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('avyakt-sound'))).toBe('off');
@@ -531,4 +531,93 @@ test('a project without a write-up yet links to its GitHub in the drawer', async
     'href',
     'https://github.com/haragam22/DEEPSIGHT',
   );
+});
+
+test.describe('the sound question (owner 2026-12-14)', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('a first visit asks about sound while the whole film downloads behind the card', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    await page.goto('/');
+    const gate = page.locator('dialog[data-sound-gate]');
+    await expect(gate).toBeVisible();
+    await expect(gate.getByRole('heading')).toHaveText('This film has a score');
+    await expect(gate.getByRole('button', { name: 'Play with sound' })).toBeFocused();
+    await expect(gate.getByRole('button', { name: 'Watch without sound' })).toBeVisible();
+    await expect(gate.locator('[data-gate-progress]')).toHaveText(/Loading the film… \d+%|The film is ready/);
+    // All three acts start downloading while the visitor decides.
+    for (const n of [1, 2, 3]) await expect.poll(() => asked).toContain(`/film/act${n}.mp4`);
+    expect(asked.filter((u) => u.startsWith('/audio/'))).toEqual([]);
+    await expect(gate.locator('[data-gate-progress]')).toHaveText('The film is ready', { timeout: 60_000 });
+  });
+
+  test('Play with sound starts the score at once and is remembered', async ({ page }) => {
+    const audio: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/audio/')) audio.push(new URL(r.url()).pathname);
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Play with sound' }).click();
+    await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'on');
+    await expect.poll(() => audio).toContain('/audio/opening.flac');
+    await expect(page.locator('[data-sound-switch]').first()).toHaveText('Music: on');
+    expect(await page.evaluate(() => localStorage.getItem('avyakt-sound'))).toBe('on');
+  });
+
+  test('Watch without sound stays silent and is not asked again', async ({ page }) => {
+    const audio: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/audio/')) audio.push(new URL(r.url()).pathname);
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Watch without sound' }).click();
+    await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'off');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-film', 'on');
+    await page.waitForTimeout(500);
+    await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+    expect(audio).toEqual([]);
+  });
+
+  test('Esc answers "without sound"', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('dialog[data-sound-gate]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('avyakt-sound'))).toBe('off');
+  });
+
+  test('reduced motion (the stills page) is never asked', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      reducedMotion: 'reduce',
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.waitForTimeout(800);
+    await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+    await ctx.close();
+  });
+});
+
+test('the Music switch is a clear, big control that says whether music is on', async ({ page }) => {
+  await filmOn(page);
+  const btn = page.locator('[data-sound-switch]').first();
+  await expect(btn).toHaveText('Music: off');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  const r = await btn.evaluate((b) => {
+    const s = getComputedStyle(b);
+    const box = b.getBoundingClientRect();
+    return { h: box.height, w: box.width, font: parseFloat(s.fontSize), border: s.borderTopStyle };
+  });
+  expect(r.h).toBeGreaterThanOrEqual(44);
+  expect(r.w).toBeGreaterThanOrEqual(110);
+  expect(r.font).toBeGreaterThanOrEqual(15);
+  expect(r.border).toBe('solid');
+  await expect(btn.locator('svg')).toHaveCount(1);
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
 });

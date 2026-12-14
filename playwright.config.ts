@@ -5,6 +5,10 @@ import { defineConfig, devices } from '@playwright/test';
 // environment), so two suites can run at the same time without a port clash.
 process.env.E2E_PORT ??= String(20000 + (process.pid % 20000));
 const PORT = Number(process.env.E2E_PORT);
+const soundAnswered = (port: number) => ({
+  cookies: [],
+  origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: 'avyakt-sound', value: 'off' }] }],
+});
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -16,7 +20,14 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   // Reduced motion by default: the film (F3) moves under tests that are about something else.
   // Tests of the film itself turn motion back on.
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', reducedMotion: 'reduce' },
+  // Every test starts as a visitor who already answered the sound question with "off" (2026-12-14),
+  // so the question card does not cover pages under test; the question's own tests clear this.
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+    reducedMotion: 'reduce',
+    storageState: soundAnswered(PORT),
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // Cross-browser smoke (Phase 9): the same core flows in Firefox and WebKit.
@@ -27,7 +38,11 @@ export default defineConfig({
     // header CSP is tested in Chromium (shell.spec.ts).
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'], baseURL: `http://localhost:${PORT + 1}` },
+      use: {
+        ...devices['Desktop Safari'],
+        baseURL: `http://localhost:${PORT + 1}`,
+        storageState: soundAnswered(PORT + 1),
+      },
       testMatch: /xbrowser\.spec\.ts/,
     },
   ],

@@ -11,7 +11,9 @@ import { mountDrawer, type Drawer } from './drawer';
 import { frameRect, placeCard, type Box } from './layout';
 import { INTRO, buildTable, timeAt, unitAt } from './table';
 import { easeToward, frameTime, sameFrame } from './smooth';
-import { mountSound } from './soundSwitch';
+import { mountSound, soundAnswered } from './soundSwitch';
+import { askSound } from './gate';
+import { createProgress, fetchWhole } from './preload';
 import { sample } from './track';
 
 const PER_UNIT = 55; // vh of scroll per scroll unit
@@ -149,14 +151,14 @@ export function mountFilm(): void {
     frameEl.append(v);
     return v;
   });
+  const bytes = createProgress(film.acts.map((x) => x.src));
   const load = (n: number) => {
     const a = film.acts[n - 1];
     const v = videos[n - 1];
     if (!a || !v) return;
     // The whole act in memory, as in the approved prototype: a scroll seek never waits on the network.
     if (!v.src)
-      fetch(a.src)
-        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      fetchWhole(a.src, (l, t) => bytes.update(a.src, l, t))
         .then((b) => {
           if (failed) return;
           v.preload = 'auto';
@@ -209,6 +211,11 @@ export function mountFilm(): void {
   addEventListener('scroll', loadMore, { passive: true, once: true });
   videos[0]?.addEventListener('loadeddata', loadMore, { once: true });
   load(1);
+  // First visit: ask about sound while all three acts download behind the question.
+  if (!soundAnswered()) {
+    loadMore();
+    void askSound(() => bytes.fraction());
+  }
 
   // Hotspots: one per screen and artifact, a link for written projects.
   const infos = new Map(beats.map((b) => [b.id, info(b.id)]));

@@ -45,8 +45,19 @@ const { acts } = Astro.props;
       <p class="b-line" data-brief-line></p>
       <span data-brief-slot></span>
     </aside>
-    <button class="sound" type="button" data-sound-switch>
-      Music
+    <button class="sound" type="button" data-sound-switch aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z" fill="currentColor"></path>
+        <path
+          class="waves"
+          d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <span data-sound-label>Music: off</span>
     </button>
     <nav class="chapters" aria-label="Chapters">
       <ol role="list">
@@ -267,27 +278,35 @@ const { acts } = Astro.props;
     justify-self: start;
   }
   /* The score switch (off by default): bottom-right, the chapters' type, lit when on. */
+  /* Big and stated (owner 2026-12-14): a bordered pill with a speaker, "Music: off" / "Music: on". */
   .sound {
     position: absolute;
     z-index: 4;
     right: var(--gutter);
-    bottom: 0;
+    bottom: var(--space-1);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     min-height: 2.75rem;
-    padding: 0;
+    padding: 0 var(--space-4);
     font: inherit;
-    font-family: var(--font-outlier);
-    font-size: var(--fs-xs);
-    color: var(--muted);
-    background: none;
-    border: 0;
+    font-size: var(--fs-md);
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
     cursor: pointer;
     pointer-events: auto;
   }
   .sound:hover {
-    color: var(--text);
+    border-color: var(--text);
   }
   .sound[data-on] {
     color: var(--accent);
+    border-color: var(--accent);
+  }
+  .sound:not([data-on]) .waves {
+    opacity: 0.35;
   }
   .sound:focus-visible {
     outline: 2px solid var(--accent);
@@ -297,7 +316,7 @@ const { acts } = Astro.props;
     position: absolute;
     z-index: 3;
     left: var(--gutter);
-    right: var(--gutter);
+    right: calc(var(--gutter) + 10rem);
     bottom: 0;
     pointer-events: auto;
   }

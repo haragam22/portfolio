@@ -33,49 +33,51 @@ const { Content } = await render(project);
       <p class="lede">{d.oneLiner}</p>
     </header>
 
-    <dl class="facts">
-      <div>
-        <dt>Side</dt>
-        <dd>
-          {d.side === 'build' ? 'Build' : 'Break'}, {DOMAINS[d.domain].toLowerCase()}
-        </dd>
-      </div>
-      <div>
-        <dt>Role</dt>
-        <dd>{d.role}</dd>
-      </div>
-      <div>
-        <dt>When</dt>
-        <dd class="num">{d.period}</dd>
-      </div>
-      <div>
-        <dt>Status</dt>
-        <dd>{d.status.charAt(0).toUpperCase() + d.status.slice(1)}</dd>
-      </div>
-      {d.award && (
+    <aside class="side">
+      <dl class="facts">
         <div>
-          <dt>Recognition</dt>
-          <dd>{d.award}</dd>
-        </div>
-      )}
-      {(d.links.github || d.links.demo) && (
-        <div>
-          <dt>Links</dt>
-          <dd class="links">
-            {d.links.github && (
-              <a href={d.links.github} rel="noopener noreferrer">
-                Source on GitHub
-              </a>
-            )}
-            {d.links.demo && (
-              <a href={d.links.demo} rel="noopener noreferrer">
-                Live demo
-              </a>
-            )}
+          <dt>Side</dt>
+          <dd>
+            {d.side === 'build' ? 'Build' : 'Break'}, {DOMAINS[d.domain].toLowerCase()}
           </dd>
         </div>
-      )}
-    </dl>
+        <div>
+          <dt>Role</dt>
+          <dd>{d.role}</dd>
+        </div>
+        <div>
+          <dt>When</dt>
+          <dd class="num">{d.period}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{d.status.charAt(0).toUpperCase() + d.status.slice(1)}</dd>
+        </div>
+        {d.award && (
+          <div>
+            <dt>Recognition</dt>
+            <dd>{d.award}</dd>
+          </div>
+        )}
+        {(d.links.github || d.links.demo) && (
+          <div>
+            <dt>Links</dt>
+            <dd class="links">
+              {d.links.github && (
+                <a href={d.links.github} rel="noopener noreferrer">
+                  Source on GitHub
+                </a>
+              )}
+              {d.links.demo && (
+                <a href={d.links.demo} rel="noopener noreferrer">
+                  Live demo
+                </a>
+              )}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </aside>
 
     <div class="prose">
       <Content />
@@ -126,9 +128,18 @@ const { Content } = await render(project);
     max-width: 34ch;
     color: var(--muted);
   }
+  /* The facts stick while the write-up scrolls, but only within this column, which ends with the
+     tags: sticky is bounded by its parent, so they never ride down over "Next" (owner 2026-12-13). */
+  .side {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  .prose {
+    grid-column: 2;
+    grid-row: 2;
+  }
   .facts {
     margin: 0;
-    align-self: start;
     position: sticky;
     top: var(--space-4);
     display: grid;
@@ -157,6 +168,8 @@ const { Content } = await render(project);
   }
   .tags {
     grid-column: 2;
+    grid-row: 3;
+    align-self: start;
     list-style: none;
     display: flex;
     flex-wrap: wrap;
@@ -184,11 +197,14 @@ const { Content } = await render(project);
     .case {
       grid-template-columns: minmax(0, 1fr);
     }
-    .facts {
-      position: static;
-    }
+    .side,
+    .prose,
     .tags {
       grid-column: 1;
+      grid-row: auto;
+    }
+    .facts {
+      position: static;
     }
   }
 </style>

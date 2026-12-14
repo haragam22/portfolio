@@ -56,6 +56,9 @@ for (const [name, d] of Object.entries(phones)) {
     test('Next again while playing goes on to the following stop; Previous cuts back', async ({ page }) => {
       await open3d(page);
       await page.locator('[data-phone-next]').click();
+      // "While playing": a tap during loading is deliberately ignored (see the loading test below),
+      // so the second Next waits until the first leg is actually playing.
+      await expect(page.locator('[data-phone]')).toHaveAttribute('data-playing', '1', { timeout: 40_000 });
       await page.locator('[data-phone-next]').click();
       await expect(page.locator('[data-phone-card] h2')).toHaveText('Jal Drishti', { timeout: 40_000 });
       await page.locator('[data-phone-prev]').click();
@@ -117,16 +120,22 @@ test.describe('phone, edges', () => {
   test('first paint is not slowed by film files: Act I video only after load, other posters only when needed', async ({
     page,
   }) => {
-    const seen: { url: string; afterLoad: boolean }[] = [];
-    let loaded = false;
-    page.on('load', () => (loaded = true));
+    const seen: { url: string }[] = [];
     page.on('request', (r) => {
-      if (r.url().includes('/film/phone/')) seen.push({ url: r.url(), afterLoad: loaded });
+      if (r.url().includes('/film/phone/')) seen.push({ url: r.url() });
     });
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
     await expect.poll(() => seen.some((s) => s.url.endsWith('/film/phone/act1.mp4'))).toBe(true);
-    for (const s of seen) if (s.url.endsWith('.mp4')) expect(s.afterLoad, s.url).toBe(true);
+    // Measured in the page (resource start vs the load event), not by when the test hears "load".
+    const early = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      return performance
+        .getEntriesByType('resource')
+        .filter((e) => e.name.endsWith('.mp4') && e.startTime < nav.loadEventStart)
+        .map((e) => e.name);
+    });
+    expect(early).toEqual([]);
     expect(seen.map((s) => s.url).filter((u) => /act[23]-poster/.test(u))).toEqual([]);
   });
 
@@ -137,10 +146,10 @@ test.describe('phone, edges', () => {
     });
     await open3d(page);
     const btn = page.locator('[data-phone] [data-sound-switch]');
-    await expect(btn).toHaveText('Music');
+    await expect(btn).toHaveText('Music: off');
     expect(audio).toEqual([]);
     await btn.tap();
-    await expect(btn).toHaveText('Mute');
+    await expect(btn).toHaveText('Music: on');
     await expect.poll(() => audio).toContain('/audio/act1.flac');
     await expect(page.locator('[data-phone] [data-now-playing]')).toContainText('Score by SonicScript');
   });
@@ -254,6 +263,62 @@ test.describe('phone, edges', () => {
     await expect(page.locator('[data-phone-card] h2')).toHaveText('DEEPSIGHT', { timeout: 30_000 });
     await expect(page.locator('[data-phone]')).not.toHaveAttribute('data-loading', '1');
     expect(await paused(page)).toBe(true);
+  });
+
+  test('in 3D all three acts play from memory, so a step never waits on the network', async ({ page }) => {
+    await open3d(page);
+    for (const n of [1, 2, 3])
+      await expect
+        .poll(
+          () =>
+            page
+              .locator(`[data-phone] video >> nth=${n - 1}`)
+              .evaluate((v: HTMLVideoElement) => v.currentSrc),
+          {
+            timeout: 30_000,
+          },
+        )
+        .toMatch(/^blob:/);
+  });
+
+  test.describe('first time in 3D', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+    test('View in 3D asks about sound and downloads all three acts meanwhile', async ({ page }) => {
+      const asked: string[] = [];
+      page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-film', 'phone');
+      // The normal phone page is not interrupted: the question waits for View in 3D.
+      await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
+      await page.getByRole('button', { name: 'View in 3D' }).click();
+      const gate = page.locator('dialog[data-sound-gate]');
+      await expect(gate).toBeVisible();
+      for (const n of [1, 2, 3]) await expect.poll(() => asked).toContain(`/film/phone/act${n}.mp4`);
+      await gate.getByRole('button', { name: 'Play with sound' }).tap();
+      await expect(gate).toBeHidden();
+      await expect(page.locator('[data-phone]')).toBeVisible();
+      await expect.poll(() => asked).toContain('/audio/act1.flac');
+      await expect(page.locator('[data-phone] [data-sound-switch]')).toHaveText('Music: on');
+    });
+  });
+
+  test('Roll the credits leaves 3D mode and starts at the credits, the name first (owner 2026-12-13)', async ({
+    page,
+  }) => {
+    await open3d(page);
+    await page.locator('[data-phone-chapters]').selectOption('end');
+    const roll = page.getByRole('link', { name: 'Roll the credits' });
+    await expect(roll).toBeVisible({ timeout: 30_000 });
+    await roll.click();
+    await expect(page.locator('[data-phone]')).toBeHidden();
+    const name = page.locator('#credits-h');
+    await expect(name).toBeFocused();
+    // The name sits at the top of the screen: no project stills above it in view.
+    await expect.poll(async () => (await name.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(0);
+    await expect.poll(async () => (await name.boundingBox())?.y ?? 999).toBeLessThan(120);
+    await page.waitForTimeout(600); // a late history.back() must not undo the jump
+    expect((await name.boundingBox())?.y ?? 999).toBeLessThan(120);
+    await expect(page.locator('[data-stills] li').last()).not.toBeInViewport();
   });
 
   test('closing 3D mode hushes the music', async ({ page }) => {

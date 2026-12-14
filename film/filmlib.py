@@ -23,12 +23,55 @@ def setup(frames, exposure=0.0, look='AgX - Medium High Contrast', res=(1280, 72
     except Exception: pass
     try: sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.35
     except Exception: pass
+    if os.environ.get('FILM_HQ') != '0':   # on by default since 2026-12-14; FILM_HQ=0 renders the old look
+        hq(sc)
     vs = sc.view_settings
     vs.view_transform = 'AgX'
     try: vs.look = look
     except Exception: pass
     vs.exposure = exposure
     return sc
+
+
+def _act():
+    """1, 2 or 3 from the act script's name (act1_shallows.py ...); 0 if unknown."""
+    import sys
+    for x in sys.argv:
+        b = os.path.basename(x)
+        if b.startswith('act') and b.endswith('.py') and b[3:4].isdigit(): return int(b[3])
+    return 0
+
+
+# Bloom per act: (threshold, strength). Act III's neon and lit windows carry it most.
+BLOOM = {1: (1.2, 0.18), 2: (1.0, 0.22), 3: (1.0, 0.45)}  # III at 1.0: 0.75 washed the white HORIZON screen
+
+
+def hq(sc):
+    """The quality pass (owner 2026-12-14, last-lap C): global illumination for contact shadows and
+    bounce light, twice the samples, finer shadows, full-resolution reflections, and a compositor
+    bloom. Test frames 2026-12-14: 1.2-1.5x render time; visible mainly as Act III neon glow and Act I sun glints."""
+    e = sc.eevee
+    for k, v in dict(taa_render_samples=64, use_fast_gi=True, fast_gi_method='GLOBAL_ILLUMINATION',
+                     fast_gi_ray_count=4, fast_gi_step_count=12, shadow_ray_count=2, shadow_step_count=12,
+                     shadow_resolution_scale=1.0).items():
+        try: setattr(e, k, v)
+        except Exception as ex: print('skip hq', k, ex)
+    try:
+        e.ray_tracing_options.resolution_scale = '1'; e.ray_tracing_options.use_denoise = True
+    except Exception as ex: print('skip hq rt', ex)
+    thr, strength = BLOOM.get(_act(), (1.0, 0.2))
+    ng = bpy.data.node_groups.new('HQ', 'CompositorNodeTree')
+    ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = ng.nodes.new('CompositorNodeRLayers')
+    g = ng.nodes.new('CompositorNodeGlare')
+    g.inputs['Type'].default_value = 'Bloom'; g.inputs['Quality'].default_value = 'High'
+    g.inputs['Threshold'].default_value = thr; g.inputs['Strength'].default_value = strength
+    g.inputs['Size'].default_value = 0.6
+    out = ng.nodes.new('NodeGroupOutput')
+    ng.links.new(rl.outputs['Image'], g.inputs['Image']); ng.links.new(g.outputs['Image'], out.inputs[0])
+    sc.compositing_node_group = ng
+    sc.render.use_compositing = True
+    print('HQ on: act', _act(), 'bloom', thr, strength, flush=True)
 
 
 def mat(name):

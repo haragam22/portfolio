@@ -8,6 +8,7 @@ import Credits from '../components/film/Credits.astro';
 import Actions from '../components/film/Actions.astro';
 import FilmStage from '../components/film/FilmStage.astro';
 import PhonePlayer from '../components/film/PhonePlayer.astro';
+import SoundGate from '../components/film/SoundGate.astro';
 import Writeups from '../components/film/Writeups.astro';
 import Drawer from '../components/film/Drawer.astro';
 import { getProjects } from '../lib/projects';
@@ -45,6 +46,7 @@ const acts = resolveActs(projects.map((p) => p.data));
   <PhonePlayer acts={acts} />
   <Acts acts={acts} />
   <Credits />
+  <SoundGate />
   <Actions />
   <div class="container prompt-wrap">
     <PromptBar ids={projects.map((p) => p.data.id)} />

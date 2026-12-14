@@ -300,3 +300,23 @@ test.describe('responsive and focus regressions (impeccable audit 2026-12-10)', 
     }
   });
 });
+
+// Owner 2026-12-13: on a short write-up the sticky facts column slid down over "Next".
+test('the facts column never overlaps the next-project link, scrolled to the bottom', async ({ page }) => {
+  for (const [w, h] of [
+    [1920, 1035],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const id of PROJECTS) {
+      await page.goto(`/work/${id}`);
+      const next = page.locator('nav.next');
+      if ((await next.count()) === 0) continue;
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const facts = await page.locator('dl.facts').boundingBox();
+      const nav = await next.boundingBox();
+      if (!facts || !nav) throw new Error(`no boxes on ${id}`);
+      expect(facts.y + facts.height, `${id} at ${w}x${h}`).toBeLessThanOrEqual(nav.y);
+    }
+  }
+});

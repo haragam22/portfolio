@@ -25,6 +25,20 @@ const stored = () => {
     return false;
   }
 };
+/** Whether the visitor already answered the sound question (or turned the switch either way). */
+export const soundAnswered = () => {
+  try {
+    return localStorage.getItem(KEY) !== null;
+  } catch {
+    return true; // storage blocked: do not ask on every visit
+  }
+};
+let setter: ((on: boolean) => Promise<void>) | null = null;
+/** The sound question's answer: the mounted switch applies it (inside the answering click). */
+export function chooseSound(on: boolean): void {
+  if (setter) void setter(on);
+  else remember(on);
+}
 const remember = (on: boolean) => {
   try {
     localStorage.setItem(KEY, on ? 'on' : 'off');
@@ -78,9 +92,11 @@ export function mountSound(scope: ParentNode): (scene: string) => void {
     hide = window.setTimeout(() => (card.hidden = true), CARD_MS);
   };
   const paint = () => {
-    // The visible word is the action: "Music" turns it on, "Mute" turns it off.
+    // The switch says its state ("Music: off" / "Music: on") so a visitor knows the film has music.
     for (const b of btns) {
-      b.textContent = wanted ? 'Mute' : 'Music';
+      const label = b.querySelector('[data-sound-label]') ?? b;
+      label.textContent = wanted ? 'Music: on' : 'Music: off';
+      b.setAttribute('aria-pressed', String(wanted));
       b.toggleAttribute('data-on', wanted);
     }
     root.dataset.sound = !s.on ? 'off' : quiet.drawer || quiet.panel || document.hidden ? 'hushed' : 'on';
@@ -100,6 +116,7 @@ export function mountSound(scope: ParentNode): (scene: string) => void {
       void s.preload(); // the rest of the score loads while the first cue plays
     } else card.hidden = true;
   };
+  setter = set;
   // Toggle what the switch shows (a remembered "on" that has not started yet turns off).
   for (const b of btns) b.addEventListener('click', () => void set(!wanted));
 

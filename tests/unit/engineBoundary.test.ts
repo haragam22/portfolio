@@ -55,8 +55,6 @@ describe('engine boundary', () => {
       const hits = must(res, 'lint result').messages.filter((m) => m.ruleId === 'no-restricted-imports');
       expect(hits).toHaveLength(2);
     }
-    // A real ESLint run with type information: ~5 s idle, more while the machine is busy (a film
-    // render), so Vitest's 5 s default is too tight for it.
   }, 60_000);
 
   it('the ESLint rule is scoped: rendering code may import Three', async () => {

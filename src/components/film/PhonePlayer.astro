@@ -64,8 +64,19 @@ const chapters = acts.flatMap((a, i) => [
     <button class="btn" type="button" data-phone-next>
       Next
     </button>
-    <button class="ghost" type="button" data-sound-switch>
-      Music
+    <button class="ghost" type="button" data-sound-switch aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z" fill="currentColor"></path>
+        <path
+          class="waves"
+          d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <span data-sound-label>Music: off</span>
     </button>
     <label class="chapters">
       <span class="visually-hidden">Go to a chapter</span>
@@ -179,6 +190,16 @@ const chapters = acts.flatMap((a, i) => [
   .controls [data-on] {
     color: var(--accent);
     border-color: var(--accent);
+  }
+  .controls [data-sound-switch] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+  .controls [data-sound-switch]:not([data-on]) .waves {
+    opacity: 0.35;
   }
   .phone button,
   .phone select,

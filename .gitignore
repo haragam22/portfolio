@@ -56,3 +56,4 @@ film/patched/
 film/prev-*/
 film/render_act*.log
 film/render_done.txt
+film/partial-render-*/
