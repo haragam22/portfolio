@@ -29,7 +29,7 @@ A browser workspace for one synthetic brand, Playfield Toys, with seven views: C
 - Decision Trace records each verified plan with its policy checks, cutoff and sources, exportable as JSON.
 - An optional local copilot (Ollama, qwen3:0.6b) answers questions; the server checks the IDs it returns and takes the displayed figures from the ledger, not from the model.
 
-## My role
+## My contribution
 
 Solo: design, numbers engine, interface and evaluation, built in a day for the SVC Buildathon (PS 02).
 

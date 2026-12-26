@@ -42,6 +42,12 @@ const items = await Promise.all(
             <dt>When</dt>
             <dd class="num">{it.entry.data.period}</dd>
           </div>
+          {it.entry.data.signal && (
+            <div>
+              <dt>Measured</dt>
+              <dd>{it.entry.data.signal}</dd>
+            </div>
+          )}
           {it.entry.data.award && (
             <div>
               <dt>Recognition</dt>
@@ -58,7 +64,7 @@ const items = await Promise.all(
           )}
           {it.entry.data.links.demo && (
             <a href={it.entry.data.links.demo} rel="noopener noreferrer">
-              Live demo
+              {it.entry.data.demoLabel ?? 'Live demo'}
             </a>
           )}
         </p>

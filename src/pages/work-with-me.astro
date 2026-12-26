@@ -8,27 +8,71 @@ import {
   NEEDS,
   TIMELINES,
 } from '../features/hire/validate';
-import { CONTACT } from '../lib/site';
+import { CAREER, CONTACT, RESUME } from '../lib/site';
 
 const choices = (t: Record<string, string>) => Object.entries(t);
 ---
 
 <Base
-  title="Work with me"
+  title="Contact"
   current="hire"
-  description="Freelance AI agents, web and mobile apps, backends and AI security reviews. Tell Har Agam Deep Singh about your project."
+  description="Contact Har Agam Deep Singh about AI/ML internships, research and engineering roles, or a freelance project in AI agents, apps, backends or AI security."
 >
-  <div class="container page">
-    <header class="head">
-      <h1>Work with me</h1>
-      <p class="lede">
-        <a href={`mailto:${CONTACT.email}?subject=AI%2FML%20internship%20or%20research`}>
-          Email me about an internship or research opportunity
-        </a>
-        .
+  <section class="container band hiring" id="hiring" aria-labelledby="hiring-h">
+    <div class="pitch">
+      <h1 id="hiring-h">Let's build something together.</h1>
+      <p>
+        Open to internships, research collaborations and engineering opportunities in applied AI, agentic
+        systems and machine learning security.
       </p>
+      <p class="num career">{CAREER}</p>
+      <p class="mail">
+        <a
+          class="btn"
+          href={`mailto:${CONTACT.email}?subject=Internship%2C%20research%20or%20engineering%20role`}
+        >
+          Email about a role
+        </a>
+      </p>
+    </div>
+    <dl class="reach">
+      <div>
+        <dt>Email</dt>
+        <dd>
+          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>LinkedIn</dt>
+        <dd>
+          <a href={CONTACT.linkedin} rel="noopener noreferrer">
+            {CONTACT.linkedinLabel}
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>GitHub</dt>
+        <dd>
+          <a href={CONTACT.github} rel="noopener noreferrer">
+            {CONTACT.githubLabel}
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Résumé</dt>
+        <dd class="both">
+          <a href={RESUME.genai}>Generative AI &amp; Agents</a>
+          <a href={RESUME.mlsec}>ML &amp; AI Security</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="container page" id="freelance">
+    <header class="head">
+      <h2>Work with me</h2>
       <p class="muted">
-        For freelance projects, use the form below or write to{' '}
+        For freelance projects: AI agents, apps, backends and security reviews. Use the form or write to{' '}
         <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
       </p>
     </header>
@@ -146,8 +190,7 @@ const choices = (t: Record<string, string>) => Object.entries(t);
           <span class="num" data-counter>
             0
           </span>{' '}
-          of
-          <span class="num">{DESCRIPTION_MAX}</span> characters, at least {DESCRIPTION_MIN}.
+          of <span class="num">{DESCRIPTION_MAX}</span> characters, at least {DESCRIPTION_MIN}.
         </p>
         <p class="err" id="e-description" data-err="description"></p>
       </div>
@@ -192,17 +235,60 @@ const choices = (t: Record<string, string>) => Object.entries(t);
     display: grid;
     gap: var(--space-3);
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--nav-h) + var(--space-4));
+  }
+  .hiring {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+    align-items: end;
+  }
+  .pitch {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .pitch p {
+    max-width: 34rem;
+  }
+  .career {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .reach {
+    margin: 0;
+    display: grid;
+  }
+  .reach div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+  }
+  .reach dt {
+    color: var(--muted);
+  }
+  .reach dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .reach a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .both {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
   }
   h1 {
     font-size: var(--fs-xl);
     line-height: var(--lh-tight);
     letter-spacing: -0.01em;
   }
-  .lede {
+  h2 {
     font-size: var(--fs-lg);
-    line-height: 1.35;
-    max-width: 24ch;
+    line-height: var(--lh-tight);
   }
   .form {
     display: grid;
@@ -345,6 +431,9 @@ const choices = (t: Record<string, string>) => Object.entries(t);
     color: var(--text);
   }
   @media (max-width: 56rem) {
+    .hiring {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .page,
     .form {
       grid-template-columns: minmax(0, 1fr);

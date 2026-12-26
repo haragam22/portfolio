@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import FlagshipFeature from '../../components/FlagshipFeature.astro';
 import { getProjects } from '../../lib/projects';
 import { DOMAINS, DOMAIN_IDS } from '../../lib/site';
 import { LISTED } from '../../data/directory';
@@ -18,11 +19,20 @@ const rows = [
     page: `/work/${p.data.id}`,
     github: p.data.links.github,
     live: p.data.links.demo,
+    liveLabel: p.data.demoLabel ?? 'Live',
+    project: p.data,
     text: [p.data.title, p.data.oneLiner, p.data.role, p.data.status, p.data.period, ...p.data.tags].join(
       ' ',
     ),
   })),
-  ...LISTED.map((p) => ({ ...p, period: '', page: null, text: [p.title, p.oneLiner].join(' ') })),
+  ...LISTED.map((p) => ({
+    ...p,
+    period: '',
+    page: null,
+    liveLabel: 'Live',
+    project: null,
+    text: [p.title, p.oneLiner].join(' '),
+  })),
 ];
 // Grouped into the three levels (src/data/tiers.ts); named projects in their order, the rest as listed.
 const rank = (id: string) => Math.min(orderInTier(id), 1e9);
@@ -115,33 +125,37 @@ const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
                 data-domain={p.domain}
                 data-text={p.text.toLowerCase()}
               >
-                <div class="row">
-                  {p.page ? (
-                    <a class="title" href={p.page}>
-                      {p.title}
-                    </a>
-                  ) : (
-                    <span class="title plain">{p.title}</span>
-                  )}
-                  <span class="one">{p.oneLiner}</span>
-                  <span class="tags">
-                    <span>{p.side === 'build' ? 'Build' : 'Break'}</span>
-                    <span>{DOMAINS[p.domain]}</span>
-                    {p.period && <span class="num">{p.period}</span>}
-                  </span>
-                  <span class="links">
-                    {p.github && (
-                      <a href={p.github} rel="noopener noreferrer">
-                        GitHub
+                {t.id === 'flagship' && p.project ? (
+                  <FlagshipFeature project={p.project} />
+                ) : (
+                  <div class="row">
+                    {p.page ? (
+                      <a class="title" href={p.page}>
+                        {p.title}
                       </a>
+                    ) : (
+                      <span class="title plain">{p.title}</span>
                     )}
-                    {p.live && (
-                      <a href={p.live} rel="noopener noreferrer">
-                        Live
-                      </a>
-                    )}
-                  </span>
-                </div>
+                    <span class="one">{p.oneLiner}</span>
+                    <span class="tags">
+                      <span>{p.side === 'build' ? 'Build' : 'Break'}</span>
+                      <span>{DOMAINS[p.domain]}</span>
+                      {p.period && <span class="num">{p.period}</span>}
+                    </span>
+                    <span class="links">
+                      {p.github && (
+                        <a href={p.github} rel="noopener noreferrer">
+                          GitHub
+                        </a>
+                      )}
+                      {p.live && (
+                        <a href={p.live} rel="noopener noreferrer">
+                          {p.liveLabel}
+                        </a>
+                      )}
+                    </span>
+                  </div>
+                )}
               </li>
             ))}
           </ol>

@@ -2,7 +2,19 @@
 
 ## Open
 
-None.
+From the professional refinement (2026-12-26). The site is already worded safely for each; an answer lets it say more.
+
+1. **Score credit.** The V3 package says it was not made with SonicScript, so the credit now reads "Original adaptive score". Is there evidence for the old credit?
+2. **Crescendo résumé line** "Lowered attack success rate to 4 out of 10": the public results are undefended baselines. Correct the résumé, or point to a defended run?
+3. **HORIZON film screen** shows a "MOCK" evaluation panel and "alert fired 5 min early". Replacing it needs a new capture and a re-render of that shot.
+4. **HORIZON** lead-time, held-out and surprise results: do any exist to publish?
+5. **Domain.** `haragam.me` does not resolve. Set `SITE_URL=https://haragam.me` on the host when it does.
+6. **Karigar collaborators.** Was anyone else involved? All public commits are yours.
+7. **Individual parts** in HORIZON and Anchor were read from public commits. Correct or extend them.
+8. **DRDO.** Is the published description, and the results table, cleared for release?
+9. **Recognition categories.** Are The Corporate Glitch and Ctrl Alt Vibe competitions, not hackathons?
+10. **APIBlueprint** demo returns 404 and its link is removed. Is there a new address?
+11. **AI assistance.** Do you want the case study or README to disclose how AI tools were used?
 
 
 

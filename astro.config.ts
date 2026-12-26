@@ -2,13 +2,14 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import { rm } from 'node:fs/promises';
 import { loadEnv } from 'vite';
-import { assertFormKey } from './src/lib/env';
+import { assertFormKey, siteUrl } from './src/lib/env';
 
 // Fail a Cloudflare Pages build early if the Work with me key is missing (technical.md §5).
-assertFormKey({ ...loadEnv('production', process.cwd(), ''), ...process.env });
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
+assertFormKey(env);
 
 export default defineConfig({
-  site: 'https://haragam.me',
+  site: siteUrl(env),
   output: 'static',
   // CSS is small (about 3 KB gzip per page); inlining removes two render-blocking requests.
   build: { inlineStylesheets: 'always' },

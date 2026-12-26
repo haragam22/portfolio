@@ -1,35 +1,125 @@
 ---
 import Base from '../layouts/Base.astro';
 import { RESUME } from '../lib/site';
+import { WRITING } from '../lib/writing';
+import { LISTED } from '../data/directory';
 
 // Every line below comes from resume/ or the owner (docs/content.md "About"). Do not add anything that
 // is not there. Columns: place, event, when, the project that won it (owner, 2026-12-13: name the
 // project, no cash prizes), its write-up id when it has one.
-const results = [
-  ['Winner', 'INNOVORTEX 4.0, Nonilion Track, IGDTUW', 'Nov 2026', 'Karigar', 'karigar'],
-  ['1st runner-up', 'The Corporate Glitch, Delhi edition, Paytm, Noida', 'Nov 2026', 'Anchor', 'anchor'],
-  ['Winner', 'Hacktoberfest Hackathon, MLH, USICT', 'Oct 2026', 'Anchor', 'anchor'],
-  ['Winner', 'Smartohack 3.0, R&D Department, MAIT', 'Mar 2026', 'Jal Drishti', 'jal-drishti'],
-  ['1st runner-up', 'VisionX Hackathon, GfG and HackBriven', 'Mar 2026', 'Devlens', ''],
-  ['Winner', 'SmoothSwipe Track, Ctrl Alt Vibe, MSC MSIT', 'Nov 2025', 'A blockchain project', ''],
-  ['1st runner-up', 'Research Quest, Research Nexus, MAIT', 'May 2025', "PTSD and Alzheimer's wearable", ''],
-  ['Winner', 'Verdict, debating competition, IIT Roorkee', 'Mar 2025', '', ''],
-  ['Winner', "Founder's Gambit, E-Summit, IIT BHU", 'Feb 2024', '', ''],
-] as const;
+interface Result {
+  place: 'Winner' | '1st runner-up';
+  event: string;
+  kind: 'Hackathon' | 'Competition' | 'Research' | 'Debating' | 'Entrepreneurship';
+  when: string;
+  project?: string;
+  id?: string;
+  /** Public post linked from the résumé PDFs. */
+  post?: string;
+}
+const POSTS = 'https://www.linkedin.com/posts/';
+const results: Result[] = [
+  {
+    place: 'Winner',
+    event: 'INNOVORTEX 4.0, Nonilion Track, IGDTUW',
+    kind: 'Hackathon',
+    when: 'Nov 2026',
+    project: 'Karigar',
+    id: 'karigar',
+  },
+  {
+    place: '1st runner-up',
+    event: 'The Corporate Glitch, Delhi edition, Paytm, Noida',
+    kind: 'Competition',
+    when: 'Nov 2026',
+    project: 'Anchor',
+    id: 'anchor',
+  },
+  {
+    place: 'Winner',
+    event: 'Hacktoberfest Hackathon, MLH, USICT',
+    kind: 'Hackathon',
+    when: 'Oct 2026',
+    project: 'Anchor',
+    id: 'anchor',
+    post: 'https://lnkd.in/p/gwNCtDP2',
+  },
+  {
+    place: 'Winner',
+    event: 'Smartohack 3.0, R&D Department MAIT',
+    kind: 'Hackathon',
+    when: 'Mar 2026',
+    project: 'Jal Drishti',
+    id: 'jal-drishti',
+    post: `${POSTS}sagar-jain-a68aa927b_ieee-ieeesmartcities-hackathon-ugcPost-7442209330847899648-17tF`,
+  },
+  {
+    place: '1st runner-up',
+    event: 'VisionX Hackathon, GeeksforGeeks / HackBriven',
+    kind: 'Hackathon',
+    when: 'Mar 2026',
+    project: 'Devlens',
+    post: `${POSTS}garv-nanda-4106b6336_visionx-hackathon-buildinchaos-ugcPost-7442655435121389570-Z5gW`,
+  },
+  {
+    place: 'Winner',
+    event: 'SmoothSwipe Track, Ctrl Alt Vibe, Microsoft Student Chapter MSIT',
+    kind: 'Competition',
+    when: 'Nov 2025',
+    project: 'A blockchain project',
+    post: `${POSTS}haragam-deep-singh_winning-the-smoothswipe-track-at-ctrl-alt-activity-7401613754049806336-F3YL`,
+  },
+  {
+    place: '1st runner-up',
+    event: 'Research Quest, Research Nexus, MAIT',
+    kind: 'Research',
+    when: 'May 2025',
+    project: "PTSD and Alzheimer's wearable",
+    post: 'https://lnkd.in/p/g-r9zR8R',
+  },
+  { place: 'Winner', event: 'Verdict, IIT Roorkee', kind: 'Debating', when: 'Mar 2025' },
+  {
+    place: 'Winner',
+    event: "Founder's Gambit, E-Summit, IIT BHU",
+    kind: 'Entrepreneurship',
+    when: 'Feb 2024',
+    post: `${POSTS}haragam-deep-singh_entrepreneurship-businessstrategy-competitionwinners-activity-7306330683658895360-emoN`,
+  },
+];
 
+const drive = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 const certs = [
-  ['Machine Learning Specialization', 'DeepLearning.AI'],
-  ['Generative AI with Large Language Models', 'DeepLearning.AI'],
-  ['Application Security with Bedrock Guardrails and GenAI', 'AWS'],
+  ['Machine Learning Specialization', 'DeepLearning.AI', drive('1Bt-RjtA8vc0JhDRvcp15ECQQm5MHi_it')],
+  ['Generative AI with LLMs', 'DeepLearning.AI', drive('10MuN4-8NDWSNBwxUpzCBGUVx2zHPesW4')],
+  [
+    'Application Security with Bedrock Guardrails and GenAI',
+    'AWS',
+    drive('1px_iBZ4S1TanJNcOX84E4mCZb5N5D3yg'),
+  ],
 ] as const;
 
-const stack = [
-  ['Languages', 'Python, C++, Go'],
-  ['Backend', 'FastAPI, Django, WebSockets'],
-  ['AI and ML', 'PyTorch, Hugging Face, LoRA and PEFT, RAG, multi-agent systems, MCP'],
-  ['Front end and mobile', 'React, Next.js, React Native, Flutter'],
-  ['Infrastructure', 'Docker, AWS EC2'],
-] as const;
+// Each capability points at the project that shows it. No project, no line.
+const repo = (id: string) => LISTED.find((p) => p.id === id)?.github ?? '';
+const capabilities: [string, [string, string][]][] = [
+  ['Agentic AI and orchestration', [['Karigar', '/work/karigar']]],
+  ['Activation probing and interpretability', [['Anchor', '/work/anchor']]],
+  ['Adversarial ML and jailbreak evaluation', [['Crescendo Defence', '/work/crescendo-defence']]],
+  ['Deep learning for vision', [['DRDO thermal enhancement', '#exp']]],
+  ['Temporal modelling and forecasting', [['HORIZON', '/work/horizon']]],
+  ['LoRA fine-tuning', [['GallaSaathi', '/work/gallasaathi']]],
+  ['Compilers and audio DSP', [['SonicScript', '/work/sonicscript']]],
+  [
+    'RAG and vector retrieval',
+    [
+      ['ISRO HelpBot', repo('isro-helpbot')],
+      ['ClauseCraft AI', repo('clausecraft-ai')],
+    ],
+  ],
+  ['Native systems programming', [['DropDrive', repo('dropdrive')]]],
+  ['Creative web engineering', [['Avyakt', '/work/avyakt']]],
+];
+const tools =
+  'Python, C++, Go, TypeScript, PyTorch, Hugging Face, FastAPI, Django, React, Next.js, React Native, Flutter, Docker, AWS EC2';
 ---
 
 <Base
@@ -50,9 +140,50 @@ const stack = [
       <h2 id="exp">Experience</h2>
       <div class="entry">
         <p class="what">Applied AI intern, SSPL, DRDO</p>
-        <p class="muted">Timarpur, Delhi</p>
-        <p>Co-designed a thermal image edge-enhancement model with a five-person research team.</p>
+        <p class="muted">Timarpur, New Delhi</p>
+        <p>
+          In a five-person research team, I co-designed a residual U-Net with a gated activation for thermal
+          image enhancement, and benchmarked it against alternative architectures.
+        </p>
         <p class="num when">Jun to Jul 2026</p>
+        <table class="metrics">
+          <caption>Résumé-reported experimental results</caption>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col">Baseline</th>
+              <th scope="col">Improved</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Edge hallucination</th>
+              <td>26.9%</td>
+              <td>19.2%</td>
+            </tr>
+            <tr>
+              <th scope="row">PSNR</th>
+              <td>36.08 dB</td>
+              <td>36.53 dB</td>
+            </tr>
+            <tr>
+              <th scope="row">SSIM</th>
+              <td>0.928</td>
+              <td>0.942</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Edge hallucination fell by 7.7 percentage points, a 28.6% relative reduction. PSNR rose by 0.45 dB.
+        </p>
+        <p class="links">
+          <a href={repo('thermal-edge')} rel="noopener noreferrer">
+            Public repository
+          </a>
+          <a href={drive('1PBEfidnfZef0mbYSt-b5uuQGmHE6pl1S')} rel="noopener noreferrer">
+            Certificate
+          </a>
+        </p>
       </div>
     </section>
 
@@ -68,31 +199,47 @@ const stack = [
     </section>
 
     <section class="block" aria-labelledby="wins">
-      <h2 id="wins">Hackathons and competitions</h2>
-      <ol class="table" data-results>
-        {results.map(([place, event, when, project, id]) => (
-          <li>
-            <span class="place">{place}</span>
-            <span>
-              {event}
-              {project && (
-                <span class="project" data-project-name>
-                  {id ? <a href={`/work/${id}`}>{project}</a> : project}
-                </span>
-              )}
-            </span>
-            <span class="num when">{when}</span>
-          </li>
-        ))}
-      </ol>
+      <h2 id="wins">Recognition</h2>
+      <div>
+        <p class="scope">
+          Nine recognitions across hackathons, research, debating and entrepreneurship. The résumés list seven
+          of them.
+        </p>
+        <ol class="table" data-results>
+          {results.map((r) => (
+            <li>
+              <span class="place">{r.place}</span>
+              <span>
+                {r.post ? (
+                  <a href={r.post} rel="noopener noreferrer">
+                    {r.event}
+                  </a>
+                ) : (
+                  r.event
+                )}
+                {r.project && (
+                  <span class="project" data-project-name>
+                    {r.id ? <a href={`/work/${r.id}`}>{r.project}</a> : r.project}
+                  </span>
+                )}
+              </span>
+              <span class="when">
+                <span data-kind>{r.kind}</span>, <span class="num">{r.when}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
 
     <section class="block" aria-labelledby="certs">
       <h2 id="certs">Certifications</h2>
       <ul class="table">
-        {certs.map(([name, by]) => (
+        {certs.map(([name, by, href]) => (
           <li>
-            <span>{name}</span>
+            <a href={href} rel="noopener noreferrer">
+              {name}
+            </a>
             <span class="muted">{by}</span>
           </li>
         ))}
@@ -100,15 +247,42 @@ const stack = [
     </section>
 
     <section class="block" aria-labelledby="tools">
-      <h2 id="tools">Works in</h2>
+      <h2 id="tools">Technical capabilities</h2>
       <dl class="table">
-        {stack.map(([k, v]) => (
+        {capabilities.map(([name, shown]) => (
           <div>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
+            <dt>{name}</dt>
+            <dd class="shown">
+              {shown.map(([title, href]) => (
+                <a href={href}>{title}</a>
+              ))}
+            </dd>
           </div>
         ))}
+        <div>
+          <dt>Languages and tools</dt>
+          <dd>{tools}</dd>
+        </div>
       </dl>
+    </section>
+
+    <section class="block" aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <div class="entry">
+        {WRITING.map((note) => (
+          <article class="note">
+            <h3 class="what">
+              <a href={note.href} rel="noopener noreferrer">
+                {note.title}
+              </a>
+            </h3>
+            <p>{note.summary}</p>
+            <p class="when">
+              {note.publication}, {note.published}
+            </p>
+          </article>
+        ))}
+      </div>
     </section>
 
     <section class="block" aria-labelledby="cv">
@@ -126,6 +300,46 @@ const stack = [
 </Base>
 
 <style>
+  .metrics {
+    justify-self: start;
+    width: min(100%, 30rem);
+    margin-block: var(--space-3);
+    border-collapse: collapse;
+  }
+  .metrics caption {
+    padding-bottom: var(--space-2);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    text-align: left;
+  }
+  .metrics :is(th, td) {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .metrics thead th {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .metrics th:first-child {
+    text-align: left;
+  }
+  .links,
+  .shown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+  .scope {
+    padding-bottom: var(--space-3);
+    color: var(--muted);
+  }
+  .note {
+    display: grid;
+    gap: var(--space-1);
+  }
   .page {
     padding-top: 0;
   }
@@ -186,7 +400,7 @@ const stack = [
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .table div {
-    grid-template-columns: 10rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   }
   .table li:last-child,
   .table div:last-child {

@@ -64,6 +64,10 @@ test('excluded projects never appear in the build', () => {
   }
 });
 
+test('robots.txt points at the sitemap on the same address', () => {
+  expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://haragam.me/sitemap.xml');
+});
+
 test('sitemap lists every page and project on haragam.me', () => {
   const xml = readFileSync('dist/sitemap.xml', 'utf8');
   for (const p of ['/', '/work', '/about', '/work-with-me', '/fly', '/work/karigar', '/work/anchor']) {

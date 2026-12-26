@@ -13,7 +13,8 @@ export const TRACKS: Readonly<Record<Scene, string>> = {
   act3: 'Act III',
   closing: 'Closing',
 };
-export const CREDIT = 'Score by SonicScript';
+// The V3 package's README says the score is not a SonicScript execution, so no tool is credited.
+export const CREDIT = 'Original adaptive score';
 const CARD_MS = 5000;
 let score: Score | null = null;
 let quiet = { drawer: false, panel: false };

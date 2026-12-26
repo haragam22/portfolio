@@ -23,6 +23,7 @@ const TYPES = {
   '.woff': 'font/woff',
   '.json': 'application/json',
   '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
   '.webp': 'image/webp',
 };
 

@@ -7,12 +7,14 @@ flagship: true
 status: ongoing
 period: Nov 2026 – present
 role: Lead developer
-oneLiner: Five AI agents turn a Hinglish jewellery order into a castable 3D design, a quote and a job card.
+oneLiner: Five AI agents transform a Hinglish jewellery order into a 3D design, a quote and a job card.
+problem: A customer wants new jewellery made from exactly the old gold they bring. A loose request has to become a design with the right weight.
+contribution: Lead developer. The published commits are mine and cover the agents, weight solver, castability rules and chat service.
 tags: [multi-agent systems, LLM agents, constraint solving, 3D, Nonilion, schema validation]
 award: Winner, INNOVORTEX 4.0 Hackathon, IGDTUW, Nonilion Track (Nov 2026)
 links:
   github: https://github.com/haragam22/karigar
-signal: solver lands within 0.3% of the target weight
+signal: Mesh solver stops within 0.3% of the target weight
 draft: false
 ---
 
@@ -34,9 +36,14 @@ A five-agent shop floor:
 
 Each order produces renders, a casting STL (in mm, gold only), a real-scale GLB, a job card and a quote. Karigar runs inside the **Nonilion** chat platform as an agent service.
 
-## My role
+## My contribution
 
-Lead developer.
+Lead developer. The commits in the [public repository](https://github.com/haragam22/karigar/commits/main) are mine. They cover:
+
+- the orchestrator and the five agents' steps, with schema validation and rule-based fallbacks;
+- gold arithmetic and the [constraint solver](https://github.com/haragam22/karigar/blob/main/karigar/core/solver.py);
+- mesh geometry, castability rules, rendering and STL/GLB export;
+- the service that connects Karigar to Nonilion.
 
 ## Key decisions
 
@@ -48,8 +55,11 @@ Lead developer.
 ## Results
 
 - Winner, INNOVORTEX 4.0 Hackathon, IGDTUW, Nonilion Track (Nov 2026).
-- Solver converges to within 0.3% of the target weight.
+- Solver converges to within 0.3% of the target weight, measured as mesh volume times alloy density.
+- One offline order ("purani 22K chain 6.2g se 22K ruby lotus pendant banao") reached 6.25 g against a 6.26 g target in five passes.
 
 ## Limitations
 
-The 2% after-finishing figure depends on workshop calibration records.
+- The solver figure describes the digital mesh. It says nothing about physical casting, which has not been validated.
+- The 2% after-finishing figure is a goal that depends on workshop calibration records. Until those exist, quotes carry a wider allowance: ±0.24 g on the 6.07 g pendant above.
+- Gold rates, casting loss and making charges are configured per shop.

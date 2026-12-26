@@ -1,0 +1,199 @@
+---
+// The one strong artifact each flagship shows, on /work and at the top of its case study. Real output or
+// measured counts only (src/data/evidence.ts names each source).
+import { ANCHOR_EVAL, KARIGAR_RUN, SONIC_SOURCE } from '../data/evidence';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const pct = (n: number, of: number) => `${((100 * n) / of).toFixed(1)}%`;
+---
+
+{id === 'anchor' && (
+  <figure class="evidence" data-evidence="anchor">
+    <figcaption class="title">Injections detected</figcaption>
+    {ANCHOR_EVAL.map((e) => (
+      <div class="cohort">
+        <p>{e.set}</p>
+        <p class="small">{e.meaning}</p>
+        {(
+          [
+            ['Anchor', e.anchor],
+            ['Keywords', e.keyword],
+          ] as const
+        ).map(([method, count]) => (
+          <div class="bar">
+            <span>{method}</span>
+            <span class="track" aria-hidden="true">
+              <i class:list={{ baseline: method === 'Keywords' }} style={`width:${pct(count, e.total)}`} />
+            </span>
+            <span class="num">
+              {count}/{e.total}
+            </span>
+          </div>
+        ))}
+        <p class="small num">
+          AUROC: Anchor {e.auroc.anchor}
+          {e.auroc.keyword && `, keywords ${e.auroc.keyword}`}
+        </p>
+      </div>
+    ))}
+    <p class="small">
+      Qwen2.5-0.5B, offline run. External generalisation remains an open research problem.{' '}
+      <a
+        href="https://github.com/haragam22/anchor/blob/main/mvp/offline/out/metrics.json"
+        rel="noopener noreferrer"
+      >
+        See the recorded metrics
+      </a>
+    </p>
+  </figure>
+)}
+
+{id === 'karigar' && (
+  <figure class="evidence" data-evidence="karigar">
+    <div class="order">
+      <p class="mono" lang="hi-Latn">
+        “{KARIGAR_RUN.order}”
+      </p>
+      <p class="small">{KARIGAR_RUN.meaning}</p>
+    </div>
+    <img
+      src="/evidence/karigar.webp"
+      width="720"
+      height="540"
+      loading="lazy"
+      decoding="async"
+      alt="Karigar's render for this order: a round gold pendant with a raised lotus, a beaded edge and a red stone at its centre"
+    />
+    <figcaption>
+      <p>
+        Solver passes, in grams:{' '}
+        <span class="num">
+          {KARIGAR_RUN.passes.map((g) => g.toFixed(2)).join(' → ')}, target {KARIGAR_RUN.target.toFixed(2)}
+        </span>
+      </p>
+      <p class="small">
+        The solver stops within ±0.3% of the target gold weight, measured on the mesh. That is not casting
+        accuracy: this order's own quote allows ±0.24 g after finishing. Offline run with the rule-based
+        designer, no LLM call.
+      </p>
+    </figcaption>
+  </figure>
+)}
+
+{id === 'sonicscript' && (
+  <figure class="evidence" data-evidence="sonicscript">
+    <pre
+      class="source"
+      tabindex="0"
+      aria-label="Excerpt from astroworld.sonic"
+    ><code>{SONIC_SOURCE}</code></pre>
+    <img
+      src="/evidence/sonicscript.webp"
+      width="1120"
+      height="672"
+      loading="lazy"
+      decoding="async"
+      alt="SonicScript's Mix Report for this file: a waveform about two seconds long above its spectrogram up to 15 kHz"
+    />
+    <figcaption>
+      <audio
+        controls
+        preload="none"
+        src="/evidence/sonicscript.mp3"
+        aria-label="One compiled bar of astroworld.sonic"
+      />
+      <p class="small">
+        Lines from{' '}
+        <a
+          href="https://github.com/haragam22/sonic_script/blob/main/astroworld.sonic"
+          rel="noopener noreferrer"
+        >
+          astroworld.sonic
+        </a>
+        , with the compiler's own Mix Report and the bar it plays.
+      </p>
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .evidence {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+  p {
+    margin: 0;
+  }
+  .title {
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+  }
+  .small {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .cohort {
+    display: grid;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 4.5rem;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .bar .num {
+    text-align: right;
+  }
+  .track {
+    height: 0.5rem;
+    background: var(--line);
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+  .track .baseline {
+    background: var(--muted);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .order {
+    display: grid;
+    gap: var(--space-1);
+  }
+  figcaption {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .source {
+    margin: 0;
+    padding: var(--space-3);
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+  .source code {
+    font-family: var(--f-mono);
+    white-space: pre-wrap;
+  }
+  audio {
+    width: 100%;
+    height: 2.75rem;
+  }
+</style>

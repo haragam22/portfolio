@@ -22,13 +22,13 @@ The film is one entry point, not a requirement. A separate content-first directo
 
 ## Experience
 
-| Entry point                                                      | Purpose                                                                 |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [The film](https://portfolio-ooqd.onrender.com/)                 | Explore the cinematic sequence, chapter navigation and project reveals. |
-| [Work](https://portfolio-ooqd.onrender.com/work)                 | Browse, search and filter the project catalogue.                        |
-| [Fly](https://portfolio-ooqd.onrender.com/fly)                   | Explore the three live worlds on a WebGL 2-capable browser.             |
-| [About](https://portfolio-ooqd.onrender.com/about)               | Experience, education, awards and résumé variants.                      |
-| [Work with me](https://portfolio-ooqd.onrender.com/work-with-me) | Project and collaboration enquiries.                                    |
+| Entry point                                                 | Purpose                                                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [The film](https://portfolio-ooqd.onrender.com/)            | Explore the cinematic sequence, chapter navigation and project reveals. |
+| [Work](https://portfolio-ooqd.onrender.com/work)            | Browse, search and filter the project catalogue.                        |
+| [Fly](https://portfolio-ooqd.onrender.com/fly)              | Explore the three live worlds on a WebGL 2-capable browser.             |
+| [About](https://portfolio-ooqd.onrender.com/about)          | Experience, education, awards and résumé variants.                      |
+| [Contact](https://portfolio-ooqd.onrender.com/work-with-me) | Internships, research, engineering roles and freelance projects.        |
 
 For the cinematic experience, a desktop browser and headphones are recommended. Sound is optional.
 
@@ -103,34 +103,17 @@ V3 uses MIDI arrangements rendered with a sampled General MIDI orchestra. It con
 
 ### Audio state and transitions
 
-The controller is designed to follow the active scene rather than the elapsed duration of the film. It decodes and caches buffers, loops the active cue, manages gain envelopes and rejects outdated asynchronous scene requests.
+The site has one score controller, [`src/features/film/sound.ts`](src/features/film/sound.ts). It follows the scene on screen, not the clock. Nothing is downloaded until the visitor chooses sound, and the choice is remembered.
 
-```js
-// Example integration from the Adaptive Score V3 package.
-import { AvyaktAudio } from './audio-controller.mjs';
+A visitor can change scene faster than a file can load. Each request takes a ticket, and a result with an old ticket is dropped:
 
-const score = new AvyaktAudio('/audio/', 0.55);
-
-// Start from an explicit user gesture.
-await score.start('opening');
-score.preload().catch(console.warn);
-
-// Trigger only when the visual scene changes.
-await score.setScene('act1');
+```ts
+const mine = ++ticket;
+// …load and decode the cue…
+if (!buf || !on || mine !== ticket || scene !== name || !ctx || !master) return;
 ```
 
-Rapid navigation introduces a race condition: an earlier audio load might complete after the visitor has selected a later scene. The controller uses a request identifier to reject stale results:
-
-```js
-const ticket = ++this.request;
-if (name === this.scene) return;
-const buffer = await this.load(name);
-if (ticket !== this.request) return;
-```
-
-The V3 transition uses a 180 ms incoming offset when another voice is active, approximately 553 ms for the outgoing fade and 670 ms for the incoming fade after its start. A quiet unpitched sweep softens the overlap. This is a cinematic crossfade, not beat-matched mixing; arbitrary scene changes cannot guarantee harmonic or rhythmic alignment.
-
-The code above documents the supplied V3 score package. Its integration and timing should be checked against the deployed version when changing the website.
+A change starts the new cue 180 ms late, fades the old one out over about 550 ms and brings the new one to full level at 850 ms. This is a crossfade and is not beat-matched. The score also hushes while a write-up is open and stops when the visitor leaves.
 
 For a fuller explanation, read [What If a Portfolio Was a Film?](https://medium.com/@haragam.22/what-if-a-portfolio-was-a-film-cd112717a403).
 
@@ -166,7 +149,7 @@ The terminal is an optional navigation surface, not a prerequisite for using the
 
 ![Work directory with search, filters and flagship projects](docs/avyakt/work.webp)
 
-The content-first catalogue includes 25 projects at the time of the launch article. Its flagship work includes:
+The content-first catalogue includes 26 projects. Its flagship work includes:
 
 - [Anchor](https://portfolio-ooqd.onrender.com/work/anchor) — Activation-level prompt injection detection for AI agents, with internal and external benchmark results and documented limitations.
 - [Karigar](https://portfolio-ooqd.onrender.com/work/karigar) — A five-agent jewellery design system that combines LLM orchestration with deterministic geometry and constraint solving.
@@ -188,9 +171,41 @@ The live experience credits Blender, free CC0 models and skies from [Poly Haven]
 
 Thanks to the teammates, seniors, Byte Society, Team Research Nexus and everyone acknowledged in the film's credits.
 
-## What's next
+The project photographs belong to their owners. This repository has no licence file, so no reuse rights are granted.
 
-Refining chapter transitions, validating performance on real GPU and mobile devices, improving accessibility and strengthening the evaluation evidence in the flagship case studies. Runtime frame rates and Core Web Vitals are not claimed here without measured results.
+## Architecture
+
+| Path                                        | Role                                                                        |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| `content/projects/`                         | One Markdown file per case study. Feeds the film cards, Work, Fly and SEO.  |
+| `src/pages/`, `src/components/`             | Astro pages, rendered to static HTML.                                       |
+| `src/features/film/`                        | Scroll timeline, phone player, preloading and the score.                    |
+| `src/features/fly/`                         | The live Three.js worlds, loaded only when a visitor picks one.             |
+| `film/`                                     | Blender scripts for the three acts, encoding and per-frame screen tracking. |
+| `ml/`, `src/engine/`, `src/features/space/` | An earlier embedding-space version. Tested, not shipped.                    |
+| `tests/`, `sim/`                            | Unit, browser and simulated-visitor tests.                                  |
+
+## Run it
+
+Needs Node 22 or later.
+
+```sh
+npm ci
+npm run dev        # http://localhost:4321
+npm run build      # static site in dist/
+npm run lint && npm run check && npm test
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+Copy `.env.example` to `.env` to use the enquiry form locally. `CLAUDE.md` lists the Python and film commands.
+
+## Limitations
+
+- The desktop film is about 22 MB and is downloaded whole for smooth seeking.
+- Fly needs WebGL 2 and depends on the visitor's graphics hardware.
+- Phones are tested by emulation. Physical devices, headphones and screen readers still need checks by hand.
+- The site reports no field performance data.
 
 ## Read the story
 

@@ -234,7 +234,7 @@ Releases: **R1** after Phase 2 (professional portfolio live) · **R2** after Pha
 
 ## Phase 10 — User simulation and launch → **R3**
 
-**Status:** manual. Simulation passed (2026-12-11). Left: owner approval of Avyakt's case study (draft in `docs/drafts/avyakt-case-study.md`), 2–3 real reviewers, full-project `security-breaker` and `phase-reviewer` (review batch).
+**Status:** manual. Simulation passed (2026-12-11). Left: owner approval of Avyakt's case study (`content/projects/avyakt.md`), 2–3 real reviewers, full-project `security-breaker` and `phase-reviewer` (review batch).
 
 **Prerequisites**
 - Phase 9 done: manual items only (devices, screen reader).
@@ -291,4 +291,19 @@ Third steering axis · PCA/UMAP comparison · browser-local semantic query embed
 
 ## Recruitment refinement, December 2026
 
-Status: implemented locally, release gate open. WebGL and emulated phone checks timed out, and independent review exhausted its credits. See STATUS.md for traces and the resume point. Done when first-visit and stills paths reach flagship work immediately, both r�sum� variants and recruitment contact work, the three research summaries distinguish evaluated results from limitations, inactive film links are inert, and the consent-based scene score survives interrupted transitions and navigation. Run the full gate, browser checks and user simulation before sign-off.
+Status: implemented locally, release gate open. WebGL and emulated phone checks timed out, and independent review exhausted its credits. See STATUS.md for traces and the resume point. Done when first-visit and stills paths reach flagship work immediately, both r�sum� variants and recruitment contact work, the three research summaries distinguish evaluated results from limitations, inactive film links are inert, and the consent-based scene score survives interrupted transitions and navigation. Run the full gate, browser checks and user simulation before sign-off.
+
+## Professional refinement, December 2026
+
+**Status:** built; verification recorded in STATUS.md.
+
+**Done when:**
+
+- [x] The title card shows specialisation, availability and both actions at six viewports; the sound question leads to `/work` without waiting.
+- [x] Résumé selector, sticky content nav and recruitment contact work by keyboard and touch; the freelance form is unchanged.
+- [x] The three flagships show problem, contribution and one real artifact; filters and URL state still work.
+- [x] HORIZON, Anchor, Crescendo and Karigar claims match their public artifacts everywhere they appear.
+- [x] About has the DRDO results, evidence-linked capabilities, categorised recognitions and Writing.
+- [x] `/work/avyakt` and the credits block exist, and the README has real images.
+- [x] Chapter jumps are covered by a per-frame test.
+- [ ] Full gate and `phase-reviewer` pass.

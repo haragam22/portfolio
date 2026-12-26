@@ -2,6 +2,8 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+import { tierOf } from '../../data/tiers';
 import { getProjects, type ProjectEntry } from '../../lib/projects';
 import { DOMAINS } from '../../lib/site';
 
@@ -53,6 +55,12 @@ const { Content } = await render(project);
           <dt>Status</dt>
           <dd>{d.status.charAt(0).toUpperCase() + d.status.slice(1)}</dd>
         </div>
+        {d.signal && (
+          <div>
+            <dt>Measured</dt>
+            <dd>{d.signal}</dd>
+          </div>
+        )}
         {d.award && (
           <div>
             <dt>Recognition</dt>
@@ -70,7 +78,7 @@ const { Content } = await render(project);
               )}
               {d.links.demo && (
                 <a href={d.links.demo} rel="noopener noreferrer">
-                  Live demo
+                  {d.demoLabel ?? 'Live demo'}
                 </a>
               )}
             </dd>
@@ -80,6 +88,11 @@ const { Content } = await render(project);
     </aside>
 
     <div class="prose">
+      {tierOf(d.id) === 'flagship' && (
+        <div class="lead">
+          <ProjectEvidence id={d.id} />
+        </div>
+      )}
       <Content />
     </div>
 
@@ -138,10 +151,18 @@ const { Content } = await render(project);
     grid-column: 2;
     grid-row: 2;
   }
+  .lead {
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .lead + :global(h2) {
+    margin-top: 0;
+  }
   .facts {
     margin: 0;
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--nav-h) + var(--space-4));
     display: grid;
     border-top: 1px solid var(--line);
     font-size: var(--fs-sm);

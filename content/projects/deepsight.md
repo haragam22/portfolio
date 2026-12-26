@@ -27,7 +27,7 @@ For every target it reports a latitude and longitude, an error radius (how big t
 - Backend: FastAPI, XTF parsing, the sonar geometry and error budget, YOLO detection, the report engine.
 - Frontend: React and Vite, a Leaflet map, WebSocket waterfall playback.
 
-## My role
+## My contribution
 
 Built with Harasis Singh Lamba, Garv Nanda and Piyush Verma. I owned the AI engineering.
 

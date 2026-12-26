@@ -27,7 +27,7 @@ A three-part system: a React dashboard, a backend that manages video sources, an
 - Gatekeeper rules cut false alarms: a confidence threshold per class (diver above 55%, mine and submarine above 40%, drone above 15%), and when a diver and a submarine overlap, the diver wins.
 - The dashboard shows raw and enhanced feeds side by side, a Safe / Anomaly / Confirmed-threat state, latency and FPS, and an alert log. Sources: webcam, video file, RTSP or a phone camera.
 
-## My role
+## My contribution
 
 Built for HackTU 2026 with Harasis Singh Lamba, Sagar Jain and Yogesh Kumar. I built the core AI engine: the YOLO model's training, the enhancement and detection pipeline, and the rules on top of it.
 

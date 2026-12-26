@@ -102,7 +102,7 @@ Not designed yet. Constraints this site already has:
 - [ ] Type and motion sign-off (`testing.md` "Your manual checks" 2).
 - [ ] Real devices, Android Chrome + iPhone Safari (`testing.md` check 3): pages fit, phone player, `/fly` touch or stills, form, TalkBack/VoiceOver order. On desktop: a chapter click always shows its card (the only cluster the sim left open, seen only under heavy load).
 - [ ] Send one real Work with me enquiry from the live site; confirm the email arrives.
-- [ ] Avyakt's own case study (`docs/drafts/avyakt-case-study.md`): approve or edit, or drop it.
+- [ ] Avyakt's own case study (`content/projects/avyakt.md`, rewritten 2026-12-26 for the shipped film site): approve or edit.
 - [ ] Find 2–3 real people to click through before announcing.
 
 ### Deploy

@@ -55,8 +55,13 @@ const worlds = acts.map((a, i) => ({ n: i + 1, a, world: WORLD[i] ?? '', size: m
       </ul>
       <p class="note" data-fly-note hidden></p>
       <p class="keys muted" data-fly-keys>
-        Click the world to steer with the mouse (Esc lets go), or drag. W A S D or the arrows to move, Space
-        and Shift to rise and sink, N for the next project, Enter or a click on a screen to read about it.
+        <span class="by-mouse">
+          Click the world to steer with the mouse (Esc lets go), or drag. W A S D or the arrows to move, Space
+          and Shift to rise and sink, N for the next project, Enter or a click on a screen to read about it.
+        </span>
+        <span class="by-touch">
+          Drag to look, use the left stick to move, tap a screen to read about it, or press Next project.
+        </span>
       </p>
     </section>
 
@@ -220,6 +225,17 @@ const worlds = acts.map((a, i) => ({ n: i + 1, a, world: WORLD[i] ?? '', size: m
     border-radius: 50%;
     background: var(--accent);
     opacity: 0.8;
+  }
+  .by-touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .by-touch {
+      display: inline;
+    }
+    .by-mouse {
+      display: none;
+    }
   }
   :global(html:not([data-fly='pick'])) .keys {
     display: none;

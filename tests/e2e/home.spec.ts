@@ -30,12 +30,16 @@ test('the three acts and nine projects appear in film order', async ({ page }) =
   await expect(acts.locator('h3')).toHaveText(TITLES.map((t) => new RegExp(t, 'i')));
 });
 
-test('every write-up link on the home works, one per film project', async ({ page, request }) => {
+test('every write-up link on the home works: one per film project, and Avyakt in the credits', async ({
+  page,
+  request,
+}) => {
   await page.goto('/');
   const hrefs = await page
     .locator('main a[href^="/work/"]')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
-  expect(hrefs.length).toBe(9);
+  expect(hrefs.length).toBe(10);
+  expect(hrefs.at(-1)).toBe('/work/avyakt');
   for (const h of hrefs) {
     expect(
       UNWRITTEN.some((id) => h.endsWith(`/${id}`)),

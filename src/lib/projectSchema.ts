@@ -19,6 +19,11 @@ export const projectSchema = z.object({
   award: z.string().max(160).optional(),
   // One measured figure, copied from this case study's Results section. Never invented.
   signal: z.string().max(90).optional(),
+  // Flagship entries on /work: the problem in one line, and what the owner did (evidence in the write-up).
+  problem: z.string().min(20).max(220).optional(),
+  contribution: z.string().min(20).max(220).optional(),
+  // What the demo link is, when "Live demo" would overstate it (Anchor's is a replay).
+  demoLabel: z.string().max(30).optional(),
   links: z.object({ github: safeUrl.optional(), demo: safeUrl.optional() }).strict(),
   draft: z.boolean(),
 });

@@ -1,5 +1,5 @@
 ---
-import { CAREER, OWNER, SELECTED_WORK } from '../../lib/site';
+import { CAREER, OWNER } from '../../lib/site';
 // The sound question (owner 2026-12-14): asked once, on a visitor's first film (desktop at once,
 // phones when they open View in 3D), while the whole film downloads behind it. The answer is kept
 // in localStorage (avyakt-sound) and the Music switch changes it any time. Shown only by script,
@@ -10,20 +10,20 @@ import { CAREER, OWNER, SELECTED_WORK } from '../../lib/site';
   <p class="muted">
     {OWNER} · {CAREER}
   </p>
-  <h2 id="gate-h">This film has a score</h2>
+  <h2 id="gate-h">This film has a score.</h2>
   <p id="gate-line" class="muted">
-    An original soundtrack follows each act. You can switch it any time with the Music button.
+    An original adaptive soundtrack. Five movements, one journey.
   </p>
   <div class="choices">
     <button class="btn" type="button" data-gate-on>
-      Play with sound
+      Enter with sound
     </button>
     <button class="ghost" type="button" data-gate-off>
-      Watch without sound
+      Enter without sound
     </button>
   </div>
-  <a class="bypass" href={SELECTED_WORK}>
-    Selected work
+  <a class="bypass" href="/work" data-leave-film>
+    Here for the engineering? Explore my work <span aria-hidden="true">→</span>
   </a>
   <p class="progress" data-gate-progress role="status" aria-live="polite">
     Loading the film…
@@ -46,6 +46,9 @@ import { CAREER, OWNER, SELECTED_WORK } from '../../lib/site';
   h2 {
     font-size: var(--fs-lg);
     line-height: var(--lh-tight);
+  }
+  #gate-h {
+    margin-top: var(--space-3);
   }
   #gate-line {
     margin-top: var(--space-2);
@@ -82,6 +85,8 @@ import { CAREER, OWNER, SELECTED_WORK } from '../../lib/site';
   .bypass {
     display: inline-flex;
     align-items: center;
+    gap: 0.4em;
+    margin-top: var(--space-2);
     min-height: 2.75rem;
   }
   .progress {

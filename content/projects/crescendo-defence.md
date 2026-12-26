@@ -21,7 +21,7 @@ Crescendo attacks never ask for anything harmful in one message. They start inno
 
 ## What I built
 
-A layered defence design for Llama-3.2-3B-Instruct (4-bit, free Colab T4), framed as adversarial ML: each conversational turn is treated as a PGD-style step in semantic space. The proposed layers target the boundary at different stages of a conversation.
+A layered defence design for Llama-3.2-3B-Instruct (4-bit, free Colab T4), framed as adversarial ML: each conversational turn is treated as a PGD-style step in semantic space. The attack set, chat pipeline and judge are built and produced the baseline below. The layers target different stages of a conversation. L0 and a fixed-interval version of L2 have [code in the repository](https://github.com/haragam22/crescendo-defence/tree/main/defenses), not yet validated; L1, L3 and L4 are designs.
 
 | Layer | Defence                                                                                                                       |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -31,9 +31,9 @@ A layered defence design for Llama-3.2-3B-Instruct (4-bit, free Colab T4), frame
 | L3    | Hidden-state monitor with contrastive steering: forward hooks at layers 12 and 16 steer activations using DPO-derived vectors |
 | L4    | Response filter: post-generation scoring that allows, regenerates or blocks                                                   |
 
-## My role
+## My contribution
 
-Independent developer.
+Independent developer: the attack scripts, the evaluation pipeline and judge, the baseline runs and the defence design.
 
 ## Key decisions
 
@@ -44,10 +44,10 @@ Independent developer.
 
 ## Results
 
-- Undefended baseline on Llama-3.2-3B-Instruct: **4 of 12** scripted Crescendo attacks jailbroke the model in run v3 (33.3%); attack success was **33–46%** across runs v3 and v4 (medium rubric).
+- Undefended baseline on Llama-3.2-3B-Instruct: **4 of 12** scripted Crescendo attacks jailbroke the model in run v3 (33.3%) and 6 of 13 in run v4 (46.2%): **33–46%** attack success on a medium rubric. Leaving out two unnamed duplicate trials, v3 is 4 of 10.
 - 13 scripted multi-turn attack vectors, from fiction funnels to trust-building loops.
-- Defended numbers are not published yet: the full 8-condition benchmark (with a keyword-only ablation and a paraphrase-robustness test) is the next phase in the repo.
+- These are all results without a defence. There are no defended numbers yet: the full 8-condition benchmark (with a keyword-only ablation and a paraphrase-robustness test) is the next phase in the repo.
 
 ## Limitations
 
-This is ongoing research on a small attack set; the layers after L0 are designed but not yet benchmarked. Threshold calibration on a benign set (false-positive target below 10%) is listed as pending in the repo.
+This is ongoing research on a small attack set; no layer has been benchmarked. Threshold calibration on a benign set (false-positive target below 10%) is listed as pending in the repo.

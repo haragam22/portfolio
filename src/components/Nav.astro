@@ -5,16 +5,30 @@ interface Props {
   current?: 'home' | 'work' | 'fly' | 'about' | 'hire' | undefined;
 }
 const { current } = Astro.props;
+const variants = [
+  {
+    href: RESUME.genai,
+    title: 'Generative AI & Agents',
+    about: 'Applied AI, LLMs and multi-agent systems.',
+  },
+  {
+    href: RESUME.mlsec,
+    title: 'ML & AI Security',
+    about: 'Adversarial ML, agent security and research.',
+  },
+];
 const cur = (k: string) => (current === k ? 'page' : undefined);
 const links = [
   { key: 'work', href: '/work', label: 'Work' },
   { key: 'about', href: '/about', label: 'About' },
-  { key: 'hire', href: '/work-with-me', label: 'Work with me' },
   { key: 'fly', href: '/fly', label: 'Fly' },
+  { key: 'hire', href: '/work-with-me', label: 'Contact' },
 ] as const;
+// The film and Fly keep the whole screen; every other page keeps the way back in view.
+const sticky = current !== 'home' && current !== 'fly';
 ---
 
-<header class="nav container">
+<header class:list={['nav', 'container', { sticky }]}>
   <a class="mark" href="/" aria-current={cur('home')}>
     {SITE_NAME}
   </a>
@@ -29,14 +43,27 @@ const links = [
       ))}
     </ul>
   </nav>
-  <details class="resume">
-    <summary class="btn">Résumé ▾</summary>
-    <div class="variants">
-      <a href={RESUME.genai}>Generative AI &amp; Agents</a>
-      <a href={RESUME.mlsec}>ML &amp; AI Security</a>
-    </div>
+  <details class="resume" data-resume>
+    <summary class="btn">
+      Résumé <span aria-hidden="true">▾</span>
+    </summary>
+    <ul class="variants" role="list">
+      {variants.map((v) => (
+        <li>
+          <a href={v.href}>
+            <span>{v.title}</span>
+            <span class="about">{v.about}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </details>
 </header>
+
+<script>
+  import { mountNav } from '../features/nav/mount';
+  mountNav();
+</script>
 
 <style>
   .nav {
@@ -46,6 +73,23 @@ const links = [
     align-items: center;
     gap: var(--space-2) var(--space-4);
     min-height: var(--nav-h);
+    border-bottom: 1px solid var(--line);
+  }
+  .sticky {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+  }
+  /* The bar's own ground, edge to edge, so the page passes behind it and not through it. */
+  .sticky::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .mark {
@@ -61,26 +105,27 @@ const links = [
     grid-area: links;
     justify-self: end;
   }
-  ul {
+  nav ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-4);
     list-style: none;
   }
-  ul a {
+  nav a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     min-width: 2.75rem;
+    justify-content: center;
     color: var(--muted);
     text-decoration: none;
     transition: color var(--dur-xs) var(--ease-out);
   }
-  ul a:hover,
-  ul a[aria-current='page'] {
+  nav a:hover,
+  nav a[aria-current='page'] {
     color: var(--text);
   }
-  ul a[aria-current='page'] {
+  nav a[aria-current='page'] {
     text-decoration: underline;
     text-decoration-color: var(--accent);
   }
@@ -96,15 +141,31 @@ const links = [
   .variants {
     position: absolute;
     right: 0;
-    min-width: max-content;
-    padding: var(--space-2) var(--space-3);
+    top: calc(100% + var(--space-1));
+    width: min(20rem, calc(100vw - 2 * var(--gutter)));
+    padding: 0 var(--space-3);
+    list-style: none;
     background: var(--bg);
     border: 1px solid var(--line-2);
   }
+  .variants li + li {
+    border-top: 1px solid var(--line);
+  }
   .variants a {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .variants a:hover span:first-child {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.22em;
+  }
+  .about {
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
   @media (max-width: 48rem) {
     .nav {
@@ -117,8 +178,15 @@ const links = [
     nav {
       justify-self: start;
     }
-    ul {
+    nav ul {
       gap: 0 var(--space-3);
+    }
+    /* Phones: only the row of links stays; the name and résumé scroll away and return on focus. */
+    .sticky {
+      top: calc(-1 * (2.75rem + 2 * var(--space-2)));
+    }
+    .sticky:focus-within {
+      top: 0;
     }
   }
 </style>

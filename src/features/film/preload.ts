@@ -2,8 +2,12 @@
 // on the network) and the sound question can say how far the download has got (owner 2026-12-14).
 
 /** Download `url` whole, reporting bytes as they arrive; `total` is 0 when the server sends no length. */
-export async function fetchWhole(url: string, on: (loaded: number, total: number) => void): Promise<Blob> {
-  const r = await fetch(url);
+export async function fetchWhole(
+  url: string,
+  on: (loaded: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const r = await fetch(url, signal ? { signal } : undefined);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   const total = Number(r.headers.get('content-length')) || 0;
   const type = r.headers.get('content-type') ?? 'video/mp4';
@@ -25,6 +29,24 @@ export async function fetchWhole(url: string, on: (loaded: number, total: number
   }
   on(loaded, total || loaded);
   return new Blob(parts, { type });
+}
+
+/**
+ * Downloads that stop the moment the visitor chooses a way out ([data-leave-film]), so the film never
+ * competes with the page they asked for. If they come Back to this same page, `resume` starts again.
+ */
+export function stopOnLeave(resume: () => void): () => AbortSignal {
+  let c = new AbortController();
+  document.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.target instanceof Element && e.target.closest('a[data-leave-film]')) c.abort();
+  });
+  addEventListener('pageshow', () => {
+    if (!c.signal.aborted) return;
+    c = new AbortController();
+    resume();
+  });
+  return () => c.signal;
 }
 
 /** Progress over a fixed set of files: null until every file has reported a size, then 0..1. */

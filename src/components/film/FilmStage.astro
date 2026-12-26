@@ -376,7 +376,10 @@ const { acts } = Astro.props;
   :global(html[data-film='on'] [data-stills]) {
     display: none;
   }
-  :global(html[data-film='on'] header.nav),
+  :global(html[data-film='on'] header.nav) {
+    position: relative;
+    z-index: 3; /* the open résumé list lies over the title card */
+  }
   :global(html[data-film='on'] main > :not(.film-root, .skip-film, dialog)),
   :global(html[data-film='on'] footer) {
     position: relative;

@@ -23,7 +23,7 @@ export const TIERS: Tier[] = [
     id: 'research',
     title: 'Research and advanced systems',
     line: 'Technical and research depth.',
-    ids: ['crescendo-defence', 'horizon', 'thermal-edge', 'devlens'],
+    ids: ['crescendo-defence', 'horizon', 'thermal-edge', 'devlens', 'avyakt'],
   },
   {
     id: 'archive',

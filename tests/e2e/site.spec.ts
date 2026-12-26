@@ -15,6 +15,7 @@ const PROJECTS = [
   'crescendo-defence',
   'horizon',
   'anchor',
+  'avyakt',
 ];
 // /work lists the write-ups plus every other project in content.md (src/data/directory.ts).
 const ALL = PROJECTS.length + LISTED.length;
@@ -78,7 +79,7 @@ test.describe('directory', () => {
     await page.getByRole('radio', { name: 'All' }).first().check();
     await page.getByRole('searchbox', { name: 'Search' }).fill('');
     await page.getByRole('radio', { name: 'Products' }).check();
-    await expect(rows).toHaveCount(6 + LISTED.filter((p) => p.domain === 'builds').length);
+    await expect(rows).toHaveCount(7 + LISTED.filter((p) => p.domain === 'builds').length);
     await expect(page).toHaveURL(/domain=builds/);
     await page.getByRole('radio', { name: 'Security and networks' }).check();
     await expect(rows).toHaveCount(3 + LISTED.filter((p) => p.domain === 'security-networks').length);
@@ -100,7 +101,13 @@ test.describe('directory', () => {
         .locator(`[data-tier="${tier}"] li[data-id]`)
         .evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
     expect(await ids('flagship')).toEqual(['anchor', 'karigar', 'sonicscript']);
-    expect(await ids('research')).toEqual(['crescendo-defence', 'horizon', 'thermal-edge', 'devlens']);
+    expect(await ids('research')).toEqual([
+      'crescendo-defence',
+      'horizon',
+      'thermal-edge',
+      'devlens',
+      'avyakt',
+    ]);
     await expect(page.locator('[data-dir-list] li:visible').first()).toContainText('Anchor');
     await page.getByRole('searchbox', { name: 'Search' }).fill('jailbreak');
     await expect(page.locator('[data-tier="flagship"]')).toBeHidden();
@@ -129,7 +136,10 @@ test.describe('directory', () => {
       if (p.live) await expect(row.getByRole('link', { name: 'Live' })).toHaveAttribute('href', p.live);
     }
     const anchor = page.locator('[data-dir-list] li[data-id="anchor"]');
-    await expect(anchor.getByRole('link', { name: 'Anchor' })).toHaveAttribute('href', '/work/anchor');
+    await expect(anchor.getByRole('link', { name: 'Anchor', exact: true })).toHaveAttribute(
+      'href',
+      '/work/anchor',
+    );
     await expect(anchor.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/haragam22/anchor',
@@ -221,7 +231,7 @@ test('keyboard-only: skip link, nav and form are reachable with visible focus', 
   await expect(page.locator('#main')).toBeFocused();
 
   await page.goto('/');
-  const home = await tabThrough(page, 24); // nav, the write-up links, the four actions, the prompt
+  const home = await tabThrough(page, 29); // nav, the write-up links, the four actions, the prompt
   for (const r of home) expect(r.outline, `focus ring on "${r.name}"`).not.toBe('none');
   const homeNames = home.map((r) => r.name);
   for (const n of [

@@ -120,6 +120,6 @@ export const CREDITS: {
     'Blender',
     'Free CC0 models and skies from Poly Haven',
     "Earth imagery from NASA's Blue Marble",
-    'Score by SonicScript',
+    'Original adaptive score in five movements',
   ],
 };

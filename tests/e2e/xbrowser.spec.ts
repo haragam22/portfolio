@@ -15,7 +15,7 @@ test('home renders the acts and the actions', async ({ page }) => {
 
 test('directory and form validation', async ({ page }) => {
   await page.goto('/work');
-  await expect(page.locator('[data-dir-list] li')).toHaveCount(9 + LISTED.length);
+  await expect(page.locator('[data-dir-list] li')).toHaveCount(10 + LISTED.length);
   await page.goto('/work-with-me');
   await page.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(page.getByText(/enter your name|name/i).first()).toBeVisible();

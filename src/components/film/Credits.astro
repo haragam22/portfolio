@@ -1,6 +1,7 @@
 ---
 // The film's end credits as plain HTML (verbatim from src/lib/credits.ts, which is from resume/).
 import { CREDITS } from '../../lib/credits';
+import { AVYAKT_ARTICLE, AVYAKT_SOURCE } from '../../lib/writing';
 
 const groups = [
   { title: 'Experience', rows: CREDITS.experience },
@@ -79,6 +80,30 @@ const groups = [
       <li class="note">{line}</li>
     ))}
   </ul>
+
+  <div data-behind>
+    <h3 class="mono">Behind the experience</h3>
+    <p class="making">The Making of Avyakt</p>
+    <p>Three worlds. Five musical movements. One unconventional portfolio.</p>
+    <p class="note">
+      An exploration of cinematic storytelling, interactive environments and adaptive audio engineering.
+    </p>
+    <ul class="behind" role="list">
+      <li>
+        <a href={AVYAKT_ARTICLE.href} rel="noopener noreferrer">
+          Read the article
+        </a>
+      </li>
+      <li>
+        <a href="/work/avyakt">Explore the technical case study</a>
+      </li>
+      <li>
+        <a href={AVYAKT_SOURCE} rel="noopener noreferrer">
+          View the source
+        </a>
+      </li>
+    </ul>
+  </div>
 </section>
 
 <style>
@@ -120,6 +145,23 @@ const groups = [
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  .making {
+    font-size: var(--fs-lg);
+    line-height: 1.3;
+  }
+  .behind {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .behind a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .note {
     display: block;

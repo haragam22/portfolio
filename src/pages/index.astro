@@ -13,7 +13,7 @@ import Writeups from '../components/film/Writeups.astro';
 import Drawer from '../components/film/Drawer.astro';
 import { getProjects } from '../lib/projects';
 import { resolveActs } from '../lib/film';
-import { CAREER, HEADLINE, OWNER, SELECTED_WORK } from '../lib/site';
+import { CAREER, HEADLINE, OWNER, SELECTED_WORK, SPECIALISATION } from '../lib/site';
 import film from '../data/film.json';
 
 const poster = film.acts[0]?.poster ?? '/film/posters/act1';
@@ -40,13 +40,18 @@ const acts = resolveActs(projects.map((p) => p.data));
       <h1 id="title-h">{OWNER}</h1>
       <p class="headline">{HEADLINE.join(' ')}</p>
       <p class="who mono">
-        AI engineer, ML security
+        {SPECIALISATION}
         <br />
         {CAREER}
       </p>
-      <a class="selected" href={SELECTED_WORK}>
-        Selected work
-      </a>
+      <p class="ways">
+        <a class="way framed" href={SELECTED_WORK}>
+          Selected work
+        </a>
+        <a class="way" href="#film-journey" data-enter-film>
+          Experience the film
+        </a>
+      </p>
     </div>
   </section>
   <div class="film-track" data-track hidden aria-hidden="true"></div>
@@ -121,6 +126,12 @@ const acts = resolveActs(projects.map((p) => p.data));
   :global(html[data-film='on']) .poster {
     visibility: hidden;
   }
+  /* A narrow band puts the ship behind the words: shade across the line, not only from below. */
+  @media (min-width: 48rem) and (max-width: 70rem) {
+    .words {
+      background: linear-gradient(to right, var(--scrim-strong) 40%, transparent 90%);
+    }
+  }
   h1 {
     font-size: var(--fs-2xl);
     font-weight: 400;
@@ -130,11 +141,25 @@ const acts = resolveActs(projects.map((p) => p.data));
   .headline {
     font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
   }
-  .selected {
-    justify-self: start;
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .way {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+  .framed {
+    padding-inline: var(--space-4);
+    border: 1px solid var(--edge);
+    background: var(--veil);
+    text-decoration: none;
+    transition: border-color var(--dur-xs) var(--ease-out);
+  }
+  .framed:hover {
+    border-color: var(--text);
   }
   .who {
     color: var(--text);

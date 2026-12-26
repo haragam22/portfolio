@@ -151,7 +151,7 @@ test.describe('phone, edges', () => {
     await btn.tap();
     await expect(btn).toHaveText('Music: on');
     await expect.poll(() => audio).toContain('/audio/act1.flac');
-    await expect(page.locator('[data-phone] [data-now-playing]')).toContainText('Score by SonicScript');
+    await expect(page.locator('[data-phone] [data-now-playing]')).toContainText('Original adaptive score');
     await expect(page.locator('[data-phone] [data-now-playing]').locator('.np-credit')).toHaveCSS(
       'font-size',
       '20px',
@@ -298,7 +298,7 @@ test.describe('phone, edges', () => {
       const gate = page.locator('dialog[data-sound-gate]');
       await expect(gate).toBeVisible();
       for (const n of [1, 2, 3]) await expect.poll(() => asked).toContain(`/film/phone/act${n}.mp4`);
-      await gate.getByRole('button', { name: 'Play with sound' }).tap();
+      await gate.getByRole('button', { name: 'Enter with sound' }).tap();
       await expect(gate).toBeHidden();
       await expect(page.locator('[data-phone]')).toBeVisible();
       await expect.poll(() => asked).toContain('/audio/act1.flac');

@@ -77,10 +77,10 @@ test('old /space links land on /fly with a permanent redirect that keeps the que
   }
 });
 
-test('the nav offers Work, About, Work with me, Fly and the résumé', async ({ page }) => {
+test('the nav offers Work, About, Fly, Contact and the résumé', async ({ page }) => {
   await page.goto('/fly');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  for (const name of ['Work', 'About', 'Work with me', 'Fly'])
+  for (const name of ['Work', 'About', 'Fly', 'Contact'])
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   await page.locator('summary').click();
   for (const [name, href] of [

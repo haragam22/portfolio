@@ -605,3 +605,21 @@ sloplint rule 62 ("caption hidden at rest") is answered by the `<noscript>` styl
 ## Score attribution and family acknowledgement, 2026-12-26
 
 Use the existing now-playing plate for the composer's credit. Set the attribution in the film's display serif and amber accent, at 24 px on desktop and 20 px on phones. The phone plate fits its contents to preserve picture space. The owner requested family be included in the existing Special thanks sentence.
+
+## 2026-12-26 — Professional refinement: recruiter path, evidence, claims
+
+**Decision.** Owner brief "Final Professional Portfolio Refinement": refine, do not redesign.
+
+- **Sound question exit goes to `/work`** and cancels the film downloads (`stopOnLeave` in `preload.ts`; Back restarts them). The title card's "Selected work" still goes to the flagships. Alternative: only navigate (22 MB keeps competing with the page asked for).
+- **"Experience the film" moves the existing scroll** (desktop), opens the existing player (phone) or goes to the stills. Alternative: a second controller.
+- **Contact replaces "Work with me" in the nav**; same URL, recruitment first, freelance form below under its old name. A second page would split one address book.
+- **Sticky nav on content pages only.** Its ground is a `::before` strip, because clipping a wide shadow would cut the résumé list. Phones keep only the row of links.
+- **One artifact per flagship** (`ProjectEvidence.astro`, numbers in `src/data/evidence.ts`), on `/work` and at the top of the case study. Lower levels keep compact rows.
+- **Karigar image is a real offline order**, made with the rule-based designer and no LLM call; the caption says so. **SonicScript** shows its own compiler's output and never the site's score.
+- **Contribution sections cite public commits** and say that commits are not sole ownership.
+- **Claims narrowed.** HORIZON: 20 minutes is a forecast horizon, not a warning time; the public metrics file has no lead-time or held-out results. Crescendo: baselines only, no defended number. Karigar: mesh tolerance is not casting accuracy.
+- **Score credit is now "Original adaptive score".** This replaces "Score by SonicScript" (owner request, earlier the same day), because the V3 package's README says it "is not a SonicScript execution". One constant to restore (`CREDIT` in `soundSwitch.ts`, last line of `madeWith` in `credits.ts`) if the owner has other evidence.
+- **Site address follows the host.** `haragam.me` does not resolve, so canonical links and the preview image pointed nowhere. `siteUrl()` uses `SITE_URL`, then Render's own address, then the planned domain. `robots.txt` is generated from the same value.
+- **Dead APIBlueprint demo link removed** (404).
+- **Chapter jumps: no change.** A per-frame test over distant, backward and interrupted jumps found the card and the marked chapter always agree.
+- **Tests changed on purpose:** nav and gate wording, one more write-up link on the home, the Avyakt record in lists and counts, the score credit, and five more tab stops before the prompt.

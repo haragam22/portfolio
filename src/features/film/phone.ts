@@ -13,7 +13,7 @@
 import film from '../../data/film.json';
 import { mountSound } from './soundSwitch';
 import { askSound } from './gate';
-import { createProgress, fetchWhole } from './preload';
+import { createProgress, fetchWhole, stopOnLeave } from './preload';
 import { ACTS } from '../../lib/film';
 import { buildStops, planMove, type Leg, type Stop } from './chapters';
 import { mountDrawer } from './drawer';
@@ -67,20 +67,30 @@ export function mountPhone(): void {
   const srcOf = (n: number) => `/film/phone/act${n}.mp4`;
   const bytes = createProgress([1, 2, 3].map(srcOf));
   const asked = new Set<number>();
+  const leaving = stopOnLeave(() => {
+    asked.clear();
+    [1, 2, 3].forEach(want);
+  });
   // Each act is downloaded whole and played from memory (owner 2026-12-14: no step waits on the
   // network). A copy the engine cannot play falls back to streaming the file (see the error handler).
   const want = (n: number) => {
     const v = videos[n - 1];
-    if (v && !asked.has(n)) {
+    if (v && !v.src && !asked.has(n)) {
       asked.add(n);
+      const signal = leaving();
       if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster;
-      fetchWhole(srcOf(n), (l, t) => bytes.update(srcOf(n), l, t))
+      fetchWhole(srcOf(n), (l, t) => bytes.update(srcOf(n), l, t), signal)
         .then((b) => {
           if (root.dataset.film === 'off') return;
           v.preload = 'auto';
           v.src = URL.createObjectURL(b);
         })
-        .catch(() => (n === 1 ? fail() : ((v.preload = 'auto'), (v.src = srcOf(n)))));
+        .catch(() => {
+          if (signal.aborted) return;
+          if (n === 1) return fail();
+          v.preload = 'auto';
+          v.src = srcOf(n);
+        });
     }
     return v;
   };
@@ -291,6 +301,11 @@ export function mountPhone(): void {
     if (sec.open) sec.close();
   });
   openBtn.addEventListener('click', openFilm);
+  document.querySelector('[data-enter-film]')?.addEventListener('click', (e) => {
+    if (launch.hidden) return; // the film failed: the link goes to the stills
+    e.preventDefault();
+    openFilm();
+  });
   closeBtn.addEventListener('click', () => sec.close());
 
   launch.hidden = false;

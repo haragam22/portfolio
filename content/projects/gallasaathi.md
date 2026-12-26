@@ -32,7 +32,7 @@ A voice-first copilot, built for the Gemma 4 Hackathon (Kaggle, Track 1 "Vaani")
 
 Stack: FastAPI, Supabase (Postgres), Sarvam ASR, Gemma 4 E4B + custom LoRA adapter.
 
-## My role
+## My contribution
 
 Solo: I designed and built the whole project.
 

@@ -33,7 +33,7 @@ async function run() {
         const response = await context.request.get(base + (await pdf.getAttribute('href')));
         assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
       } else {
-        await page.locator('.title a').click();
+        await page.locator('.title a', { hasText: 'Selected work' }).click();
       }
       if (page.url().includes('/work#')) {
         const tier = page.locator('[data-tier="flagship"]');
@@ -46,7 +46,7 @@ async function run() {
       if (id % 5 === 2) {
         await page.goto(base + '/work-with-me');
         assert.match(
-          await page.getByRole('link', { name: /internship or research/i }).getAttribute('href'),
+          await page.getByRole('link', { name: 'Email about a role' }).getAttribute('href'),
           /^mailto:/,
         );
       }

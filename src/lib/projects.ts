@@ -11,6 +11,7 @@ const ORDER = [
   'crescendo-defence',
   'horizon',
   'anchor',
+  'avyakt',
 ];
 
 export type ProjectEntry = CollectionEntry<'projects'>;

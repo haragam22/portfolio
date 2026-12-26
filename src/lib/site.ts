@@ -5,7 +5,9 @@ export const OWNER = 'Har Agam Deep Singh';
 export const SITE_NAME = 'Avyakt';
 export const HEADLINE = ['I build AI agents.', 'Then I make them hard to break.'] as const;
 
+// Recruitment lines on the title card, the sound question and Contact. Change availability here only.
 export const CAREER = 'B.Tech CSE ’28 · Open to AI/ML internships';
+export const SPECIALISATION = 'Agentic AI · ML Security · Mechanistic Interpretability';
 export const SELECTED_WORK = '/work#tier-flagship';
 
 export const CONTACT = {

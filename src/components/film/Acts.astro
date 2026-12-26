@@ -18,7 +18,7 @@ interface Props {
 const { acts } = Astro.props;
 ---
 
-<div class="acts container" data-stills>
+<div class="acts container" id="film-journey" data-stills>
   {acts.map((act, i) => (
     <section class="act" data-act={act.numeral} aria-labelledby={`act-${act.numeral}`}>
       <h2 class="act-head" id={`act-${act.numeral}`}>

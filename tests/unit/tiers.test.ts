@@ -18,7 +18,7 @@ describe('project tiers', () => {
       'The archive',
     ]);
     expect(TIERS[0]?.ids).toEqual(['anchor', 'karigar', 'sonicscript']);
-    expect(TIERS[1]?.ids).toEqual(['crescendo-defence', 'horizon', 'thermal-edge', 'devlens']);
+    expect(TIERS[1]?.ids).toEqual(['crescendo-defence', 'horizon', 'thermal-edge', 'devlens', 'avyakt']);
   });
 
   it('puts every project in exactly one level and deletes none', () => {

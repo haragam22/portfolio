@@ -1,0 +1,105 @@
+{
+  "phase": "before",
+  "browser": "159.0.8154.6",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "platform": "win32 10.0.26300",
+  "measurements": [
+    {
+      "route": "/",
+      "visit": "first",
+      "lcp": 268,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 321.40000009536743,
+      "transferBytes": 23113589,
+      "filmVideo": 3,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/",
+      "visit": "repeat",
+      "lcp": 68,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 75.5,
+      "transferBytes": 22375017,
+      "filmVideo": 3,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/work#tier-flagship",
+      "visit": "first",
+      "lcp": 80,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 64,
+      "transferBytes": 46481,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/work#tier-flagship",
+      "visit": "repeat",
+      "lcp": 56,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 38.89999985694885,
+      "transferBytes": 44255,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/about",
+      "visit": "first",
+      "lcp": 60,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 40.5,
+      "transferBytes": 21807,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/about",
+      "visit": "repeat",
+      "lcp": 40,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 19.40000009536743,
+      "transferBytes": 21807,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/work-with-me",
+      "visit": "first",
+      "lcp": 56,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 43.5,
+      "transferBytes": 28833,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    },
+    {
+      "route": "/work-with-me",
+      "visit": "repeat",
+      "lcp": 44,
+      "cls": 0,
+      "longMs": 0,
+      "loadMs": 33.5,
+      "transferBytes": 24266,
+      "filmVideo": 0,
+      "audio": 0,
+      "heapBytes": 27600000
+    }
+  ],
+  "overflow": []
+}

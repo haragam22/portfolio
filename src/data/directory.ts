@@ -49,7 +49,6 @@ export const LISTED: readonly Listed[] = [
     side: 'build',
     domain: 'builds',
     github: GH + 'APIBLUEPRINT-PRO',
-    live: 'https://apiblueprint-pro.vercel.app',
     oneLiner: 'Agents turn messy API docs into production-ready Python SDKs.',
   },
   {

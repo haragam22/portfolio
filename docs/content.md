@@ -6,6 +6,8 @@ Teams (owner, 2026-12-13): HORIZON, Anchor and DEEPSIGHT = Harasis Singh Lamba, 
 
 Collaborator note: `Garvnanda` is the owner's friend and most frequent collaborator. On HORIZON, Jal Drishti, DEEPSIGHT, JOLLY LLB and PromotionGuard the owner had a major role and owned the **agentic and AI engineering** part. Case studies say so explicitly and credit the team.
 
+Summaries on the site follow `content/projects/*.md`; claims narrowed on 2026-12-26 are listed in `decisions.md`.
+
 ## Flagships (full case study + a stop in the flight)
 
 ### Build

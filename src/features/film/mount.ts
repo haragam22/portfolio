@@ -13,7 +13,7 @@ import { INTRO, buildTable, timeAt, unitAt } from './table';
 import { easeToward, frameTime, sameFrame } from './smooth';
 import { mountSound, soundAnswered } from './soundSwitch';
 import { askSound } from './gate';
-import { createProgress, fetchWhole } from './preload';
+import { createProgress, fetchWhole, stopOnLeave } from './preload';
 import { sample } from './track';
 
 const PER_UNIT = 55; // vh of scroll per scroll unit
@@ -152,19 +152,25 @@ export function mountFilm(): void {
     return v;
   });
   const bytes = createProgress(film.acts.map((x) => x.src));
+  const leaving = stopOnLeave(() => {
+    load(1);
+    load(2);
+    load(3);
+  });
   const load = (n: number) => {
     const a = film.acts[n - 1];
     const v = videos[n - 1];
     if (!a || !v) return;
     // The whole act in memory, as in the approved prototype: a scroll seek never waits on the network.
+    const signal = leaving();
     if (!v.src)
-      fetchWhole(a.src, (l, t) => bytes.update(a.src, l, t))
+      fetchWhole(a.src, (l, t) => bytes.update(a.src, l, t), signal)
         .then((b) => {
           if (failed) return;
           v.preload = 'auto';
           v.src = URL.createObjectURL(b);
         })
-        .catch(() => (n === 1 ? fail() : undefined));
+        .catch(() => (n === 1 && !signal.aborted ? fail() : undefined));
     fetch(a.tracks)
       .then((r) => (r.ok ? (r.json() as Promise<Tracks>) : Promise.reject(new Error(String(r.status)))))
       .then((t) => (tracks[n] = t))
@@ -300,6 +306,12 @@ export function mountFilm(): void {
       const beat = beats.find((x) => x.id === b.dataset.chapter);
       if (beat) scrollToUnit(unitAt(table, (beat.focus[0] + beat.focus[1]) / 2));
     });
+  // "Experience the film" on the title card: the same scroll, moved just past the title into Act I.
+  q('[data-enter-film]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    loadMore();
+    scrollToUnit(INTRO + 1);
+  });
   const toCredits = (e: Event) => {
     e.preventDefault();
     const h = q<HTMLElement>('#credits-h');

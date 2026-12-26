@@ -51,6 +51,11 @@ html {
   scroll-padding-top: var(--space-6);
 }
 
+/* Pages whose navigation stays in view: headings and anchors stop below it. */
+html:has(header.sticky) {
+  scroll-padding-top: calc(var(--nav-h) + var(--space-4));
+}
+
 body {
   background: var(--bg);
   color: var(--text);

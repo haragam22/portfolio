@@ -236,3 +236,29 @@ For a timing-sensitive gate on shared hardware, set `AVYAKT_TEST_WORKERS=1`. One
 Final browser configuration runs the frame-timing assertion first, on its own, and then runs up to three workers. The desktop Fly interaction suite uses an 800×500 software-rendering viewport. Its keyboard, pointer, project and drawer assertions are unchanged. Full-size layout checks and the emulated phone Fly tests retain their original sizes.
 
 The score-credit follow-up has three browser checks: the desktop radio card, the phone sound switch, and the Special thanks sentence. Run them with `npx playwright test --project=chromium --no-deps -g "a radio card names|the phone player has the same Sound switch|the credits thank the team"`.
+
+## Project evidence
+
+- **SonicScript:** `python scripts/sonic_evidence.py` (usage in its docstring) compiles the public `astroworld.sonic` with SonicScript's own compiler into a WAV and a Mix Report. The shipped copies are `public/evidence/sonicscript.{webp,mp3}`.
+- **Karigar:** one offline order through the public repository in Blender 5.3, two variants, no LLM key: "purani 22K chain 6.2g se 22K ruby lotus pendant banao". Solver log: 1.58, 42.47, 5.31, 6.16, 6.25 g against 6.26 g. Finished estimate 6.07 g ± 0.24 g. `public/evidence/karigar.webp` is the first variant's `render_hero.png`, cropped. The gold rate was an example value.
+- **Anchor:** counts copied from `mvp/offline/out/metrics.json` in the public repository.
+- **README images** (`docs/avyakt/`): local build, Chromium, 1440×810. The piano roll is drawn from `source/act3.mid` in the V3 zip.
+
+## Professional refinement checks (2026-12-26)
+
+Specs: `recruitment`, `evidence`, `about-evidence`, `making-of`, the chapter-jump case in `film.spec`, `siteUrl.test`. Forms are always mocked.
+
+Load, median of three fresh visits, headless Chromium 1440×900 on localhost (compare only with each other):
+
+| Page | LCP before / after | Transfer before / after |
+| --- | --- | --- |
+| `/` | 232 / 240 ms | 22,587 / 22,596 KB |
+| `/work` | 208 / 264 ms | 88 / 178 KB |
+| `/about` | 208 / 208 ms | 63 / 73 KB |
+| `/work/anchor` | 220 / 240 ms | 62 / 69 KB |
+| `/work-with-me` | 196 / 208 ms | 72 / 77 KB |
+| `/fly` | 240 / 244 ms | 300 / 307 KB |
+
+CLS was 0 everywhere except `/fly` (0.10 before and after). Content pages load no film or 3D files. INP needs real visitors and was not measured.
+
+By hand, still open: the score on headphones, a real phone, a screen reader, and the Medium and LinkedIn links (they refuse automated requests).

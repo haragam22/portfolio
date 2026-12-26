@@ -371,6 +371,43 @@ test('while an act is still downloading, a chapter jump shows its still and card
   await expect(page.locator(`polygon[data-key="horizon:screen"]`)).toHaveClass(/on/, { timeout: 15_000 });
 });
 
+test('chapter jumps stay coherent: forwards, back, across acts and changed mid-flight', async ({ page }) => {
+  await filmOn(page);
+  // Every painted frame: a card that is showing names the chapter the rail marks.
+  await page.evaluate(() => {
+    const w = window as unknown as { bad: string[]; seen: number };
+    w.bad = [];
+    w.seen = 0;
+    const tick = () => {
+      const card = document.querySelector('[data-brief].on h2')?.textContent.trim().toLowerCase();
+      const mark = document.querySelector('[data-chapter][aria-current]')?.textContent.trim().toLowerCase();
+      if (card) {
+        w.seen++;
+        if (card !== mark) w.bad.push(`${card} / ${mark ?? 'none'}`);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await chapter(page, 'deepsight', 'DEEPSIGHT');
+  await chapter(page, 'sonicscript', 'SonicScript'); // Act I to II, past five projects
+  await chapter(page, 'karigar', 'Karigar'); // backwards
+  await chapter(page, 'anchor', 'Anchor'); // Act II to III
+  // Four choices faster than any of them can arrive: the last one wins.
+  for (const id of ['deepsight', 'horizon', 'markettrace']) {
+    await page.locator(`[data-chapter="${id}"]`).click();
+    await page.waitForTimeout(120);
+  }
+  await chapter(page, 'gallasaathi', 'GallaSaathi');
+  await expect(page.locator('[data-chapter][aria-current]')).toHaveAttribute('data-chapter', 'gallasaathi');
+  const r = await page.evaluate(() => {
+    const w = window as unknown as { bad: string[]; seen: number };
+    return { bad: [...new Set(w.bad)], seen: w.seen };
+  });
+  expect(r.seen).toBeGreaterThan(20);
+  expect(r.bad).toEqual([]);
+});
+
 test.describe('sound', () => {
   test('off by default: no audio requested until the visitor presses Sound', async ({ page }) => {
     const audio: string[] = [];
@@ -461,7 +498,7 @@ test.describe('sound', () => {
     await page.locator('[data-sound-switch]').first().click();
     await expect(card).toBeVisible();
     await expect(card).toContainText('The Unmanifest');
-    await expect(card).toContainText('Score by SonicScript');
+    await expect(card).toContainText('Original adaptive score');
     await expect(card.locator('.np-credit')).toHaveCSS('font-size', '24px');
     await expect(card).toBeHidden({ timeout: 10_000 });
     await page.locator('[data-chapter="horizon"]').click();
@@ -543,9 +580,9 @@ test.describe('the sound question (owner 2026-12-14)', () => {
     await page.goto('/');
     const gate = page.locator('dialog[data-sound-gate]');
     await expect(gate).toBeVisible();
-    await expect(gate.getByRole('heading')).toHaveText('This film has a score');
-    await expect(gate.getByRole('button', { name: 'Play with sound' })).toBeFocused();
-    await expect(gate.getByRole('button', { name: 'Watch without sound' })).toBeVisible();
+    await expect(gate.getByRole('heading')).toHaveText('This film has a score.');
+    await expect(gate.getByRole('button', { name: 'Enter with sound' })).toBeFocused();
+    await expect(gate.getByRole('button', { name: 'Enter without sound' })).toBeVisible();
     await expect(gate.locator('[data-gate-progress]')).toHaveText(/Loading the film… \d+%|The film is ready/);
     // All three acts start downloading while the visitor decides.
     for (const n of [1, 2, 3]) await expect.poll(() => asked).toContain(`/film/act${n}.mp4`);
@@ -553,13 +590,13 @@ test.describe('the sound question (owner 2026-12-14)', () => {
     await expect(gate.locator('[data-gate-progress]')).toHaveText('The film is ready', { timeout: 60_000 });
   });
 
-  test('Play with sound starts the score at once and is remembered', async ({ page }) => {
+  test('Enter with sound starts the score at once and is remembered', async ({ page }) => {
     const audio: string[] = [];
     page.on('request', (r) => {
       if (r.url().includes('/audio/')) audio.push(new URL(r.url()).pathname);
     });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Play with sound' }).click();
+    await page.getByRole('button', { name: 'Enter with sound' }).click();
     await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
     await expect(page.locator('html')).toHaveAttribute('data-sound', 'on');
     await expect.poll(() => audio).toContain('/audio/opening.flac');
@@ -567,13 +604,13 @@ test.describe('the sound question (owner 2026-12-14)', () => {
     expect(await page.evaluate(() => localStorage.getItem('avyakt-sound'))).toBe('on');
   });
 
-  test('Watch without sound stays silent and is not asked again', async ({ page }) => {
+  test('Enter without sound stays silent and is not asked again', async ({ page }) => {
     const audio: string[] = [];
     page.on('request', (r) => {
       if (r.url().includes('/audio/')) audio.push(new URL(r.url()).pathname);
     });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Watch without sound' }).click();
+    await page.getByRole('button', { name: 'Enter without sound' }).click();
     await expect(page.locator('dialog[data-sound-gate]')).toBeHidden();
     await expect(page.locator('html')).toHaveAttribute('data-sound', 'off');
     await page.reload();
