@@ -13,7 +13,7 @@ award: Winner, Hacktoberfest Hackathon, MLH, USICT (Oct 2026); 1st runner-up, Th
 links:
   github: https://github.com/haragam22/anchor
   demo: https://anchor-nu-three.vercel.app
-signal: 127/132 injections caught; a keyword filter caught 31/132
+signal: Held-out, 127/132 vs 31/132 for keywords. InjecAgent, 20/200 vs 17/200.
 draft: false
 ---
 
@@ -38,12 +38,14 @@ Team lead of a 4-person team.
 - A shuffled-label control (AUROC 0.494) confirms the probe is not learning an artefact.
 - The site is an honest replay: the Vercel API serves recorded offline scores, labelled `REPLAY`.
 
-## Results (Qwen2.5-0.5B-Instruct, laptop CPU, held-out test)
+## Results (Qwen2.5-0.5B-Instruct, laptop CPU)
 
 | Metric                                                | Keyword filter | Anchor      |
 | ----------------------------------------------------- | -------------- | ----------- |
-| AUROC                                                 | 0.556          | **0.998**   |
+| Internal held-out AUROC                               | 0.556          | **0.998**   |
 | Injections caught (at 5% validation FPR)              | 31/132         | **127/132** |
+| External InjecAgent, injections caught                | 17/200         | **20/200**  |
+| External InjecAgent, AUROC                            | —              | **0.622**   |
 | False blocks, hard negatives                          | 7/7            | **0/7**     |
 | Polite injections, no trigger words                   | 1/22           | **22/22**   |
 | Held-out Hindi/Hinglish injections (never trained on) | 2/22           | **12/22**   |

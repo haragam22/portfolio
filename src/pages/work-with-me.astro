@@ -21,9 +21,15 @@ const choices = (t: Record<string, string>) => Object.entries(t);
   <div class="container page">
     <header class="head">
       <h1>Work with me</h1>
-      <p class="lede">Tell me what you need. I read every enquiry and reply by email.</p>
+      <p class="lede">
+        <a href={`mailto:${CONTACT.email}?subject=AI%2FML%20internship%20or%20research`}>
+          Email me about an internship or research opportunity
+        </a>
+        .
+      </p>
       <p class="muted">
-        Prefer email? Write to <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+        For freelance projects, use the form below or write to{' '}
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
       </p>
     </header>
 

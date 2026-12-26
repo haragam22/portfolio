@@ -219,3 +219,20 @@ Every phase: test gate green → `phase-reviewer` confirms the gate → `securit
 ## /fly frame record (F4)
 
 2026-12-12, owner laptop (Intel Arc iGPU, ANGLE D3D11, 144 Hz), headed Chromium, 1280×800, Next ×3 then 2 s of flight: Acts I, II, III median 6.9 ms, max 7.1 ms, 0 frames over 50 ms. Pixel 7 emulation (touch), Act III: max 20.8 ms, 0 over 50 ms. Probe script pattern: load a world, count `requestAnimationFrame` gaps (don't pass `--disable-frame-rate-limit`: it unlocks vsync and the numbers mean nothing).
+## Recruitment refinement
+
+Run the usual full gate. The refinement browser spec covers consent bypass with stalled media, recruitment, evidence and native Web Audio sources. The shell spec verifies each PDF's MIME type and signature. To repeat the 1,000-session recruitment simulation, build, run `node scripts/serve-dist.mjs 4349` and run `node sim/refinement.mjs` in a second terminal. No messages or forms are sent. Screenshots are stored in `output/playwright/` using matching before/after names.
+
+Manual check: compare the three musical act changes and reverse travel on speakers or headphones. Check keyboard and touch paths with VoiceOver or TalkBack on physical hardware. Automated runs use real browser engines with emulated viewports.
+## December refinement verification notes
+
+The baseline at commit `8467181` passed 550 unit tests. The first two recruitment acceptance tests failed before the changes. The original first-visit dialog offered only a sound choice and the external Anchor result appeared below its internal table. A live browser trace found 25 fading frames in which the old Karigar card remained interactive. Repeating the trace after the change found zero.
+
+All six production FLACs matched the repository files byte for byte. FFmpeg decoded each to the same signed 16-bit PCM as its supplied V3 WAV. The package's own mock tests passed. The portfolio's Playwright tests additionally exercise native Web Audio sources, chapter changes in both directions, source retirement, stalled media and route departure.
+
+Chromium recorded zero horizontal overflow at 1920×1080, 1440×900, 1366×768, 768×1024, 390×844 and 360×800. In single fresh desktop visits, the production reference recorded LCP 3,924 ms and CLS 0.00043. The local build recorded LCP 308 ms and CLS 0. Both visits made zero audio requests after choosing silence. Localhost and Render have different network conditions, so these measurements cannot establish a speedup.
+
+For a timing-sensitive gate on shared hardware, set `AVYAKT_TEST_WORKERS=1`. One three-worker diagnostic exceeded the ambient frame-time threshold. The slow-phone fallback test now limits delivered animation frames because CPU throttling alone does not guarantee slow frames. Visual evidence includes matching local captures of the hero, mobile landing, gate, project holds, Work, Anchor results, Fly picker and hiring page, plus production/local fallback and terminal views.
+Final browser configuration runs the frame-timing assertion first, on its own, and then runs up to three workers. The desktop Fly interaction suite uses an 800×500 software-rendering viewport. Its keyboard, pointer, project and drawer assertions are unchanged. Full-size layout checks and the emulated phone Fly tests retain their original sizes.
+
+The score-credit follow-up has three browser checks: the desktop radio card, the phone sound switch, and the Special thanks sentence. Run them with `npx playwright test --project=chromium --no-deps -g "a radio card names|the phone player has the same Sound switch|the credits thank the team"`.

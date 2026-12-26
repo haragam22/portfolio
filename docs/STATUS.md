@@ -1,5 +1,90 @@
 # STATUS
 
+## Resume here (2026-12-26)
+
+Review the local recruitment refinement on top of commit `8467181`. The audit and Codex handoff were located in Downloads. The acceptance checklist in the handoff, the owner's instructions and the repository mobile checklist guided verification. A separate final-release-checklist attachment was not located. The Adaptive Score V3 ZIP is in the repository root.
+
+The homepage and audio gate now lead directly to the three flagship write-ups. The header exposes both PDFs. The contact page has an internship/research email path, and the About page qualifies the competition list and public team role. Research wording, scene transitions and audio teardown are updated. Production is unchanged. Screenshots are under `output/playwright/`. The security reviewer closed its single low consent-race finding after a regression test. See the refinement sections in implementation, decisions, flow, testing and user-sim-report. Release sign-off is blocked. The first full browser diagnostic passed 248 of 250 cases. In the latest Stop-hook run the WebGL interaction and emulated phone tests timed out, including the phone first-tap timing assertion. The hook did not pass. The reviewer verified the recruitment and research changes against the source but ran out of workspace credits before giving a final phase verdict. Resume with the traces in `test-results/run-22728/` and `test-results/phase-review-final-hook.txt`. Reproduce the failing cases on a machine with a working hardware renderer, rerun the full gate, and obtain the independent verdict before release. Physical-device listening and screen-reader checks require owner review.
+
+The score-credit follow-up enlarges the composer attribution on desktop and phone and adds the owner's family to Special thanks. Tests cover both plate sizes and the acknowledgement. The broader release gate above remains open.
+
+### Refinement file manifest
+
+Paths below include generated artifacts, tests and capture files. `AGENTS.md` and `README.md` received formatter-only edits to files supplied separately. The pre-existing magazine PDF is outside this change.
+
+- `AGENTS.md`
+- `README.md`
+- `content/projects/anchor.md`
+- `content/projects/crescendo-defence.md`
+- `content/projects/horizon.md`
+- `docs/STATUS.md`
+- `docs/decisions.md`
+- `docs/flow.md`
+- `docs/implementation.md`
+- `docs/testing.md`
+- `docs/user-sim-report.md`
+- `output/playwright/after-anchor.png`
+- `output/playwright/after-deepsight.png`
+- `output/playwright/after-fly.png`
+- `output/playwright/after-gate.png`
+- `output/playwright/after-hero.png`
+- `output/playwright/after-hire.png`
+- `output/playwright/after-karigar.png`
+- `output/playwright/after-mobile.png`
+- `output/playwright/after-results.png`
+- `output/playwright/after-sonicscript.png`
+- `output/playwright/after-work.png`
+- `output/playwright/before-anchor.png`
+- `output/playwright/before-deepsight.png`
+- `output/playwright/before-fly.png`
+- `output/playwright/before-gate.png`
+- `output/playwright/before-hero.png`
+- `output/playwright/before-hire.png`
+- `output/playwright/before-karigar.png`
+- `output/playwright/before-mobile.png`
+- `output/playwright/before-results.png`
+- `output/playwright/before-sonicscript.png`
+- `output/playwright/before-work.png`
+- `output/playwright/local-fly-fallback.png`
+- `output/playwright/local-terminal.png`
+- `output/playwright/production-fly-fallback.png`
+- `output/playwright/production-terminal.png`
+- `playwright.config.ts`
+- `public/data/embeddings.json`
+- `public/data/evaluation.json`
+- `public/data/manifest.json`
+- `public/data/projection.json`
+- `public/data/queries.json`
+- `public/data/records.json`
+- `public/data/steering.json`
+- `public/data/story.json`
+- `sim/refinement.mjs`
+- `sim/users.md`
+- `src/components/Nav.astro`
+- `src/components/film/FilmStage.astro`
+- `src/components/film/SoundGate.astro`
+- `src/features/film/mount.ts`
+- `src/features/film/sound.ts`
+- `src/features/film/soundSwitch.ts`
+- `src/lib/credits.ts`
+- `src/lib/site.ts`
+- `src/styles/global.css`
+- `src/pages/about.astro`
+- `src/pages/fly.astro`
+- `src/pages/index.astro`
+- `src/pages/work-with-me.astro`
+- `tests/e2e/film.spec.ts`
+- `tests/e2e/home.spec.ts`
+- `tests/e2e/phone.spec.ts`
+- `tests/e2e/fly.spec.ts`
+- `tests/e2e/mobile-checklist.spec.ts`
+- `tests/e2e/refinement.spec.ts`
+- `tests/e2e/shell.spec.ts`
+- `tests/fixtures/parity.json`
+- `tests/unit/sound.test.ts`
+
+## Historical status
+
 **Last updated:** 2026-12-12 (film site design approved; docs finalized; next: write the plan, then Phase F1)
 
 ## RESUME HERE (2026-12-13)

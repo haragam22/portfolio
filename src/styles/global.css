@@ -253,9 +253,9 @@ a:hover {
   z-index: 4;
   right: var(--gutter);
   bottom: calc(2.75rem + var(--space-2));
-  max-width: 19rem;
+  width: min(20rem, calc(100% - 2 * var(--gutter)));
   padding: var(--space-3) var(--space-4);
-  background: var(--scrim-strong);
+  background: var(--veil);
   border: 1px solid var(--line-2);
   border-left: 2px solid var(--accent);
   pointer-events: none;
@@ -269,13 +269,16 @@ a:hover {
   left: var(--space-2);
   right: auto;
   bottom: auto;
-  max-width: min(17rem, calc(100% - 2 * var(--space-2)));
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-2));
   padding: var(--space-2) var(--space-3);
 }
 [data-phone-picture] .np-title {
   font-size: var(--fs-sm);
 }
-[data-phone-picture] .np-credit,
+[data-phone-picture] .now-playing .np-credit {
+  font-size: 1.25rem;
+}
 [data-phone-picture] .np-station {
   font-size: 0.75rem;
   line-height: 1.35;
@@ -293,9 +296,12 @@ a:hover {
   font-size: var(--fs-md);
   color: var(--text);
 }
-.np-credit {
-  font-size: var(--fs-xs);
-  color: var(--muted);
+.now-playing .np-credit {
+  margin-top: var(--space-1);
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  color: var(--accent);
 }
 @keyframes np-in {
   from {

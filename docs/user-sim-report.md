@@ -33,3 +33,6 @@ Median journey 0.7 s, p95 12.8 s (the film journeys).
 5 × "chapter … never showed its card" within 30 s and 1 × "focus not returned to Read". Every failing user from all three rounds (20 in total) passes when replayed alone (`--only <ids> --concurrency 1`). They occur only while 8 browsers decode and seek video on one CPU, where a seek inside an act already in memory stalls for many seconds. Not counted as a site defect; watch for it in the owner's real-device check (a chapter click that never shows its card).
 
 No security, data or console-error failures in any round: hostile `/work` parameters, prompt input and malformed enquiries never executed, rendered HTML or sent a request.
+## Recruitment refinement, 2026-12-25
+
+The local production build passed all 1,000 recruitment sessions with zero failed journeys. The 95th percentile for the browser journey was 2,189 ms at six concurrent sessions. This includes navigation and assertions. It is a local diagnostic, not a field Web Vital. The separate browser suite exercises the film, Fly and freelance flows.

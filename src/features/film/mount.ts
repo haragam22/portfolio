@@ -292,7 +292,9 @@ export function mountFilm(): void {
   const scrollToUnit = (u: number) => scrollTo({ top: (u / units) * range, behavior: 'smooth' });
 
   // Chapters, skip link, snap.
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-chapter]'))
+  const chapters = [...document.querySelectorAll<HTMLButtonElement>('[data-chapter]')];
+  let currentChapter: string | undefined;
+  for (const b of chapters)
     b.addEventListener('click', () => {
       loadMore();
       const beat = beats.find((x) => x.id === b.dataset.chapter);
@@ -456,7 +458,16 @@ export function mountFilm(): void {
       cur = active.id;
       showBrief(cur);
     }
+    brief.inert = !showCard;
     brief.classList.toggle('on', showCard);
+    const chapter = past ? undefined : active?.id;
+    if (chapter !== currentChapter) {
+      currentChapter = chapter;
+      for (const button of chapters) {
+        if (button.dataset.chapter === chapter) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+      }
+    }
     if (showCard) {
       const base = frameRect(vw, vh, 0);
       const s = screen ?? {

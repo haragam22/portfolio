@@ -7,7 +7,7 @@ flagship: true
 status: prototype
 period: 2026, Smart India Hackathon (NTRO PS 26153)
 role: AI engineering lead within the team (with Garv Nanda and team)
-oneLiner: A world model that forecasts network attacks 20 minutes ahead instead of flagging them after they land.
+oneLiner: A network forecasting prototype that estimates risk over a 20-minute horizon.
 tags: [network security, world models, intrusion detection, LSTM, mixture density networks, forecasting]
 links:
   github: https://github.com/haragam22/HORIZON
@@ -25,7 +25,7 @@ HORIZON learns how each machine on a network behaves over time. It rolls that be
 
 Three things a classifier cannot give you fall out of a model that simulates forward:
 
-- a probability curve over the next 20 minutes, with measurable warning time;
+- a probability curve over the next 20 minutes, with a separate risk estimate at each step;
 - **surprise**: divergence from the forecast flags attacks that were absent from training;
 - a **counterfactual**: "isolate this host now" vs "do nothing", side by side.
 

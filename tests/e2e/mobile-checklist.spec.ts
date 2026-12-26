@@ -32,7 +32,7 @@ test('every write-up fits a 360 px phone, tables included', async ({ page }) => 
 test('the résumé and the work list are reachable without opening the film', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-phone]')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Download résumé' }).first()).toBeInViewport();
+  await expect(page.getByRole('banner').locator('summary')).toBeInViewport();
   await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toBeInViewport();
 });
 

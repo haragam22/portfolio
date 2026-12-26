@@ -33,7 +33,7 @@ export const CREDITS: {
     { act: 'Security', titles: ['Anchor', 'Crescendo Defence', 'HORIZON'] },
   ],
   thanks: {
-    line: 'A huge thanks to my wonderful team, seniors and everyone who supported my tech journey',
+    line: 'A huge thanks to my family, my wonderful team, seniors and everyone who supported my tech journey',
     names: [
       'Garv Nanda',
       'Harasis Singh Lamba',

@@ -1,0 +1,15 @@
+{
+  "scope": "professional",
+  "leaf": "leaf-1.3",
+  "globs": [
+    "content/projects/avyakt.md",
+    "src/lib/writing.ts",
+    "src/components/film/Credits.astro",
+    "src/data/tiers.ts",
+    "README.md",
+    "docs/avyakt/**",
+    "docs/drafts/avyakt-case-study.md",
+    "tests/e2e/making-of.spec.ts"
+  ],
+  "pid": 20484
+}

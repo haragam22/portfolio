@@ -82,17 +82,25 @@ test('the nav offers Work, About, Work with me, Fly and the résumé', async ({ 
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const name of ['Work', 'About', 'Work with me', 'Fly'])
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Download résumé' })).toHaveAttribute(
-    'href',
-    '/resume-mlsec.pdf',
-  );
+  await page.locator('summary').click();
+  for (const [name, href] of [
+    ['Generative AI & Agents', '/resume-genai.pdf'],
+    ['ML & AI Security', '/resume-mlsec.pdf'],
+  ] as const) {
+    const link = page.getByRole('banner').getByRole('link', { name });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
+    const response = await page.request.get(href);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+    expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
   await expect(nav.getByRole('link', { name: 'Fly', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Map' })).toHaveCount(0);
 });
 
 test('keyboard focus on the amber résumé button is visible against it', async ({ page }) => {
   await page.goto('/');
-  const btn = page.getByRole('banner').getByRole('link', { name: 'Download résumé' });
+  const btn = page.getByRole('banner').locator('summary');
   for (let i = 0; i < 12; i++) {
     await page.keyboard.press('Tab');
     if (await btn.evaluate((el) => el === document.activeElement)) break;

@@ -159,7 +159,7 @@ test('the credits thank the team by name, set large on their own line', async ({
   await page.goto('/');
   const thanks = page.locator('[data-credits] [data-thanks]');
   await expect(thanks).toContainText(
-    'A huge thanks to my wonderful team, seniors and everyone who supported my tech journey',
+    'A huge thanks to my family, my wonderful team, seniors and everyone who supported my tech journey',
   );
   const names = thanks.locator('li');
   await expect(names).toHaveText([

@@ -288,3 +288,7 @@ Order: F1 → F2 → F3 → F3b → F4 → F5. Placeholders the owner fills late
 ## Backlog (after launch, never blocks release)
 
 Third steering axis · PCA/UMAP comparison · browser-local semantic query embeddings · query-sensitivity demo · hybrid ranking and anomaly-score baselines · Anchor/Crescendo activation inspector from publication-safe artifacts · the dots: embedding-space sandbox, autopilot story, steering and the poisoning lab (code kept, superseded 2026-12-12).
+
+## Recruitment refinement, December 2026
+
+Status: implemented locally, release gate open. WebGL and emulated phone checks timed out, and independent review exhausted its credits. See STATUS.md for traces and the resume point. Done when first-visit and stills paths reach flagship work immediately, both r�sum� variants and recruitment contact work, the three research summaries distinguish evaluated results from limitations, inactive film links are inert, and the consent-based scene score survives interrupted transitions and navigation. Run the full gate, browser checks and user simulation before sign-off.

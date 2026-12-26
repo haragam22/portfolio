@@ -54,9 +54,14 @@ export function mountSound(scope: ParentNode): (scene: string) => void {
   const root = document.documentElement;
   score ??= createScore({
     context: () => new AudioContext(),
-    fetch: (u) => fetch(u),
+    fetch: (u, options) => fetch(u, options),
   });
   const s = score;
+  addEventListener('pagehide', (event) => {
+    if (event.persisted) s.setHidden(true, 0);
+    else s.dispose();
+  });
+  addEventListener('pageshow', () => s.setHidden(document.hidden));
   let wanted = stored();
   let scene: Scene = 'opening';
   let cardScene: Scene | null = null;

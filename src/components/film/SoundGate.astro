@@ -1,4 +1,5 @@
 ---
+import { CAREER, OWNER, SELECTED_WORK } from '../../lib/site';
 // The sound question (owner 2026-12-14): asked once, on a visitor's first film (desktop at once,
 // phones when they open View in 3D), while the whole film downloads behind it. The answer is kept
 // in localStorage (avyakt-sound) and the Music switch changes it any time. Shown only by script,
@@ -6,6 +7,9 @@
 ---
 
 <dialog class="gate" data-sound-gate aria-labelledby="gate-h" aria-describedby="gate-line">
+  <p class="muted">
+    {OWNER} · {CAREER}
+  </p>
   <h2 id="gate-h">This film has a score</h2>
   <p id="gate-line" class="muted">
     An original soundtrack follows each act. You can switch it any time with the Music button.
@@ -18,6 +22,9 @@
       Watch without sound
     </button>
   </div>
+  <a class="bypass" href={SELECTED_WORK}>
+    Selected work
+  </a>
   <p class="progress" data-gate-progress role="status" aria-live="polite">
     Loading the film…
   </p>
@@ -71,6 +78,11 @@
   .ghost:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  .bypass {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .progress {
     margin-top: var(--space-3);

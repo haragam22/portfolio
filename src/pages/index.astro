@@ -13,7 +13,7 @@ import Writeups from '../components/film/Writeups.astro';
 import Drawer from '../components/film/Drawer.astro';
 import { getProjects } from '../lib/projects';
 import { resolveActs } from '../lib/film';
-import { HEADLINE, OWNER } from '../lib/site';
+import { CAREER, HEADLINE, OWNER, SELECTED_WORK } from '../lib/site';
 import film from '../data/film.json';
 
 const poster = film.acts[0]?.poster ?? '/film/posters/act1';
@@ -39,7 +39,14 @@ const acts = resolveActs(projects.map((p) => p.data));
     <div class="words container">
       <h1 id="title-h">{OWNER}</h1>
       <p class="headline">{HEADLINE.join(' ')}</p>
-      <p class="who mono">AI engineer, ML security</p>
+      <p class="who mono">
+        AI engineer, ML security
+        <br />
+        {CAREER}
+      </p>
+      <a class="selected" href={SELECTED_WORK}>
+        Selected work
+      </a>
     </div>
   </section>
   <div class="film-track" data-track hidden aria-hidden="true"></div>
@@ -105,9 +112,11 @@ const acts = resolveActs(projects.map((p) => p.data));
       background: linear-gradient(to top, var(--scrim-strong), transparent 60%);
     }
   }
-  :global(html[data-film='on']) .title,
   :global(html[data-film='on']) .words {
     background: none;
+  }
+  :global(html[data-film='on']) .title {
+    background: radial-gradient(ellipse at 22% 68%, var(--scrim-strong) 0%, transparent 62%);
   }
   :global(html[data-film='on']) .poster {
     visibility: hidden;
@@ -121,8 +130,14 @@ const acts = resolveActs(projects.map((p) => p.data));
   .headline {
     font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
   }
+  .selected {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
   .who {
-    color: var(--muted);
+    color: var(--text);
     font-size: var(--fs-sm);
   }
 </style>

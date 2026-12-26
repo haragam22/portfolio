@@ -1,5 +1,5 @@
 ---
-// /fly (spec §5.3): the film's three worlds, live. The picker shows each world's download before it
+// /fly (spec Â§5.3): the film's three worlds, live. The picker shows each world's download before it
 // starts; the stills list below stays for no JS, no WebGL 2 and phones that cannot hold the frame rate.
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -221,8 +221,7 @@ const worlds = acts.map((a, i) => ({ n: i + 1, a, world: WORLD[i] ?? '', size: m
     background: var(--accent);
     opacity: 0.8;
   }
-  :global(html[data-fly='on']) .keys,
-  :global(html[data-fly='loading']) .keys {
+  :global(html:not([data-fly='pick'])) .keys {
     display: none;
   }
 </style>

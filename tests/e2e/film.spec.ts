@@ -462,6 +462,7 @@ test.describe('sound', () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText('The Unmanifest');
     await expect(card).toContainText('Score by SonicScript');
+    await expect(card.locator('.np-credit')).toHaveCSS('font-size', '24px');
     await expect(card).toBeHidden({ timeout: 10_000 });
     await page.locator('[data-chapter="horizon"]').click();
     await expect(card).toContainText('Act III', { timeout: 20_000 });

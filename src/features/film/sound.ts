@@ -8,7 +8,7 @@ export type Scene = (typeof SCENES)[number];
 
 export interface ScoreDeps {
   context: () => AudioContext;
-  fetch: (url: string) => Promise<Response>;
+  fetch: (url: string, options?: RequestInit) => Promise<Response>;
 }
 export interface Score {
   readonly on: boolean;
@@ -21,6 +21,7 @@ export interface Score {
   setHidden(hidden: boolean, afterMs?: number): void;
   /** Fetch and decode every cue (does nothing until the visitor has turned it on). */
   preload(): Promise<void>;
+  dispose(): void;
 }
 
 const VOLUME = 0.55;
@@ -39,14 +40,28 @@ export function createScore(deps: ScoreDeps): Score {
   let hidden = false;
   let scene: Scene = 'opening';
   let ticket = 0;
+  let disposed = false;
+  const requests = new AbortController();
+  let transition: AudioBufferSourceNode | null = null;
+  const cleanup = (src: AudioBufferSourceNode, gain: GainNode) => {
+    src.onended = () => {
+      src.disconnect();
+      gain.disconnect();
+      if (transition === src) transition = null;
+    };
+  };
   let playing: { name: Scene; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   const buffers = new Map<string, Promise<AudioBuffer | null>>();
 
   const level = () => (on && !quiet && !hidden ? VOLUME : 0);
   const rampTo = (p: AudioParam, v: number, secs: number) => {
     const t = ctx?.currentTime ?? 0;
-    p.cancelScheduledValues(t);
-    p.setValueAtTime(p.value, t);
+    if (typeof p.cancelAndHoldAtTime === 'function') p.cancelAndHoldAtTime(t);
+    else {
+      const current = p.value;
+      p.cancelScheduledValues(t);
+      p.setValueAtTime(current, t);
+    }
     p.linearRampToValueAtTime(v, t + secs);
   };
 
@@ -55,9 +70,9 @@ export function createScore(deps: ScoreDeps): Score {
     if (!b && ctx) {
       const c = ctx;
       b = deps
-        .fetch(`/audio/${name}.flac`)
+        .fetch(`/audio/${name}.flac`, { signal: requests.signal })
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-        .then((bytes) => c.decodeAudioData(bytes))
+        .then((bytes) => (disposed ? null : c.decodeAudioData(bytes)))
         .catch(() => {
           buffers.delete(name); // retried on the next turn-on or scene change
           return null;
@@ -76,15 +91,14 @@ export function createScore(deps: ScoreDeps): Score {
     gain.gain.value = SWEEP;
     src.connect(gain);
     gain.connect(master);
-    src.onended = () => {
-      src.disconnect();
-      gain.disconnect();
-    };
+    transition?.stop();
+    transition = src;
+    cleanup(src, gain);
     src.start();
   };
 
   const play = async (name: Scene) => {
-    if (!ctx || !master || playing?.name === name) return;
+    if (!on || !ctx || !master || playing?.name === name) return;
     const mine = ++ticket;
     const buf = await load(name);
     // The latest scene wins, even when files finish loading out of order.
@@ -101,6 +115,7 @@ export function createScore(deps: ScoreDeps): Score {
     gain.gain.linearRampToValueAtTime(1, now + FADE);
     src.connect(gain);
     gain.connect(master);
+    cleanup(src, gain);
     src.start(begin);
     playing = { name, src, gain };
     if (old) {
@@ -122,7 +137,7 @@ export function createScore(deps: ScoreDeps): Score {
       return on && ctx?.state === 'running';
     },
     async setOn(next: boolean) {
-      if (next === on) return;
+      if (disposed || next === on) return;
       on = next;
       if (on) {
         if (!ctx) {
@@ -135,10 +150,11 @@ export function createScore(deps: ScoreDeps): Score {
         if (master) rampTo(master.gain, level(), MASTER_FADE);
         await play(scene);
       } else if (ctx && master) {
+        ++ticket;
         rampTo(master.gain, 0, MASTER_FADE);
         const c = ctx;
         setTimeout(() => {
-          if (!on) void c.suspend().catch(() => undefined);
+          if (!disposed && !on) void c.suspend().catch(() => undefined);
         }, MASTER_FADE * 1000);
       }
     },
@@ -158,12 +174,25 @@ export function createScore(deps: ScoreDeps): Score {
       rampTo(master.gain, level(), MASTER_FADE);
       if (h)
         setTimeout(() => {
-          if (hidden) void c.suspend().catch(() => undefined);
+          if (!disposed && hidden) void c.suspend().catch(() => undefined);
         }, afterMs);
       else if (on) void c.resume().catch(() => undefined);
     },
+    dispose() {
+      disposed = true;
+      on = false;
+      ++ticket;
+      requests.abort();
+      buffers.clear();
+      master?.disconnect();
+      if (ctx) void ctx.close().catch(() => undefined);
+      ctx = null;
+      master = null;
+      playing = null;
+      transition = null;
+    },
     async preload() {
-      if (!ctx) return;
+      if (!ctx || !on) return;
       await Promise.all([...SCENES, 'transition'].map((n) => load(n)));
     },
   };

@@ -272,3 +272,32 @@ describe('film score', () => {
     );
   });
 });
+
+it('muting before resume resolves never fetches a cue', async () => {
+  const f = fakes();
+  f.ctx.state = 'suspended';
+  let resume = () => {};
+  f.ctx.resume = () =>
+    new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+  const score = createScore(f.deps);
+  const starting = score.setOn(true);
+  await score.setOn(false);
+  resume();
+  await starting;
+  expect(f.fetched).toEqual([]);
+});
+it('retires an overlapping sweep and the fading loop on rapid reverse navigation', async () => {
+  const f = fakes();
+  const score = createScore(f.deps);
+  await score.setOn(true);
+  await score.preload();
+  score.setScene('act3');
+  await flush();
+  score.setScene('opening');
+  await flush();
+  const sweeps = f.sources.filter((source) => !source.loop);
+  expect(sweeps.map((source) => source.stopped)).toEqual([true, false]);
+  expect(f.sources.filter((source) => source.loop && !source.stopped)).toHaveLength(1);
+});

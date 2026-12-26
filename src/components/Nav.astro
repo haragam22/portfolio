@@ -29,9 +29,13 @@ const links = [
       ))}
     </ul>
   </nav>
-  <a class="btn resume" href={RESUME.mlsec}>
-    Download résumé
-  </a>
+  <details class="resume">
+    <summary class="btn">Résumé ▾</summary>
+    <div class="variants">
+      <a href={RESUME.genai}>Generative AI &amp; Agents</a>
+      <a href={RESUME.mlsec}>ML &amp; AI Security</a>
+    </div>
+  </details>
 </header>
 
 <style>
@@ -82,6 +86,25 @@ const links = [
   }
   .resume {
     grid-area: resume;
+    position: relative;
+    z-index: 5;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .variants {
+    position: absolute;
+    right: 0;
+    min-width: max-content;
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+  }
+  .variants a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   @media (max-width: 48rem) {
     .nav {

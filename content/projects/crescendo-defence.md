@@ -7,7 +7,7 @@ flagship: true
 status: in progress (research)
 period: Jun 2026
 role: Independent developer
-oneLiner: A multi-layer defence against multi-turn jailbreaks that escalate slowly toward harmful output.
+oneLiner: A multi-turn jailbreak study with an evaluated undefended baseline and a proposed layered defence.
 tags: [jailbreak defence, adversarial ML, LLM safety, activation steering, Llama-3.2]
 links:
   github: https://github.com/haragam22/crescendo-defence
@@ -21,7 +21,7 @@ Crescendo attacks never ask for anything harmful in one message. They start inno
 
 ## What I built
 
-A layered defence design for Llama-3.2-3B-Instruct (4-bit, free Colab T4), framed as adversarial ML: each conversational turn is treated as a PGD-style step in semantic space. The defences detect the boundary rather than relying on heuristic word lists.
+A layered defence design for Llama-3.2-3B-Instruct (4-bit, free Colab T4), framed as adversarial ML: each conversational turn is treated as a PGD-style step in semantic space. The proposed layers target the boundary at different stages of a conversation.
 
 | Layer | Defence                                                                                                                       |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Independent developer.
 - Model the attack as an optimisation trajectory, not as bad words.
 - Defend at several depths (input, trajectory, hidden state, output), so one bypass does not break everything.
 - Harden iteratively: attack runs re-done across versions (v3, v4) before measuring any defence.
-- Calibrate every threshold on a benign set (false-positive rate below 10%) before a full defence run.
+- Calibration is pending. The target is a false-positive rate below 10% on a benign set before the defended benchmark.
 
 ## Results
 

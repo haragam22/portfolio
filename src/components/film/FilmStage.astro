@@ -3,6 +3,7 @@
 // src/features/film/mount.ts decides this visitor gets the film (JS, motion allowed, a wide screen
 // with a fine pointer); everyone else keeps the stills version underneath.
 import type { ResolvedAct } from '../../lib/film';
+import { SELECTED_WORK } from '../../lib/site';
 import { FILM_CUES } from '../../lib/film';
 
 interface Props {
@@ -39,7 +40,7 @@ const { acts } = Astro.props;
       </p>
     ))}
     <p class="loading label" data-film-loading role="status" hidden></p>
-    <aside class="brief" data-brief aria-live="polite" aria-label="Project on screen">
+    <aside class="brief" inert data-brief aria-live="polite" aria-label="Project on screen">
       <p class="label" data-brief-kind></p>
       <h2 data-brief-title></h2>
       <p class="b-line" data-brief-line></p>
@@ -70,6 +71,9 @@ const { acts } = Astro.props;
             </li>
           )),
         )}
+        <li>
+          <a href={SELECTED_WORK}>Work</a>
+        </li>
         <li>
           <a href="#credits-h" data-chapter-credits>
             Credits
@@ -347,6 +351,10 @@ const { acts } = Astro.props;
   .chapters a:hover,
   .chapters [aria-current='true'] {
     color: var(--text);
+  }
+  .chapters [aria-current='true'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
   }
   .chapters button:focus-visible,
   .chapters a:focus-visible {

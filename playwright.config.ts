@@ -15,6 +15,7 @@ export default defineConfig({
   // Per-run artefact folder, so a concurrent run cannot wipe this run's traces.
   outputDir: `test-results/run-${PORT}`,
   fullyParallel: true,
+  workers: Number(process.env.AVYAKT_TEST_WORKERS ?? 3),
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -29,15 +30,33 @@ export default defineConfig({
     storageState: soundAnswered(PORT),
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // A frame-time comparison needs exclusive use of the renderer.
+    {
+      name: 'frame-timing',
+      testMatch: /film\.spec\.ts/,
+      grep: /ambient glow costs/,
+      use: devices['Desktop Chrome'],
+    },
+    {
+      name: 'chromium',
+      dependencies: ['frame-timing'],
+      grepInvert: /ambient glow costs/,
+      use: devices['Desktop Chrome'],
+    },
     // Cross-browser smoke (Phase 9): the same core flows in Firefox and WebKit.
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /xbrowser\.spec\.ts/ },
+    {
+      name: 'firefox',
+      dependencies: ['frame-timing'],
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /xbrowser\.spec\.ts/,
+    },
     // WebKit applies the CSP's upgrade-insecure-requests to http://localhost (Chromium and Firefox
     // exempt it), so every asset fails over plain http. It uses a second local server that drops only
     // that directive (scripts/serve-dist.mjs forLocalHttp); the live site is https, and the exact
     // header CSP is tested in Chromium (shell.spec.ts).
     {
       name: 'webkit',
+      dependencies: ['frame-timing'],
       use: {
         ...devices['Desktop Safari'],
         baseURL: `http://localhost:${PORT + 1}`,

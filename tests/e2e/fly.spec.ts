@@ -5,7 +5,8 @@ import { devices, expect, test } from '@playwright/test';
 // One test at a time: each runs WebGL in software (SwiftShader), and seven at once starve every other
 // worker's CPU (home.spec page loads then time out).
 test.describe.configure({ timeout: 120_000, mode: 'default' });
-test.use({ viewport: { width: 1280, height: 800 } });
+// These interaction checks use a modest software-rendering surface; responsive specs cover full-size layouts.
+test.use({ viewport: { width: 800, height: 500 } });
 
 test('the picker lists three worlds with their download size', async ({ page }) => {
   await page.goto('/fly');
@@ -178,9 +179,13 @@ test.describe('touch (Pixel 7)', () => {
   });
 
   test('a phone too slow to hold the frame rate gets the stills and says why', async ({ page }) => {
+    // Limit delivered frames directly. CPU throttling alone can leave GPU frame cadence unchanged.
+    await page.addInitScript(() => {
+      const frame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) =>
+        frame(() => setTimeout(() => callback(performance.now()), 55));
+    });
     await page.goto('/fly');
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
     await page.locator('[data-world="1"]').click();
     await expect(page.locator('[data-fly-note]')).toContainText('stills', { timeout: 110_000 });
     await expect(page.locator('html')).toHaveAttribute('data-fly', 'pick');

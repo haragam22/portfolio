@@ -152,6 +152,10 @@ test.describe('phone, edges', () => {
     await expect(btn).toHaveText('Music: on');
     await expect.poll(() => audio).toContain('/audio/act1.flac');
     await expect(page.locator('[data-phone] [data-now-playing]')).toContainText('Score by SonicScript');
+    await expect(page.locator('[data-phone] [data-now-playing]').locator('.np-credit')).toHaveCSS(
+      'font-size',
+      '20px',
+    );
   });
 
   test('a phone act that will not load leaves the stills, without errors', async ({ page }) => {

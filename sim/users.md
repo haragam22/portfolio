@@ -24,3 +24,7 @@ element under a scripted click.
 
 Every user also checks: no uncaught page error, no console error (except the browser's own line for a
 404 the edge persona asked for), no request to another origin except the mocked `api.web3forms.com`.
+
+## Recruitment paths, December 2026
+
+A deterministic rotation of 1,000 fresh Chromium sessions alternates desktop and phone viewports, opening the first-visit or stills path, selected work, résumé PDFs, flagship case studies and internship contact. Six sessions run concurrently against the local production build. The checks cover correct destinations, PDF bytes, page errors, horizontal overflow and unwanted audio requests. The harness does not submit enquiries.
