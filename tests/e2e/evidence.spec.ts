@@ -28,6 +28,8 @@ test('Anchor shows internal and external results together, on /work and atop its
     for (const t of ['127/132', '31/132', '0.998', '0.556', '20/200', '17/200', '0.622', 'InjecAgent'])
       await expect(chart, path).toContainText(t);
     await expect(chart).toContainText('open research problem');
+    // Only the documents were held out of the 132; the unseen style is its own, weaker result.
+    await expect(chart).toContainText('A style it never saw: 12 of 22');
     // The bars are drawn from the same counts the text states.
     const widths = await chart.locator('.track').evaluateAll((tracks) =>
       tracks.map((t) => {

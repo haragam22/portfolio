@@ -67,3 +67,25 @@ export function renderYaml(headersText: string, redirectsText: string): string {
   }
   return lines.join('\n') + '\n';
 }
+
+/** vercel.json from the same two files. Vercel matches paths with a pattern, so `/film/*` is `/film/(.*)`. */
+export function vercelJson(headersText: string, redirectsText: string): string {
+  const byPath = new Map<string, { key: string; value: string }[]>();
+  for (const { path, name, value } of parseHeaders(headersText)) {
+    const source = path.replace(/\*$/, '(.*)');
+    byPath.set(source, [...(byPath.get(source) ?? []), { key: name, value }]);
+  }
+  const config = {
+    $schema: 'https://openapi.vercel.sh/vercel.json',
+    framework: 'astro',
+    installCommand: 'npm ci',
+    // VERCEL=1 is set here because Vercel only passes it when system variables are enabled, and the
+    // check for a missing form key depends on it (src/lib/env.ts).
+    buildCommand: 'VERCEL=1 npm run build',
+    outputDirectory: 'dist',
+    trailingSlash: false,
+    redirects: parseRedirects(redirectsText).map((r) => ({ ...r, statusCode: 301 })),
+    headers: [...byPath].map(([source, headers]) => ({ source, headers })),
+  };
+  return JSON.stringify(config, null, 2) + '\n';
+}

@@ -1,4 +1,4 @@
-# Avyakt — Har Agam Deep Singh's portfolio (haragam.me)
+# Avyakt — Har Agam Deep Singh's portfolio (haragam.dev)
 
 A static, self-playing 3D portfolio built with Astro + React Three Fiber. An autopilot camera flies through a real embedding space of the owner's work, attacks and defends its own retrieval, then hands control to the visitor.
 

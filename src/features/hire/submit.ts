@@ -29,7 +29,7 @@ export async function submitEnquiry(a: SubmitArgs): Promise<SubmitOutcome> {
   const body = {
     access_key: a.key,
     subject: `Work with me: ${NEEDS[v.need]} (${EXTENTS[v.extent]})`,
-    from_name: 'haragam.me',
+    from_name: 'haragam.dev',
     name: v.name,
     email: v.email,
     phone: v.phone || 'not given',

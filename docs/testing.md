@@ -66,7 +66,7 @@
 | `ml/tests/test_parity.py` | `tests/fixtures/parity.json` equals a fresh build from `public/data`, covers every preset × pad, and its centre-pad rankings equal `queries.json` |
 | `tests/e2e/shell.spec.ts` | Pages are served with the `_headers` CSP and run without CSP violations (prompt bar used); unknown paths return the 404 page with status 404. The built site renders the name and headline, makes no request to another origin (compared exactly, not by prefix), logs no console errors, and its background is the stage token; body text is in Domitian; `/space` and `/space/` answer 301 to `/fly` keeping the query; the nav has Work, About, Work with me, Fly (current page marked) and the Download résumé button (→ `/resume-mlsec.pdf`), whose keyboard focus ring differs from its amber fill |
 
-**Partly covered locally:** `scripts/serve-dist.mjs` applies `public/_headers`, so the e2e suite runs every page under the real CSP and fails on any CSP violation (`tests/e2e/shell.spec.ts`). What Cloudflare itself serves still needs one live check. After Pages is connected, run `curl -sI https://haragam.me/` and check:
+**Partly covered locally:** `scripts/serve-dist.mjs` applies `public/_headers`, so the e2e suite runs every page under the real CSP and fails on any CSP violation (`tests/e2e/shell.spec.ts`). What Cloudflare itself serves still needs one live check. After Pages is connected, run `curl -sI https://haragam.dev/` and check:
 - CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy and COOP are all present;
 - `http://` redirects to `https://`.
 
@@ -214,7 +214,7 @@ Every phase: test gate green → `phase-reviewer` confirms the gate → `securit
 1. **Real enquiry (Phase 2).** `npm run build && node scripts/serve-dist.mjs 4322`, open http://localhost:4322/work-with-me, send one enquiry, confirm it arrives by email.
 2. **Type sign-off (F1).** Run `npm run build && node scripts/serve-dist.mjs 4399` and open http://localhost:4399/ , `/work`, `/work/anchor`, `/about`, `/work-with-me`, `/fly`. Say whether the serif (Domitian) and the mono labels read like the film, and what to change. The film itself is checked in F3.
 3. **Real devices (F3b/F5).** On an Android phone (Chrome) and an iPhone (Safari), open the live site: every page fits without sideways scrolling, buttons are easy to tap, the phone film plays chapter by chapter (F3b) and `/fly`'s touch controls work or show the stills (F4). Then turn on VoiceOver or TalkBack and check the home and a write-up read in order.
-4. **Live headers (Phase 1).** After Cloudflare Pages is connected: `curl -sI https://haragam.me/` shows CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP; `http://` redirects to `https://`.
+4. **Live headers (Phase 1).** After Cloudflare Pages is connected: `curl -sI https://haragam.dev/` shows CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP; `http://` redirects to `https://`.
 
 ## /fly frame record (F4)
 
@@ -262,3 +262,5 @@ Load, median of three fresh visits, headless Chromium 1440×900 on localhost (co
 CLS was 0 everywhere except `/fly` (0.10 before and after). Content pages load no film or 3D files. INP needs real visitors and was not measured.
 
 By hand, still open: the score on headphones, a real phone, a screen reader, and the Medium and LinkedIn links (they refuse automated requests).
+
+**Vercel:** `renderConfig.test.ts` pins `vercel.json`; `siteUrl.test.ts` and `env.test.ts` cover the address and the form-key check. After a deploy, run the checks in `docs/deploy-vercel.md`.

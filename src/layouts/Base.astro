@@ -18,7 +18,8 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${OWNER}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// The same form as the sitemap and the host's redirects: no slash at the end, except the home.
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 ---
 

@@ -1,11 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const HERO = { name: 'Har Agam Deep Singh', exact: true };
 
 test('the title card says who, what and available for what, inside the first screen', async ({ page }) => {
   for (const [width, height] of [
     [1920, 1080],
+    [1440, 900],
     [1366, 768],
+    [768, 1024],
     [390, 844],
     [360, 800],
   ] as const) {
@@ -45,8 +47,79 @@ test('Experience the film moves the same scroll into Act I', async ({ page }) =>
   await expect(page.locator('[data-cap-act="2"]')).not.toHaveClass(/\bon\b/);
 });
 
+test('when the film cannot load, Experience the film goes to the stills and downloads nothing more', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/film/act1.mp4', (r) => r.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-film', 'off');
+  const later: string[] = [];
+  page.on('request', (r) => {
+    if (/act[23]\.mp4/.test(r.url())) later.push(r.url());
+  });
+  await page.getByRole('link', { name: 'Experience the film' }).click();
+  await expect(page).toHaveURL(/#film-journey$/);
+  await expect
+    .poll(() => page.locator('#film-journey').evaluate((e) => Math.abs(e.getBoundingClientRect().top)))
+    .toBeLessThan(200);
+  expect(later).toEqual([]);
+});
+
+/** Leave by the title card before Act I arrives, come Back, and list the acts asked for since. */
+async function actsAfterBack(page: Page): Promise<string[]> {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/act*.mp4', () => {});
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-film', /on|phone/);
+  await page.waitForLoadState('load');
+  const link = page.getByRole('link', { name: 'Selected work' });
+  await link.evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  const stopped = page.waitForEvent('requestfailed', (r) => r.url().endsWith('act1.mp4'));
+  await link.click();
+  await stopped;
+  const acts: string[] = [];
+  page.on('request', (r) => {
+    const act = /act\d(?=\.mp4)/.exec(r.url());
+    if (act) acts.push(act[0]);
+  });
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.waitForTimeout(500);
+  return acts;
+}
+
+test('Back after Selected work asks again only for the act that was wanted, once each', async ({ page }) => {
+  expect(await actsAfterBack(page)).toEqual(['act1']);
+});
+
+test('after the film fails, the stills page stays where the visitor scrolls it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/film/act1.mp4', (r) => r.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-film', 'off');
+  for (const part of [0.3, 0.5, 0.7]) {
+    const y = await page.evaluate((f) => {
+      scrollTo(0, Math.round(document.documentElement.scrollHeight * f));
+      return scrollY;
+    }, part);
+    await page.waitForTimeout(1200); // the film settles on a project 0.6 s after scrolling stops
+    expect(await page.evaluate(() => scrollY), `at ${part}`).toBe(y);
+  }
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('Back after Selected work does not fetch acts nobody opened', async ({ page }) => {
+    expect(await actsAfterBack(page)).toEqual(['act1']);
+  });
+  test('the résumé selector opens on tap and closes on a tap outside', async ({ page }) => {
+    await page.goto('/about');
+    const menu = page.locator('details[data-resume]');
+    await menu.locator('summary').tap();
+    await expect(menu.getByRole('link', { name: /ML & AI Security/ })).toBeInViewport({ ratio: 1 });
+    await page.touchscreen.tap(60, 780); // the open list covers the heading
+    await expect(menu).not.toHaveAttribute('open');
+  });
   test('Experience the film opens the full-screen player', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');

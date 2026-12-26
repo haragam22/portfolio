@@ -187,7 +187,7 @@ The project photographs belong to their owners. This repository has no licence f
 
 ## Run it
 
-Needs Node 22 or later.
+Needs Node 22 or 24.
 
 ```sh
 npm ci

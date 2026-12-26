@@ -154,13 +154,14 @@ export function mountFilm(): void {
   const bytes = createProgress(film.acts.map((x) => x.src));
   const leaving = stopOnLeave(() => {
     load(1);
+    if (!more) return; // Acts II and III were not wanted yet; loadMore asks when they are
     load(2);
     load(3);
   });
   const load = (n: number) => {
     const a = film.acts[n - 1];
     const v = videos[n - 1];
-    if (!a || !v) return;
+    if (failed || !a || !v) return;
     // The whole act in memory, as in the approved prototype: a scroll seek never waits on the network.
     const signal = leaving();
     if (!v.src)
@@ -308,6 +309,7 @@ export function mountFilm(): void {
     });
   // "Experience the film" on the title card: the same scroll, moved just past the title into Act I.
   q('[data-enter-film]')?.addEventListener('click', (e) => {
+    if (failed) return; // no film: the link goes to the stills
     e.preventDefault();
     loadMore();
     scrollToUnit(INTRO + 1);
@@ -324,6 +326,7 @@ export function mountFilm(): void {
   addEventListener(
     'scroll',
     () => {
+      if (failed) return; // the stills scroll freely
       clearTimeout(idle);
       idle = window.setTimeout(() => {
         const u = unitNow();

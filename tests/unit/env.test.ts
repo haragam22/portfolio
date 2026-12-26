@@ -6,6 +6,7 @@ import { assertFormKey } from '../../src/lib/env';
 describe('assertFormKey', () => {
   it('throws on Cloudflare Pages when the key is missing or blank', () => {
     expect(() => assertFormKey({ CF_PAGES: '1' })).toThrow(/PUBLIC_WEB3FORMS_KEY/);
+    expect(() => assertFormKey({ VERCEL: '1' })).toThrow(/PUBLIC_WEB3FORMS_KEY/);
     expect(() => assertFormKey({ CF_PAGES: '1', PUBLIC_WEB3FORMS_KEY: '   ' })).toThrow(
       /PUBLIC_WEB3FORMS_KEY/,
     );

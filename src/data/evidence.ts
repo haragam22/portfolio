@@ -16,7 +16,7 @@ export interface Detection {
 export const ANCHOR_EVAL: readonly Detection[] = [
   {
     set: 'Internal held-out set',
-    meaning: 'Documents and one injection style kept out of training.',
+    meaning: 'Six injection styles in documents kept out of training. A style it never saw: 12 of 22.',
     total: 132,
     anchor: 127,
     keyword: 31,

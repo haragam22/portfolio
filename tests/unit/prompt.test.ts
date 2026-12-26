@@ -118,7 +118,7 @@ describe('prompt effects', () => {
       if (eff.kind !== 'navigate') throw new Error('expected navigate');
       expect(eff.href.startsWith('/')).toBe(true);
       expect(eff.href.startsWith('//')).toBe(false);
-      expect(new URL(eff.href, 'https://haragam.me').origin).toBe('https://haragam.me');
+      expect(new URL(eff.href, 'https://haragam.dev').origin).toBe('https://haragam.dev');
     }
   });
 

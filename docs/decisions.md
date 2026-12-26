@@ -623,3 +623,17 @@ Use the existing now-playing plate for the composer's credit. Set the attributio
 - **Dead APIBlueprint demo link removed** (404).
 - **Chapter jumps: no change.** A per-frame test over distant, backward and interrupted jumps found the card and the marked chapter always agree.
 - **Tests changed on purpose:** nav and gate wording, one more write-up link on the home, the Avyakt record in lists and counts, the score credit, and five more tab stops before the prompt.
+- **After a failed film load no new download starts** (2026-12-27): `load()` in `mount.ts` stops once the film has dropped to the stills, and "Experience the film" becomes the plain anchor. Before, a scroll still fetched Acts II and III (about 15 MB).
+- **Anchor's caption** says only the documents were held out of the 132 cases, and gives the unseen style its own result (12 of 22).
+
+## 2026-12-27 — Hosting on Vercel
+
+**Decision.** Owner: deploy on Vercel, then connect a new domain. `vercel.json` is generated from `public/_headers` and `public/_redirects` like `render.yaml`, and a test pins it, so the hosts cannot drift. The build command sets `VERCEL=1` so that a missing form key stops the build. `siteUrl()` accepts Vercel's production address. Node is limited to `>=22 <25`: Vercel follows `engines` and would otherwise pick 26, which this project has not been tested on. Vercel redirects `/work/` to `/work`, so canonical links no longer end in a slash and match the sitemap.
+
+**Alternatives.** A hand-written `vercel.json` (a second copy of the security headers); the Vercel Astro adapter (only needed for server rendering; the site is static).
+
+## 2026-12-27 — Domain is haragam.dev; type check skips generated folders
+
+**Decision.** The owner registered `haragam.dev`. It replaces `haragam.me` as the default site address, in the enquiry email's sender name and on the share image (`node scripts/og.mjs`, which now uses the film theme's font and colours; it still asked for the retired one). Earlier entries keep the old name as history. `tsconfig.json` now excludes `test-results` and `output`: `astro check` was scanning an old minified build there and printed 2.3 MB, which overflowed the Stop hook's 1 MB output limit and failed the gate although the check passed.
+
+**Alternatives.** Raise the hook's limit (hides the pointless scan); delete `test-results` (it returns).

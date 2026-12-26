@@ -108,7 +108,7 @@ Not designed yet. Constraints this site already has:
 ### Deploy
 - [ ] `/quiz`, commit, push (`origin` = github.com/haragam22/portfolio); check the GitHub Actions run.
 - [ ] Cloudflare Pages: build `npm run build`, output `dist`, env `PUBLIC_WEB3FORMS_KEY`; nameservers to Cloudflare.
-- [ ] Live header check: `curl -sI https://haragam.me/` shows CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP; `http://` redirects to `https://`.
+- [ ] Live header check: `curl -sI https://haragam.dev/` shows CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP; `http://` redirects to `https://`.
 - [ ] Test the live site once on a slow connection (Chrome DevTools "Slow 4G"): film loading line, phone player.
 
 ### Small technical items (not blocking, but cheap)

@@ -1,4 +1,4 @@
-# Avyakt — Har Agam Deep Singh's portfolio (haragam.me)
+# Avyakt — Har Agam Deep Singh's portfolio (haragam.dev)
 
 A static, self-playing 3D portfolio built with Astro + React Three Fiber. An autopilot camera flies through a real embedding space of the owner's work, attacks and defends its own retrieval, then hands control to the visitor.
 
@@ -14,6 +14,7 @@ A static, self-playing 3D portfolio built with Astro + React Three Fiber. An aut
 | `docs/content.md`                                       | Inventory of the owner's projects (from GitHub audit) and which ones go on the site.                                                          |
 | `docs/decisions.md`                                     | One entry per technical or product decision: date, decision, why, alternatives.                                                               |
 | `docs/flow.md`                                          | Entry points and how code and data move. Update when the flow changes.                                                                        |
+| `docs/deploy-vercel.md`                                 | Steps to deploy on Vercel and connect the domain.                                                                                             |
 | `docs/testing.md`                                       | How the project is tested, manually and automatically.                                                                                        |
 | `docs/QUESTIONS.md`                                     | Open questions for the owner. Answers get folded into the docs above.                                                                         |
 | `docs/superpowers/specs/2026-12-12-film-site-design.md` | **Approved design for launch (2026-12-12):** film home, `/fly`, film theme site-wide, phones first-class. Supersedes the dots/story/space UI. |

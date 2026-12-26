@@ -8,7 +8,7 @@ From the professional refinement (2026-12-26). The site is already worded safely
 2. **Crescendo résumé line** "Lowered attack success rate to 4 out of 10": the public results are undefended baselines. Correct the résumé, or point to a defended run?
 3. **HORIZON film screen** shows a "MOCK" evaluation panel and "alert fired 5 min early". Replacing it needs a new capture and a re-render of that shot.
 4. **HORIZON** lead-time, held-out and surprise results: do any exist to publish?
-5. **Domain.** `haragam.me` does not resolve. Set `SITE_URL=https://haragam.me` on the host when it does.
+5. **Domain.** Answered 2026-12-27: `haragam.dev`. Left: connect it (`deploy-vercel.md`).
 6. **Karigar collaborators.** Was anyone else involved? All public commits are yours.
 7. **Individual parts** in HORIZON and Anchor were read from public commits. Correct or extend them.
 8. **DRDO.** Is the published description, and the results table, cleared for release?
@@ -24,7 +24,7 @@ From the professional refinement (2026-12-26). The site is already worded safely
 |---|---|
 | Headline | "I build AI agents. Then I make them hard to break." |
 | Site name | **Avyakt** (Sanskrit: the unmanifest, the latent) |
-| Domain | `haragam.me` (free .me, owner registering) |
+| Domain | `haragam.dev` (owner, 2026-12-27; first planned as `haragam.me`) |
 | Flagships | Karigar, GallaSaathi, SonicScript, Crescendo Defence, HORIZON, Anchor |
 | Also include | DEEPSIGHT, DropDrive (owner did ideation) |
 | Domains | Legal AI: ClauseCraft, JOLLY LLB · Security & Networks: Anchor, HORIZON, Crescendo, NetArchitect · Builds: everything else |

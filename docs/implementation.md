@@ -24,7 +24,7 @@ Releases: **R1** after Phase 2 (professional portfolio live) · **R2** after Pha
 - [x] Write the 6 flagship case studies (problem, built, role, decisions, measured result or limitation, links) in `content/projects/`, using only résumé and README facts; owner reviews each.
 - [ ] Short case studies for the featured projects.
 - [x] Create the Web3Forms access key (owner; in `.env`).
-- [ ] Register `haragam.me` (owner, name.com).
+- [x] Register the domain: `haragam.dev` (owner, 2026-12-27; replaces the planned `haragam.me`).
 
 **Gate (Done when)**
 - [x] Phase 0 content questions answered and folded in (Crescendo baseline, GallaSaathi role, draft review). The later Break-side colour question was answered (steel).
@@ -52,7 +52,7 @@ Releases: **R1** after Phase 2 (professional portfolio live) · **R2** after Pha
 - [x] Scaffold Astro 7 + React 19 + TypeScript strictest at the repo root; ESLint, Prettier, Vitest, Playwright, pytest.
 - [x] CI (GitHub Actions, `.github/workflows/ci.yml`): install, lint, typecheck, unit, build, e2e, `npm audit --audit-level=high`; ML job on Python 3.12.
 - [x] `public/_headers` with CSP, HSTS and hardening headers (pinned by tests).
-- [ ] Connect Cloudflare Pages to the repo and add `haragam.me` (owner, later).
+- [ ] Connect Vercel to the repo and add `haragam.dev` (owner; `docs/deploy-vercel.md`).
 - [x] Design tokens from `idea.md` §7 in `src/styles/tokens.css`.
 - [x] Commands in `CLAUDE.md`; `flow.md` and `testing.md` describe the real setup.
 

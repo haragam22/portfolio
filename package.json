@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Avyakt: Har Agam Deep Singh's portfolio (haragam.me)",
+  "description": "Avyakt: Har Agam Deep Singh's portfolio (haragam.dev)",
   "engines": {
-    "node": ">=22"
+    "node": ">=22 <25"
   },
   "scripts": {
     "dev": "astro dev",

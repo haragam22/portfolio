@@ -2,11 +2,17 @@
 
 ## Resume here (2026-12-26, professional refinement)
 
-All sections of the owner's "Final Professional Portfolio Refinement" brief are built on top of commit `36b45a2`. Nothing is committed or pushed. What changed and why: `decisions.md`, last entry. Gate list: `implementation.md`, "Professional refinement". Numbers: `testing.md`, last section.
+All sections of the owner's "Final Professional Portfolio Refinement" brief are built. Most of it is in the owner's commit `20acabf` (2026-12-27); the review fixes after it are uncommitted. Nothing was pushed or deployed by the agent. What changed and why: `decisions.md`, last entry. Gate list: `implementation.md`, "Professional refinement". Numbers: `testing.md`, last section.
 
-**Gate, 2026-12-27:** lint, type check (0 errors), 565 unit, 274 browser and 83 ML/film tests pass; 1,000 simulated visits, 0 failures. Before/after screenshots at six sizes: `output/playwright/professional/{before,after}/`. Independent review: pending.
+**Gate, 2026-12-27: open. No single full run has covered the final code.** Before the review fixes, the whole gate passed on mains power (565 unit, 274 browser, 83 ML/film; 1,000 simulated visits, 0 failures). After them, on a throttled battery (1.4 of 3.8 GHz): lint, type check, unit and ML tests pass, and every browser spec passes when run in groups, except three timing-bound tests: `fly.spec.ts:18`, `fly.spec.ts:134` (both software-rendered 3D) and `mobile-checklist.spec.ts:80` (passes about half the time). The last one checks a 500 ms tap response; measured directly over 29 taps, the old and new builds both answered within 5 to 83 ms. **Next: plug in and run `npm run test:all`.**
 
-**Waiting for the owner:** the eleven questions in `QUESTIONS.md`, `/quiz` and the commit, then the manual checks at the end of `testing.md`.
+**Independent review:** first pass found a wrong Anchor caption, a broken "Experience the film" link after a failed load, two test gaps and a stale STATUS. Second pass confirmed those fixed and found that Back after "Selected work" fetched acts nobody had asked for. That is fixed with two tests, which failed before the fix. The reviewer has not seen that last fix. It could not compare HORIZON, Crescendo and Karigar with their public repositories; the builder did, on 2026-12-26.
+
+Before/after screenshots at six sizes: `output/playwright/professional/{before,after}/`.
+
+**Hosting (2026-12-27):** moving to Vercel at `haragam.dev`. `vercel.json` is ready; the owner follows `docs/deploy-vercel.md`. Nothing is deployed there yet.
+
+**Waiting for the owner:** the eleven questions in `QUESTIONS.md`, `/quiz` and a commit for the review fixes, then the manual checks at the end of `testing.md`.
 
 ## Historical status
 

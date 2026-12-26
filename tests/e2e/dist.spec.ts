@@ -65,13 +65,13 @@ test('excluded projects never appear in the build', () => {
 });
 
 test('robots.txt points at the sitemap on the same address', () => {
-  expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://haragam.me/sitemap.xml');
+  expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://haragam.dev/sitemap.xml');
 });
 
-test('sitemap lists every page and project on haragam.me', () => {
+test('sitemap lists every page and project on haragam.dev', () => {
   const xml = readFileSync('dist/sitemap.xml', 'utf8');
   for (const p of ['/', '/work', '/about', '/work-with-me', '/fly', '/work/karigar', '/work/anchor']) {
-    expect(xml).toContain(`<loc>https://haragam.me${p === '/' ? '/' : p}</loc>`);
+    expect(xml).toContain(`<loc>https://haragam.dev${p === '/' ? '/' : p}</loc>`);
   }
   expect(xml).not.toContain('/space');
 });
@@ -81,8 +81,8 @@ test('every page has a title, description, canonical and Open Graph image', () =
     const src = readFileSync(f, 'utf8');
     expect(src, f).toMatch(/<title>[^<]+<\/title>/);
     expect(src, f).toMatch(/<meta name="description" content="[^"]{20,}"/);
-    expect(src, f).toMatch(/<link rel="canonical" href="https:\/\/haragam\.me\//);
-    expect(src, f).toMatch(/<meta property="og:image" content="https:\/\/haragam\.me\/og\.png"/);
+    expect(src, f).toMatch(/<link rel="canonical" href="https:\/\/haragam\.dev\/([^"]*[^"/])?"/);
+    expect(src, f).toMatch(/<meta property="og:image" content="https:\/\/haragam\.dev\/og\.png"/);
   }
   expect(statSync('dist/og.png').size).toBeGreaterThan(5000);
 });

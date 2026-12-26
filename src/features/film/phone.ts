@@ -68,8 +68,9 @@ export function mountPhone(): void {
   const bytes = createProgress([1, 2, 3].map(srcOf));
   const asked = new Set<number>();
   const leaving = stopOnLeave(() => {
+    const before = [...asked];
     asked.clear();
-    [1, 2, 3].forEach(want);
+    before.forEach(want);
   });
   // Each act is downloaded whole and played from memory (owner 2026-12-14: no step waits on the
   // network). A copy the engine cannot play falls back to streaming the file (see the error handler).

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getProjects } from '../lib/projects';
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = site ?? new URL('https://haragam.me');
+  const base = site ?? new URL('https://haragam.dev');
   const projects = await getProjects();
   const paths = [
     '/',

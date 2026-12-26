@@ -3,7 +3,7 @@
 // `node scripts/render-yaml.ts`.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseHeaders, parseRedirects, renderYaml } from '../../src/lib/renderConfig';
+import { parseHeaders, parseRedirects, renderYaml, vercelJson } from '../../src/lib/renderConfig';
 
 const headers = readFileSync('public/_headers', 'utf8');
 const redirects = readFileSync('public/_redirects', 'utf8');
@@ -41,5 +41,40 @@ describe('render.yaml', () => {
 
   it('is committed exactly as generated', () => {
     expect(readFileSync('render.yaml', 'utf8')).toBe(renderYaml(headers, redirects));
+  });
+});
+
+describe('vercel.json', () => {
+  interface Config {
+    outputDirectory: string;
+    buildCommand: string;
+    redirects: { source: string; destination: string; statusCode: number }[];
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+  }
+  const config = JSON.parse(vercelJson(headers, redirects)) as Config;
+
+  it('carries every header rule and redirect', () => {
+    const flat = config.headers.flatMap((h) =>
+      h.headers.map((x) => ({ path: h.source.replace('(.*)', '*'), name: x.key, value: x.value })),
+    );
+    expect(flat).toEqual(parseHeaders(headers));
+    expect(config.redirects).toEqual(parseRedirects(redirects).map((r) => ({ ...r, statusCode: 301 })));
+  });
+
+  it('uses patterns Vercel matches', () => {
+    const matches = (path: string) =>
+      config.headers.filter((h) => new RegExp(`^${h.source}$`).test(path)).map((h) => h.source);
+    expect(matches('/')).toEqual(['/(.*)']);
+    expect(matches('/work/anchor')).toEqual(['/(.*)']);
+    expect(matches('/film/act1.mp4')).toEqual(['/(.*)', '/film/(.*)']);
+  });
+
+  it('builds dist, with the form-key check switched on', () => {
+    expect(config.outputDirectory).toBe('dist');
+    expect(config.buildCommand).toBe('VERCEL=1 npm run build');
+  });
+
+  it('is committed exactly as generated', () => {
+    expect(readFileSync('vercel.json', 'utf8').replace(/\r\n/g, '\n')).toBe(vercelJson(headers, redirects));
   });
 });
