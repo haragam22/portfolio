@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { OWNER, CAREER, SPECIALISATION, RESUME } from '../lib/site';
+import { education } from '../lib/discovery';
+import { getProjects } from '../lib/projects';
+const projects = await getProjects();
+---
+
+<Base
+  title={OWNER + ' | Résumé'}
+  description="Har Agam Deep Singh’s AI engineering résumé, with internship experience at SSPL, DRDO, education, selected contributions and two PDF versions."
+>
+  <article class="container reading">
+    <p class="label">Engineering résumé</p>
+    <h1>{OWNER}</h1>
+    <p>{CAREER}</p>
+    <p>{SPECIALISATION}</p>
+    <p>
+      <a href={RESUME.genai} download>
+        Download GenAI résumé (PDF)
+      </a>
+    </p>
+    <p>
+      <a href={RESUME.mlsec} download>
+        Download ML security résumé (PDF)
+      </a>
+    </p>
+    <h2>Experience</h2>
+    <p>Applied AI intern, SSPL, DRDO · June to July 2026</p>
+    <p>
+      In a five-person team, I co-designed a residual U-Net with a gated activation for thermal image
+      enhancement and benchmarked it against other architectures. <a href="/about#exp">View the evaluation</a>
+      .
+    </p>
+    <h2>Education</h2>
+    <p>{education}</p>
+    <h2>What has Har Agam Deep Singh built?</h2>
+    {projects.map(({ data: p }) => (
+      <section>
+        <h3 id={p.id}>
+          <a href={'/work/' + p.id}>{p.title}</a>
+        </h3>
+        <p>{p.oneLiner}</p>
+        <p>{p.contribution ?? p.role}</p>
+      </section>
+    ))}
+    <h2>Recognition and skills</h2>
+    <p>
+      <a href="/about#wins">Competition results</a> · <a href="/about#tools">Technical capabilities</a>
+    </p>
+    <h2>How can I get in touch?</h2>
+    <a href="/work-with-me">Contact Har Agam about an internship or a project</a>
+  </article>
+</Base>
+<style>
+  .reading {
+    max-width: 46rem;
+    padding-block: 4rem;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3 {
+    margin-block: 1.5em 0.5em;
+    line-height: 1.2;
+  }
+  p {
+    margin-block: 0.7em;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

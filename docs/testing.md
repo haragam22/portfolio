@@ -264,3 +264,22 @@ CLS was 0 everywhere except `/fly` (0.10 before and after). Content pages load n
 By hand, still open: the score on headphones, a real phone, a screen reader, and the Medium and LinkedIn links (they refuse automated requests).
 
 **Vercel:** `renderConfig.test.ts` pins `vercel.json`; `siteUrl.test.ts` and `env.test.ts` cover the address and the form-key check. After a deploy, run the checks in `docs/deploy-vercel.md`.
+
+**Trailer:** `trailer/tests/` (in `npm run test:ml` and CI) checks the edit list: length, music changes on picture cuts and bar lines, source frames exist, HORIZON never shown, titles inside the running time. `python trailer/scripts/check.py` measures the finished files: streams, length, loudness, true peak, black frames, level around each music change. By hand: watch both cuts with sound on headphones and once on a phone.
+
+## Discoverability
+
+Run npm run test:all. tests/unit/discovery.test.ts checks escaping, attribution, canonical event identity and deduplication. tests/e2e/discovery.spec.ts traverses the sitemap without scripts, checks linked resources and verifies résumé widths, focus and download. dist.spec.ts tests canonical host, CSP data exception and lazy 3D. Run node sim/run_sim.mjs --users 1000 --concurrency 8 after build. Check data saver in Chrome with Save-Data enabled and confirm stills. Use analytics.md for live validation and seo.md for publication checks. Compare screenshots at 390 and 1440 with identical motion and storage settings.
+
+2027-01-01 isolated retry command: node_modules/.bin/playwright.cmd test tests/e2e/fly.spec.ts:18 --project=chromium --workers=1. The frame timing prerequisite passed. The test and teardown timed out. Review Chromium GPU stall messages in isolated.log. sim/refinement.mjs passed 1,000 sessions, p95 2,468 ms.
+
+## Release verification · 2027-01-01
+
+Run on a quiet machine. Use PowerShell `$env:AVYAKT_TEST_WORKERS='1'` then `npm.cmd run test:all`. The original fly.spec.ts:18 test retains its viewport, 120s timeout, keyboard, dialog, console and focus assertions. The full gate builds with test variables. Afterwards run `npm.cmd run build` without those variables. Serve with `node scripts/serve-dist.mjs 4349` and in a second shell run these checks separately, in order.
+
+1. `node scripts/audit-discovery.mjs` compares index.html files to XML, checks public resource types, canonical graph, internal reachability, RSS and résumé with page JS disabled. Inspect both generated docs and compare to the intended claims. External hosts are not fetched.
+2. `node scripts/check-fly-idle.mjs` instruments native WebGL2 submissions before navigation. A real first draw, a stationary interval, a project move, open drawer and viewport resize are mandatory. The counter observes real calls. It does not stub rendering. Use the same server and no competing graphics workloads.
+3. `node sim/refinement.mjs` runs 1,000 recruitment journeys with fresh storage, checking PDF signatures, work, contact, mobile overflow and unexpected audio or JS errors. Do not rebuild dist during the run.
+4. For attribution see tests/unit/discovery.test.ts for referral host boundaries and tests/e2e/discovery.spec.ts for the intercepted SDK queue. Verify live ingestion only after authorized deployment.
+
+The throttled Android check in mobile-checklist.spec.ts now measures the original 500 ms feedback budget from touchstart using the browser clock. It fails if the player is already active, if neither loading nor playing becomes true by the deadline, or if DEEPSIGHT fails to arrive. The real tap, network conditions, 4× CPU throttling and playback assertion remain in place.

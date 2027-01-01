@@ -1,0 +1,8 @@
+# Owner checklist
+
+1. Verify the production project’s domain and SITE_URL first. Check the redirect from apex and the old Vercel URL, then fetch robots, sitemap and representative canonical pages after deployment.
+2. In Google Search Console add Domain haragam.dev. Copy the supplied DNS TXT value to the root at your DNS provider, wait for propagation, verify and retain the record. Alternatively add URL prefix https://www.haragam.dev/ and put only the HTML verification content value in GOOGLE_SITE_VERIFICATION before building.
+3. In Bing Webmaster Tools import the verified property from Search Console or add the www site and set BING_SITE_VERIFICATION to the msvalidate.01 value. Rebuild before checking HTML verification. Verification strings are public. Never add account credentials.
+4. Submit https://www.haragam.dev/sitemap.xml in both Sitemaps panels. Inspect /, /about, /resume and /work/karigar with [Google URL Inspection](https://support.google.com/webmasters/answer/9012289) and Bing URL Inspection. Compare live and indexed canonical, rendering, HTTP status, crawl date and robots. Request indexing once for changed representative pages. Monitor duplicates, soft 404s, blocked assets and discovery delays.
+5. For occasional updates use the sitemap. If publishing frequently consider [IndexNow](https://www.bing.com/webmasters/help/indexnow-0z209wby) after approval. Generate a host key, serve its matching text file at the root, verify retrieval and notify only changed canonical URLs. No key or submission is active.
+6. Export weekly query, page, device, impressions, clicks and CTR by engine. Compare against analytics landing and AI referral counts separately.

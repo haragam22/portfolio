@@ -1,0 +1,79 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { notes } from '../../lib/articles';
+import Base from '../../layouts/Base.astro';
+import { OWNER } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await notes()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const related = (await notes()).filter(
+  (n) => n.id !== entry.id && n.data.tags.some((t) => d.tags.includes(t)),
+);
+---
+
+<Base title={d.title} description={d.summary} article={{ published: d.published ?? '', updated: d.updated }}>
+  <article class="container reading">
+    <h1>{d.title}</h1>
+    <p>{d.summary}</p>
+    <p>
+      {OWNER} · <time>{d.published}</time>
+      {d.updated && ' · Updated ' + d.updated}
+    </p>
+    <p>{d.tags.join(' · ')}</p>
+    <nav aria-label="Contents">
+      {headings
+        .filter((h) => h.depth === 2)
+        .map((h) => (
+          <p>
+            <a href={'#' + h.slug}>{h.text}</a>
+          </p>
+        ))}
+    </nav>
+    <Content />
+    {d.references.length > 0 && (
+      <section>
+        <h2>References</h2>
+        {d.references.map((r) => (
+          <p>
+            <a href={r}>{r}</a>
+          </p>
+        ))}
+      </section>
+    )}
+    <div data-article-end>End of article</div>
+    {related.length > 0 && (
+      <aside>
+        <h2>Related articles</h2>
+        {related.map((r) => (
+          <a href={'/writing/' + r.id}>{r.data.title}</a>
+        ))}
+      </aside>
+    )}
+    <a href="/about#writing">All writing</a>
+  </article>
+</Base>
+<style>
+  .reading {
+    max-width: 46rem;
+    padding-block: 4rem;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  .reading :global(p),
+  .reading :global(h2) {
+    margin-block: 1em;
+  }
+  .reading :global(pre) {
+    overflow: auto;
+    padding: 1rem;
+  }
+  .reading :global(a) {
+    text-decoration: underline;
+  }
+</style>

@@ -91,16 +91,39 @@ test('a mid-range Android on mobile data: the first tap answers at once and the 
     uploadThroughput: (750 * 1024) / 8,
   });
   await open3d(page);
+  // Start at the browser's touch timestamp. A throttled locator round trip can
+  // exceed 500 ms even when the feedback is already in the DOM.
+  const probe = await page.locator('[data-phone-next]').evaluateHandle((next) => {
+    const dialog = next.closest<HTMLElement>('[data-phone]');
+    if (!dialog) throw Error('Missing phone player');
+    const ready = () => dialog.dataset.loading === '1' || dialog.dataset.playing === '1';
+    if (ready()) throw Error('Phone already active before the first tap');
+    const result = new Promise<{ responded: boolean; elapsed: number }>((resolve) => {
+      next.addEventListener(
+        'touchstart',
+        (event) => {
+          const start = event.timeStamp;
+          const observer = new MutationObserver(() => {
+            if (!ready()) return;
+            observer.disconnect();
+            clearTimeout(deadline);
+            resolve({ responded: true, elapsed: performance.now() - start });
+          });
+          const deadline = setTimeout(() => {
+            observer.disconnect();
+            resolve({ responded: false, elapsed: performance.now() - start });
+          }, 500);
+          observer.observe(dialog, { attributes: true, attributeFilter: ['data-loading', 'data-playing'] });
+        },
+        { once: true, capture: true },
+      );
+    });
+    return { result };
+  });
   await page.locator('[data-phone-next]').tap();
-  // Feedback within half a second: either it is loading (and says so) or it is already playing.
-  await expect
-    .poll(
-      () =>
-        page
-          .locator('[data-phone]')
-          .evaluate((d: HTMLElement) => d.dataset.loading === '1' || d.dataset.playing === '1'),
-      { timeout: 500 },
-    )
-    .toBe(true);
+  const feedback = await probe.evaluate((p) => p.result);
+  await probe.dispose();
+  expect(feedback.responded).toBe(true);
+  expect(feedback.elapsed).toBeLessThanOrEqual(500);
   await expect(card(page)).toHaveText('DEEPSIGHT', { timeout: 90_000 });
 });

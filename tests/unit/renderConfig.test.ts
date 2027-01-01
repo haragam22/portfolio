@@ -20,6 +20,9 @@ describe('render.yaml', () => {
       '/film/*',
       '/fly/*',
       '/audio/*',
+      '/profile.json',
+      '/projects.json',
+      '/llms.txt',
     ]);
   });
 

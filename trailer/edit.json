@@ -1,0 +1,97 @@
+{
+  "fps": 24,
+  "size": [1920, 1080],
+  "band": 804,
+  "cues": {
+    "opening": { "bar": 3.0, "length": 12.0 },
+    "act1": { "bar": 2.4, "length": 9.6 },
+    "act2": { "bar": 3.0, "length": 12.0 },
+    "act3": { "bar": 2.0, "length": 8.0 },
+    "closing": { "bar": 3.0, "length": 12.0 }
+  },
+  "cuts": {
+    "trailer": {
+      "music": [
+        { "cue": "opening", "from": 8.25, "seconds": 3.75 },
+        { "cue": "act1", "from": 0, "seconds": 9.6 },
+        { "cue": "act2", "from": 0, "seconds": 9.0 },
+        { "cue": "act3", "from": 0, "seconds": 8.0 },
+        { "cue": "closing", "from": 0, "seconds": 15.0 }
+      ],
+      "tail": 2.4,
+      "shots": [
+        { "src": "act1", "from": 0.4, "seconds": 3.75, "note": "The ship, closing in", "in": 4 },
+        {
+          "src": "act1",
+          "from": 4.15,
+          "seconds": 2.4,
+          "note": "Same move, unbroken: past the ship to DEEPSIGHT"
+        },
+        { "src": "act1", "from": 10.6, "seconds": 2.4, "note": "Through the rigging to the buoy" },
+        { "src": "act1", "from": 15.7, "seconds": 2.4, "note": "Push in on Jal Drishti" },
+        { "src": "act1", "from": 19.2, "seconds": 2.4, "note": "Under the whale to MarketTrace" },
+        { "src": "act2", "from": 1.9, "seconds": 3.0, "note": "Earth, then the outpost" },
+        { "src": "act2", "from": 6.9, "seconds": 3.0, "note": "Push in on Karigar" },
+        { "src": "act2", "from": 15.2, "seconds": 3.0, "note": "Push in on SonicScript" },
+        { "src": "act3", "from": 1.6, "seconds": 2.0, "note": "Down into the city, in rain" },
+        { "src": "act3", "from": 5.4, "seconds": 4.0, "note": "Anchor's sign: reveal and push in" },
+        { "src": "act3", "from": 27.1, "seconds": 2.0, "note": "The alarm at the vault door" },
+        { "src": "fly", "from": 0.9, "seconds": 3.0, "note": "Free flight, live WebGL" },
+        { "src": "terminal", "from": 0.1, "seconds": 2.25, "note": "The site's terminal: open anchor" },
+        { "src": "case", "from": 0, "seconds": 1.5, "note": "Anchor's case study" },
+        { "src": "work", "from": 0, "seconds": 2.25, "note": "The Work directory" },
+        {
+          "src": "act3",
+          "from": 33.9,
+          "seconds": 6.0,
+          "note": "Dawn over the city, sinking to black",
+          "sink": [0.5, 3.6]
+        }
+      ],
+      "type": [
+        { "card": "question", "at": 0.7, "until": 3.65 },
+        { "card": "act1", "at": 3.85, "until": 5.75 },
+        { "card": "p-deepsight", "at": 4.6, "until": 6.15 },
+        { "card": "p-jal-drishti", "at": 8.7, "until": 10.95 },
+        { "card": "p-markettrace", "at": 12.1, "until": 13.35 },
+        { "card": "act2", "at": 14.0, "until": 16.2 },
+        { "card": "p-karigar", "at": 16.5, "until": 19.35 },
+        { "card": "p-sonicscript", "at": 19.5, "until": 22.35 },
+        { "card": "act3", "at": 22.5, "until": 24.3 },
+        { "card": "p-anchor", "at": 25.0, "until": 28.35 },
+        { "card": "explore", "at": 30.5, "until": 33.35 },
+        { "card": "interact", "at": 33.4, "until": 35.6 },
+        { "card": "discover", "at": 35.65, "until": 39.3 },
+        { "card": "end-name", "at": 39.6, "until": 45.0 },
+        { "card": "end-line", "at": 40.9, "until": 45.0 },
+        { "card": "end-credit", "at": 42.0, "until": 45.0 }
+      ]
+    },
+    "teaser": {
+      "music": [
+        { "cue": "opening", "from": 9.0, "seconds": 3.0 },
+        { "cue": "act3", "from": 0, "seconds": 8.0 },
+        { "cue": "closing", "from": 0, "seconds": 4.0 }
+      ],
+      "tail": 2.0,
+      "shots": [
+        { "src": "act1", "from": 1.2, "seconds": 3.0, "note": "The ship, closing in" },
+        { "src": "act1", "from": 16.1, "seconds": 2.0, "note": "Jal Drishti" },
+        { "src": "act2", "from": 7.9, "seconds": 2.0, "note": "Karigar" },
+        { "src": "act3", "from": 5.4, "seconds": 2.0, "note": "Anchor" },
+        { "src": "fly", "from": 1.8, "seconds": 2.0, "note": "Free flight, live WebGL" },
+        { "src": "act3", "from": 35.0, "seconds": 4.0, "note": "Dawn, sinking to black", "sink": [0.2, 2.2] }
+      ],
+      "type": [
+        { "card": "question", "at": 0.25, "until": 2.9 },
+        { "card": "p-jal-drishti", "at": 3.1, "until": 4.95 },
+        { "card": "p-karigar", "at": 5.05, "until": 6.95 },
+        { "card": "p-anchor", "at": 7.05, "until": 8.95 },
+        { "card": "explore", "at": 9.05, "until": 10.95 },
+        { "card": "end-name", "at": 11.1, "until": 14.8 },
+        { "card": "end-line", "at": 11.5, "until": 14.8 },
+        { "card": "end-credit", "at": 11.9, "until": 14.8 }
+      ]
+    }
+  }
+}

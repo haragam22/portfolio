@@ -82,3 +82,17 @@ The home title and chapter rail link to the flagship heading; the sound question
 Site address: `siteUrl()` in `src/lib/env.ts` (`SITE_URL`, else `RENDER_EXTERNAL_URL`, else `VERCEL_PROJECT_PRODUCTION_URL`, else `https://haragam.dev`) feeds canonical links, previews, `sitemap.xml` and `robots.txt` (`src/pages/robots.txt.ts`).
 
 Project markdown supplies the directory, film summaries, Fly stills and case-study pages. Regenerate the legacy semantic artifacts and parity fixture after changing those records. The desktop film derives chapter state from its displayed frame or fallback still. An inactive write-up card becomes inert during its visual fade. Both desktop and phone select cues through the shared score. On permanent navigation the controller aborts pending requests and closes the context. A page retained for back/forward navigation instead suspends and restores its score.
+
+## Launch trailer
+
+`trailer/edit.json` → `capture.mjs` (site shots from `dist/`), `type.mjs` (titles, thumbnail) and `render.py` (picture from `film/act<n>/f*.png`, sound from `public/audio/`) → `trailer/output/`. Not part of the site build. Details: `trailer/storyboard.md`.
+
+## Discoverability
+
+Astro config → Base canonical and discovery.graph → static HTML. Published projects → /work, /resume, /projects.json, /llms.txt and sitemap. site.ts → profile.json. Markdown articles → notes() draft filter → About, /writing/[slug], sitemap, RSS and directory. External writing joins RSS and directory. Production Base → same-origin Vercel client. Optional observer receives delegated clicks, scroll, article marker, drawer and film DOM events. See analytics.md.
+
+## Static world invalidation and release audit
+
+/fly → mountFly’s frame loop → integrate controls → update camera matrix → compare last rendered transform and FOV → raycast after pointer or view changes → draw only if the frame or highlight changed. Resizing and context restoration force a new submission. Future moving lights, animated materials or geometry must invalidate this cache. Renderer disposal and the flight clock are unchanged.
+
+scripts/audit-discovery.mjs reads dist filenames and HTTP on localhost:4349 without importing the site. It writes docs/crawler-readable.txt and docs/crawler-inventory.json only after its checks pass. Neither is shipped by Astro.

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Phones are a first-class audience (spec §5.7): at every listed width, portrait and landscape,
 // no page scrolls sideways, every tap target is at least 44 px, and body text is at least 16 px.
 
-const PATHS = ['/', '/work', '/work/anchor', '/about', '/work-with-me', '/fly', '/no-such-page'];
+const PATHS = ['/', '/work', '/work/anchor', '/about', '/resume', '/work-with-me', '/fly', '/no-such-page'];
 const VIEWPORTS: [number, number][] = [
   [360, 740],
   [390, 844],

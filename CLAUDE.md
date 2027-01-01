@@ -18,6 +18,7 @@ A static, self-playing 3D portfolio built with Astro + React Three Fiber. An aut
 | `docs/testing.md`                                       | How the project is tested, manually and automatically.                                                                                        |
 | `docs/QUESTIONS.md`                                     | Open questions for the owner. Answers get folded into the docs above.                                                                         |
 | `docs/superpowers/specs/2026-12-12-film-site-design.md` | **Approved design for launch (2026-12-12):** film home, `/fly`, film theme site-wide, phones first-class. Supersedes the dots/story/space UI. |
+| `trailer/storyboard.md`                                 | Launch trailer: shots, sources, music, how to remake it.                                                                                      |
 | `docs/storyboard.html`                                  | Visual storyboard v2 of the autopilot flight (open in a browser).                                                                             |
 | `docs/archive/`                                         | Superseded documents. Do not build from them.                                                                                                 |
 | `resume/`                                               | Owner's résumé PDFs; source of truth for roles, dates, results, achievements, contact.                                                        |

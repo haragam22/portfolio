@@ -307,3 +307,13 @@ Status: implemented locally, release gate open. WebGL and emulated phone checks 
 - [x] `/work/avyakt` and the credits block exist, and the README has real images.
 - [x] Chapter jumps are covered by a per-frame test.
 - [ ] Full gate and `phase-reviewer` pass.
+
+## Discoverability (0–13) · PASS
+
+Done when the audit records live evidence, canonical static pages and verified project information work without JS, connected schema, feeds, agent resources and gated analytics pass browser checks, documentation covers publishing and monitoring, full gate and simulation pass and independent reviews clear. External deployment and indexing excluded.
+
+## Release verification · PASS
+
+Done when the original /fly interaction passes unchanged, the active and idle GPU probe proves redraws on interaction without stationary submissions, an independent crawler checks all production artifacts and records visible text, analytics limits and missing content are documented, and the full test gate, simulation and phase review pass. No deployment.
+
+2027-01-01 · Independent phase-reviewer PASS for both phases. Full gate passed with 598 unit, 292 browser and 93 Python tests and zero skips. The original /fly test passed in 16.0s. Production rebuild, crawler, idle and active draw probe, security recheck and 1,000-session simulation all passed. See release-readiness.md.

@@ -1,0 +1,298 @@
+{
+  "pages": [
+    {
+      "url": "https://www.haragam.dev/",
+      "title": "Har Agam Deep Singh | AI Agents, AI Security & ML · Avyakt",
+      "words": 588,
+      "headings": [
+        "Act I\nBuilds",
+        "Act II\nAgents",
+        "Act III\nSecurity",
+        "Credits:\nHar Agam Deep Singh"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work",
+      "title": "Work · Avyakt",
+      "words": 1043,
+      "headings": [
+        "Flagship engineering",
+        "Research and advanced systems",
+        "The archive"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/about",
+      "title": "About · Avyakt",
+      "words": 404,
+      "headings": [
+        "Experience",
+        "Education",
+        "Recognition",
+        "Certifications",
+        "Technical capabilities",
+        "Writing",
+        "Résumé"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/resume",
+      "title": "Har Agam Deep Singh | Résumé · Avyakt",
+      "words": 392,
+      "headings": [
+        "Experience",
+        "Education",
+        "What has Har Agam Deep Singh built?",
+        "Recognition and skills",
+        "How can I get in touch?"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work-with-me",
+      "title": "Contact · Avyakt",
+      "words": 218,
+      "headings": [
+        "Work with me"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/fly",
+      "title": "Fly it yourself · Avyakt",
+      "words": 260,
+      "headings": [
+        "Act I\nBuilds",
+        "Act II\nAgents",
+        "Act III\nSecurity"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/karigar",
+      "title": "Karigar · Avyakt",
+      "words": 616,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/gallasaathi",
+      "title": "GallaSaathi · Avyakt",
+      "words": 306,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/sonicscript",
+      "title": "SonicScript · Avyakt",
+      "words": 410,
+      "headings": [
+        "Problem",
+        "What I built",
+        "Architecture",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/deepsight",
+      "title": "DEEPSIGHT · Avyakt",
+      "words": 341,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/jal-drishti",
+      "title": "Jal Drishti · Avyakt",
+      "words": 351,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/markettrace",
+      "title": "MarketTrace · Avyakt",
+      "words": 427,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/crescendo-defence",
+      "title": "Crescendo Defence · Avyakt",
+      "words": 463,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/horizon",
+      "title": "HORIZON · Avyakt",
+      "words": 506,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/anchor",
+      "title": "Anchor · Avyakt",
+      "words": 607,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Key decisions",
+        "Results (Qwen2.5-0.5B-Instruct, laptop CPU)",
+        "Limitations"
+      ]
+    },
+    {
+      "url": "https://www.haragam.dev/work/avyakt",
+      "title": "Avyakt · Avyakt",
+      "words": 699,
+      "headings": [
+        "Problem",
+        "What I built",
+        "My contribution",
+        "Architecture",
+        "Key decisions",
+        "Results",
+        "Lessons",
+        "Limitations",
+        "Further reading"
+      ]
+    }
+  ],
+  "rss": [
+    "https://medium.com/@haragam.22/what-if-a-portfolio-was-a-film-cd112717a403"
+  ],
+  "projects": [
+    "https://www.haragam.dev/work/karigar",
+    "https://www.haragam.dev/work/gallasaathi",
+    "https://www.haragam.dev/work/sonicscript",
+    "https://www.haragam.dev/work/deepsight",
+    "https://www.haragam.dev/work/jal-drishti",
+    "https://www.haragam.dev/work/markettrace",
+    "https://www.haragam.dev/work/crescendo-defence",
+    "https://www.haragam.dev/work/horizon",
+    "https://www.haragam.dev/work/anchor",
+    "https://www.haragam.dev/work/avyakt"
+  ],
+  "directoryOnly": [
+    {
+      "id": "thermal-edge",
+      "title": "Thermal edge enhancement",
+      "tier": "research"
+    },
+    {
+      "id": "devlens",
+      "title": "Devlens",
+      "tier": "research"
+    },
+    {
+      "id": "dropdrive",
+      "title": "DropDrive",
+      "tier": "archive"
+    },
+    {
+      "id": "netarchitect",
+      "title": "NetArchitect",
+      "tier": "archive"
+    },
+    {
+      "id": "promotionguard",
+      "title": "PromotionGuard",
+      "tier": "archive"
+    },
+    {
+      "id": "apiblueprint-pro",
+      "title": "APIBlueprint Pro",
+      "tier": "archive"
+    },
+    {
+      "id": "debatemind",
+      "title": "DebateMind",
+      "tier": "archive"
+    },
+    {
+      "id": "drivegpt",
+      "title": "DriveGPT",
+      "tier": "archive"
+    },
+    {
+      "id": "carbon-impact",
+      "title": "Carbon Impact",
+      "tier": "archive"
+    },
+    {
+      "id": "clausecraft-ai",
+      "title": "ClauseCraft AI",
+      "tier": "archive"
+    },
+    {
+      "id": "jolly-llb",
+      "title": "JOLLY LLB",
+      "tier": "archive"
+    },
+    {
+      "id": "isro-helpbot",
+      "title": "ISRO HelpBot",
+      "tier": "archive"
+    },
+    {
+      "id": "ghost-data",
+      "title": "Ghost Data deletion audit",
+      "tier": "archive"
+    },
+    {
+      "id": "evidence-review",
+      "title": "Multi-modal evidence review",
+      "tier": "archive"
+    },
+    {
+      "id": "binance-testnet-bot",
+      "title": "Binance testnet bot",
+      "tier": "archive"
+    },
+    {
+      "id": "rv-sparse",
+      "title": "RV-Sparse",
+      "tier": "archive"
+    }
+  ]
+}

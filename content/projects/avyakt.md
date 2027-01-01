@@ -11,7 +11,7 @@ oneLiner: An experiment in cinematic web engineering. Three film environments, s
 tags: [Astro, TypeScript, Blender, Three.js, Web Audio, accessibility, interactive storytelling]
 links:
   github: https://github.com/haragam22/portfolio
-  demo: https://portfolio-ooqd.onrender.com/
+  demo: https://www.haragam.dev/
 demoLabel: Live experience
 draft: false
 ---

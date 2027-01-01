@@ -37,6 +37,7 @@ export function mountDrawer(): Drawer | null {
     open(id, from) {
       const tpl = document.querySelector<HTMLTemplateElement>(`template[data-writeup="${CSS.escape(id)}"]`);
       if (!tpl) return;
+      document.dispatchEvent(new CustomEvent('project_open', { detail: id }));
       body.replaceChildren(tpl.content.cloneNode(true));
       body.querySelector('[data-drawer-title]')?.setAttribute('id', 'drawer-title');
       opener = from;

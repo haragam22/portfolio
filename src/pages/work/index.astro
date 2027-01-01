@@ -41,6 +41,7 @@ const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
 ---
 
 <Base
+  projects={projects.map((p) => p.data)}
   title="Work"
   current="work"
   description="Every project by Har Agam Deep Singh, filterable by Build or Break and by domain."
@@ -149,7 +150,7 @@ const domainsInUse = DOMAIN_IDS.filter((d) => rows.some((p) => p.domain === d));
                         </a>
                       )}
                       {p.live && (
-                        <a href={p.live} rel="noopener noreferrer">
+                        <a data-demo href={p.live} rel="noopener noreferrer">
                           {p.liveLabel}
                         </a>
                       )}

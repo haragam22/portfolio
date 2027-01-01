@@ -5,7 +5,11 @@ import Footer from '../components/Footer.astro';
 import { OWNER, SITE_NAME } from '../lib/site';
 import serifUrl from '../styles/fonts/domitian-roman.woff2?url';
 
+import { graph } from '../lib/discovery';
+import type { Project } from '../lib/projectSchema';
 interface Props {
+  projects?: Project[];
+  article?: { published: string; updated?: string | undefined };
   title?: string;
   description?: string;
   current?: 'home' | 'work' | 'fly' | 'about' | 'hire' | undefined;
@@ -17,7 +21,13 @@ const {
   current,
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${OWNER}`;
+const missing = Astro.url.pathname.startsWith('/404');
+const fullTitle =
+  current === 'home'
+    ? OWNER + ' | AI Agents, AI Security & ML · ' + SITE_NAME
+    : title
+      ? `${title} · ${SITE_NAME}`
+      : `${SITE_NAME} · ${OWNER}`;
 // The same form as the sitemap and the host's redirects: no slash at the end, except the home.
 const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
@@ -29,12 +39,41 @@ const ogImage = new URL('/og.png', Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
+    <meta name="author" content={OWNER} />
+    <meta
+      name="robots"
+      content={
+        missing || import.meta.env.VERCEL_ENV === 'preview'
+          ? 'noindex'
+          : 'index,follow,max-image-preview:large'
+      }
+    />
+    {import.meta.env.GOOGLE_SITE_VERIFICATION && (
+      <meta name="google-site-verification" content={import.meta.env.GOOGLE_SITE_VERIFICATION} />
+    )}
+    {import.meta.env.BING_SITE_VERIFICATION && (
+      <meta name="msvalidate.01" content={import.meta.env.BING_SITE_VERIFICATION} />
+    )}
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Engineering notes" />
+    <meta property="og:image:alt" content="Avyakt, the portfolio of Har Agam Deep Singh" />
+    <meta name="twitter:image:alt" content="Avyakt, the portfolio of Har Agam Deep Singh" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {!missing && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={graph(canonical, fullTitle, description, Astro.props.projects ?? [], Astro.props.article)}
+      />
+    )}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={serifUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={Astro.props.article ? 'article' : 'website'} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -53,6 +92,39 @@ const ogImage = new URL('/og.png', Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      import { inject, track } from '@vercel/analytics';
+      import { source, clean, observe } from '../lib/analytics';
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (
+        import.meta.env.PROD &&
+        location.hostname === 'www.haragam.dev' &&
+        canonical &&
+        document.querySelector('meta[name="robots"][content^="index"]')
+      ) {
+        const params = new URLSearchParams(location.search);
+        const referral = source(document.referrer, params);
+        inject({
+          mode: 'production',
+          beforeSend: (event) => {
+            const url = new URL(clean(canonical.href));
+            for (const key of ['utm_source', 'utm_campaign', 'utm_medium']) {
+              const value = params.get(key);
+              if (
+                value &&
+                /^(chatgpt|perplexity|claude|copilot|gemini|github|linkedin|google|bing|organic|social|referral|portfolio|launch|writing)$/.test(
+                  value,
+                )
+              )
+                url.searchParams.set(key, value);
+            }
+            return { ...event, url: url.href };
+          },
+        });
+        if (import.meta.env.PUBLIC_ANALYTICS_EVENTS === 'true')
+          observe((name, target) => track(name, { target, referral }));
+      }
+    </script>
   </body>
 </html>
 

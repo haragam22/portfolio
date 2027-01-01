@@ -36,4 +36,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r ml/requirements-dev.txt
-      - run: python -m pytest -q ml/tests film/tests
+      - run: python -m pytest -q ml/tests film/tests trailer/tests

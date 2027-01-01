@@ -25,7 +25,7 @@ const d = project.data;
 const { Content } = await render(project);
 ---
 
-<Base title={d.title} description={d.oneLiner} current="work">
+<Base projects={[d]} title={d.title} description={d.oneLiner} current="work">
   <article class="container case">
     <header class="head band">
       <p class="crumb label">
@@ -77,7 +77,7 @@ const { Content } = await render(project);
                 </a>
               )}
               {d.links.demo && (
-                <a href={d.links.demo} rel="noopener noreferrer">
+                <a data-demo href={d.links.demo} rel="noopener noreferrer">
                   {d.demoLabel ?? 'Live demo'}
                 </a>
               )}

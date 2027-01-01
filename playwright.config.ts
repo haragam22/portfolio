@@ -70,7 +70,7 @@ export default defineConfig({
       command: `npm run build && node scripts/serve-dist.mjs ${PORT}`,
       // A fixed test key: e2e never depends on .env, so CI and local runs build the same form.
       // Web3Forms is always mocked in tests; this key is never sent anywhere real.
-      env: { PUBLIC_WEB3FORMS_KEY: 'e2e-test-key' },
+      env: { PUBLIC_WEB3FORMS_KEY: 'e2e-test-key', PUBLIC_ANALYTICS_EVENTS: 'true' },
       url: `http://localhost:${PORT}`,
       reuseExistingServer: false,
       timeout: 180_000,

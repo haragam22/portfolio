@@ -126,6 +126,8 @@ export function mountPhone(): void {
     videos.forEach((v, i) => (v.hidden = i !== n - 1));
   };
 
+  for (const v of videos)
+    v.addEventListener('playing', () => document.dispatchEvent(new Event('film_start')), { once: true });
   let toCredits = false; // set by Roll the credits, read when the dialog closes
   const card = (s: Stop) => {
     slot.replaceChildren();
@@ -143,6 +145,7 @@ export function mountPhone(): void {
       read.dataset.phoneRead = '';
       slot.append(read);
     } else {
+      document.dispatchEvent(new Event('film_complete'));
       kind.textContent = 'The end';
       title.textContent = 'Credits';
       line.textContent = 'The people, the results and the tools behind the film.';

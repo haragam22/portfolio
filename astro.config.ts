@@ -9,7 +9,7 @@ const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
 assertFormKey(env);
 
 export default defineConfig({
-  site: siteUrl(env),
+  site: siteUrl({ SITE_URL: env.SITE_URL || 'https://www.haragam.dev' }),
   output: 'static',
   // CSS is small (about 3 KB gzip per page); inlining removes two render-blocking requests.
   build: { inlineStylesheets: 'always' },

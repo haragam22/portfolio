@@ -20,3 +20,15 @@
 
 /audio/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/profile.json
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/projects.json
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/llms.txt
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600, must-revalidate

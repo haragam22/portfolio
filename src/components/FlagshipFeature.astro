@@ -46,7 +46,7 @@ const { project: p } = Astro.props;
         </a>
       )}
       {p.links.demo && (
-        <a href={p.links.demo} rel="noopener noreferrer">
+        <a data-demo href={p.links.demo} rel="noopener noreferrer">
           {p.demoLabel ?? 'Live'}
         </a>
       )}

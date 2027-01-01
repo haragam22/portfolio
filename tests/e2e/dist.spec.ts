@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 // Static checks on the built site (Playwright's webServer has just run `npm run build`).
-// CSP is script-src 'self', so no built page may carry an inline script.
+// CSP is script-src 'self', so no built page may carry an inline executable script.
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -15,12 +15,18 @@ function walk(dir: string): string[] {
 const files = walk('dist');
 const html = files.filter((f) => f.endsWith('.html'));
 
-test('no inline scripts or inline event handlers in built HTML', () => {
+test('no inline executable scripts or inline event handlers in built HTML', () => {
   expect(html.length).toBeGreaterThan(5);
   for (const f of html) {
     const src = readFileSync(f, 'utf8');
     const tags = src.match(/<script\b[^>]*>/gi) ?? [];
-    for (const t of tags) expect(t, f).toMatch(/\bsrc=/);
+    for (const t of tags) {
+      if (t === '<script type="application/ld+json">') {
+        const data = src.split(t)[1]?.split('</script>')[0] ?? '';
+        expect(JSON.parse(data)['@context']).toBe('https://schema.org');
+        expect(data).not.toContain('<');
+      } else expect(t, f).toMatch(/\bsrc=/);
+    }
     expect(src, f).not.toMatch(/\son[a-z]+\s*=/i);
     expect(src, f).not.toMatch(/javascript:/i);
   }
@@ -65,13 +71,13 @@ test('excluded projects never appear in the build', () => {
 });
 
 test('robots.txt points at the sitemap on the same address', () => {
-  expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://haragam.dev/sitemap.xml');
+  expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://www.haragam.dev/sitemap.xml');
 });
 
-test('sitemap lists every page and project on haragam.dev', () => {
+test('sitemap lists every page and project on www.haragam.dev', () => {
   const xml = readFileSync('dist/sitemap.xml', 'utf8');
   for (const p of ['/', '/work', '/about', '/work-with-me', '/fly', '/work/karigar', '/work/anchor']) {
-    expect(xml).toContain(`<loc>https://haragam.dev${p === '/' ? '/' : p}</loc>`);
+    expect(xml).toContain(`<loc>https://www.haragam.dev${p === '/' ? '/' : p}</loc>`);
   }
   expect(xml).not.toContain('/space');
 });
@@ -81,8 +87,8 @@ test('every page has a title, description, canonical and Open Graph image', () =
     const src = readFileSync(f, 'utf8');
     expect(src, f).toMatch(/<title>[^<]+<\/title>/);
     expect(src, f).toMatch(/<meta name="description" content="[^"]{20,}"/);
-    expect(src, f).toMatch(/<link rel="canonical" href="https:\/\/haragam\.dev\/([^"]*[^"/])?"/);
-    expect(src, f).toMatch(/<meta property="og:image" content="https:\/\/haragam\.dev\/og\.png"/);
+    expect(src, f).toMatch(/<link rel="canonical" href="https:\/\/www\.haragam\.dev\/([^"]*[^"/])?"/);
+    expect(src, f).toMatch(/<meta property="og:image" content="https:\/\/www\.haragam\.dev\/og\.png"/);
   }
   expect(statSync('dist/og.png').size).toBeGreaterThan(5000);
 });

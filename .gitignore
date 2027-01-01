@@ -58,3 +58,8 @@ film/prev-*/
 film/render_act*.log
 film/render_done.txt
 film/partial-render-*/
+
+# Trailer: site captures, set type, mixes and finished videos are remade by trailer/scripts
+trailer/captures/
+trailer/source/
+trailer/output/

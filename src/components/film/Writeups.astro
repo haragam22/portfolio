@@ -63,7 +63,7 @@ const items = await Promise.all(
             </a>
           )}
           {it.entry.data.links.demo && (
-            <a href={it.entry.data.links.demo} rel="noopener noreferrer">
+            <a data-demo href={it.entry.data.links.demo} rel="noopener noreferrer">
               {it.entry.data.demoLabel ?? 'Live demo'}
             </a>
           )}

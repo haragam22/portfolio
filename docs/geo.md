@@ -1,0 +1,7 @@
+# Retrieval and attribution
+
+Keep one crawlable version of the evidence for readers and search. [Google](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) prioritizes helpful accessible material. No special AI markup guarantees inclusion. Link to stable project sections, credit collaborators and label measured baselines separately from proposals.
+
+Wildcard Allow is unchanged for Googlebot, [Bingbot](https://www.bing.com/webmasters/help/how-to-report-an-issue-with-bingbot-25c19802), OAI-SearchBot, PerplexityBot and Claude-SearchBot. [OpenAI](https://developers.openai.com/api/docs/bots), [Perplexity](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) and [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) distinguish search from user retrieval such as ChatGPT-User, Perplexity-User and Claude-User. GPTBot and ClaudeBot have separate training purposes. Preserve current preferences. User-triggered fetching can have different robots behavior.
+
+After release inspect Vercel Firewall logs for challenges, 403s and 429s on HTML and assets. Verify identities using provider-published IP data or verified bots before considering any narrow exception. Never trust a user agent string alone. Record exact cited URL, question, date and engine for observed citations separately from referrals and bot traffic.

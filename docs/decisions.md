@@ -637,3 +637,35 @@ Use the existing now-playing plate for the composer's credit. Set the attributio
 **Decision.** The owner registered `haragam.dev`. It replaces `haragam.me` as the default site address, in the enquiry email's sender name and on the share image (`node scripts/og.mjs`, which now uses the film theme's font and colours; it still asked for the retired one). Earlier entries keep the old name as history. `tsconfig.json` now excludes `test-results` and `output`: `astro check` was scanning an old minified build there and printed 2.3 MB, which overflowed the Stop hook's 1 MB output limit and failed the gate although the check passed.
 
 **Alternatives.** Raise the hook's limit (hides the pointless scan); delete `test-results` (it returns).
+
+## 2026-12-27 — Launch trailer
+
+**Decision.** The trailer is cut by `trailer/scripts/render.py` (Python, OpenCV, FFmpeg) from one edit list, `trailer/edit.json`. It uses the film's PNG frames, not the web MP4s, and site shots recorded one frame at a time on a stepped clock. Type is set by Chromium in the site's fonts, because FFmpeg cannot be relied on to shape अव्यक्त. Act changes fall on the score's bar lines, so they sit up to 0.65 s from the brief's times. The mix gets one fixed gain, no limiter, so the score is unchanged. HORIZON is not shown (its film screen has a mock panel), and a test keeps it out. Captures, mixes and videos are git-ignored (they can be remade). The site itself is untouched.
+
+**Alternatives.** Remotion (a React project and a second renderer for what are straight cuts and still titles); screen recording (drops frames and depends on the laptop); a 4:5 version (the wide picture would fill a third of it).
+
+## 2027-01-01 · Public origin and indexing
+
+Use the observed final www origin over provider-generated hostnames. Retain explicit SITE_URL configuration. The previous apex expectations in dist.spec.ts conflicted with the live redirect. Test the final host instead. Keep the executable script ban and parse only exact inert JSON-LD data blocks under CSP.
+
+## 2027-01-01 · Content reuse
+
+Use Astro collections and explicit public field projections instead of a database, writable API or duplicate project pages. Keep the Medium original, require explicit release of Markdown drafts, omit speculative dates. Reuse the existing stills path on data-saving desktops to avoid loading film assets automatically.
+
+## 2027-01-01 · Measurement
+
+Use the official Vercel client on indexable production pages only. Gate custom events on a public build flag for plan compatibility. Bind paths to canonical metadata to avoid arbitrary missing URL data. Avoid additional trackers and persistent IDs.
+
+The host configuration test enumerated only four cached paths. Extend its exact expected list for the three new cached representations, retaining all original assertions.
+
+## 2027-01-01 · Submit static worlds only when the visible state changes
+
+Act II submitted 352 draw calls over four stationary animation frames on SwiftShader. A local probe reproduced this outside Playwright tracing. Keep the control loop and original Three.js scene, resolution, shadows, tone mapping, mirrors, motion and hit testing. Compare the current camera transform and field of view to the last submitted view. Invalidate on actual size changes, restored context or a changed screen highlight. A stationary pointer needs a new pick whenever the camera moves. No timeouts changed. Alternatives considered were lowering renderer quality, changing browser flags and stopping the entire input loop. They risk changing visuals or interaction behavior and would leave redundant work unexplained.
+
+## 2027-01-01 · Evidence from the built site
+
+Use a second read-only Playwright script consuming HTTP responses and enumerating built HTML independently of Astro collections. Save literal body innerText separately from analysis. Reading Markdown or JSON alone would miss visibility, navigation and indexability differences.
+
+## 2027-01-01 · Time first-tap feedback in the browser
+
+The mobile CPU/network test failed while Playwright looked up the dialog. Trace run-36184 recorded tap return at 504591 ms and a snapshot with data-loading=1 at 504642 ms. The next locator lookup began at 504647 ms and had not delivered the predicate result within the allowance. A round trip measured harness scheduling alongside app latency. Arm an observer before the real tap and start at the touchstart event’s timeStamp. Require an initially idle player, a transition to the same loading or playing states, a 500 ms deadline and elapsed <=500 ms. Keep throttling and the final DEEPSIGHT assertion. This starts earlier than the original post-tap poll. Increasing timeouts or retrying would obscure the actual user-facing behavior.

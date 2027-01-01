@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { RESUME } from '../lib/site';
+import { notes } from '../lib/articles';
+const articles = await notes();
 import { WRITING } from '../lib/writing';
 import { LISTED } from '../data/directory';
 
@@ -268,6 +270,12 @@ const tools =
 
     <section class="block" aria-labelledby="writing">
       <h2 id="writing">Writing</h2>
+      {articles.map((n) => (
+        <p>
+          <a href={'/writing/' + n.id}>{n.data.title}</a> · {n.data.summary}
+        </p>
+      ))}
+      <a href="/feed.xml">RSS feed</a>
       <div class="entry">
         {WRITING.map((note) => (
           <article class="note">
@@ -419,6 +427,11 @@ const tools =
     margin: 0;
   }
   .table a,
+  a[href='/feed.xml'] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
   .entry a {
     display: inline-flex;
     align-items: center;

@@ -125,9 +125,18 @@ export function mountFly(): void {
     const ptr = { x: 0, y: 0 };
     if (status) status.textContent = `${name}. ${holds.length} projects here.`;
 
+    // Geometry and lighting are static. Keep input sampling at display cadence,
+    // but submit the world only when the view or a screen highlight changes.
+    let dirty = true;
+    let width = -1,
+      height = -1;
     const size = () => {
       const w = stage.clientWidth;
       const h = stage.clientHeight;
+      if (w === width && h === height) return;
+      width = w;
+      height = h;
+      dirty = true;
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
@@ -251,6 +260,13 @@ export function mountFly(): void {
     // Everything this world listens to goes when it does (Back to the worlds, then another world).
     const live = new AbortController();
     const own = { signal: live.signal };
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        dirty = true;
+      },
+      own,
+    );
     canvas.addEventListener('pointerdown', onDown, own);
     canvas.addEventListener('pointermove', onMove, own);
     canvas.addEventListener('pointerup', onUp, own);
@@ -295,6 +311,11 @@ export function mountFly(): void {
     next?.addEventListener('click', onNext);
     openBtn?.addEventListener('click', onOpen);
 
+    const lastView = camera.matrixWorld.clone();
+    let lastFov = camera.fov;
+    let pointerX = NaN,
+      pointerY = NaN;
+    scene.updateMatrixWorld();
     let raf = 0;
     let last = performance.now();
     const frame = (now: number) => {
@@ -322,14 +343,26 @@ export function mountFly(): void {
       }
       camera.position.set(...(s.pos as [number, number, number]));
       camera.rotation.set(s.pitch, s.yaw, 0, 'YXZ');
-      const h = world.pick(ptr.x, ptr.y);
-      if (h !== hover) {
-        hover = h;
-        canvas.style.cursor = h ? 'pointer' : '';
-        canvas.dataset.hover = h ?? '';
-        world.highlight(h);
+      camera.updateMatrixWorld();
+      dirty ||= !camera.matrixWorld.equals(lastView) || camera.fov !== lastFov;
+      if (dirty || ptr.x !== pointerX || ptr.y !== pointerY) {
+        pointerX = ptr.x;
+        pointerY = ptr.y;
+        const h = world.pick(ptr.x, ptr.y);
+        if (h !== hover) {
+          hover = h;
+          canvas.style.cursor = h ? 'pointer' : '';
+          canvas.dataset.hover = h ?? '';
+          world.highlight(h);
+          dirty = true;
+        }
       }
-      renderer.render(scene, camera);
+      if (dirty) {
+        renderer.render(scene, camera);
+        lastView.copy(camera.matrixWorld);
+        lastFov = camera.fov;
+        dirty = false;
+      }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

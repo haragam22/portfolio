@@ -1,0 +1,5 @@
+# Discovery baseline · 2027-01-01
+
+Public GETs before edits. Apex → www in one hop, 200, 94,985 bytes. /work/ → /work in one hop. Unknown path 404. Home raw h1 and headline present. Critical P0 canonical and all 15 sitemap locations use portfolio-two-rose-22.vercel.app. Robots 200 wildcard allow. Fix the build origin and verify every location against final 200s. High P1 /_vercel/insights/script.js returned 404 and Base lacked a client. Confirm a single view after dashboard enablement.
+
+Static Astro, Markdown case studies, external Medium writing, HTML stills and responsive WebP poster with high fetch priority, local fonts and lazy 3D. Base already supplies social image, skip link and landmarks. P1 add linked entities and HTML CV, P2 expose public data and attribution. Check no-JS reading, mobile overflow, keyboard and CSP in Chromium. Local existing dist DOMContentLoaded at 390 and 1440 was 474.1 and 315.3 ms respectively, single runs. Screenshots in this folder. No field metrics, WAF log or social scraper access.

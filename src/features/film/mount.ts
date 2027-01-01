@@ -45,6 +45,7 @@ interface Hot {
 /** Who gets the film: motion allowed and a wide screen with a fine pointer (phones: F3b). */
 export function canFilm(): boolean {
   return (
+    !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches &&
     matchMedia('(min-width: 900px) and (pointer: fine)').matches
   );
@@ -129,6 +130,8 @@ export function mountFilm(): void {
   const tracks: (Tracks | undefined)[] = [];
   const shown: (number | undefined)[] = [];
   let failed = false;
+  let started = false,
+    finished = false;
   let drawnAct = 1;
   let raf = 0;
   let soundScene: (scene: string) => void = () => undefined;
@@ -376,6 +379,14 @@ export function mountFilm(): void {
     const fresh = drawn !== undefined && Math.abs(drawn - f.local) < 0.5;
     const dt = fresh ? start(f.act - 1) + drawn : head;
     const past = u >= units - 0.01 && scrollY > range;
+    if (!started && fresh && u > INTRO && !past) {
+      started = true;
+      document.dispatchEvent(new Event('film_start'));
+    }
+    if (started && !finished && past) {
+      finished = true;
+      document.dispatchEvent(new Event('film_complete'));
+    }
     overlay.classList.toggle('past', past);
     stage.classList.toggle('past', past);
     // The score's scene: the title screen, the act on screen, or the credits.

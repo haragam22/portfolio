@@ -1,0 +1,9 @@
+# Search maintenance
+
+Astro builds canonical, slashless paths on https://www.haragam.dev with a root slash. Remove stale SITE_URL values or set that exact origin. Vercel handles trailing slashes and existing aliases. Set apex and alternate deployment domains to permanent redirects in domain settings after checking ownership. Keep query variants out of internal links. Only public HTML belongs in the sitemap. No trustworthy change dates exist for the whole inventory, so omit lastmod. Vercel preview builds use noindex. Keep preview access controls.
+
+Base supplies metadata and inert JSON-LD alongside external executable scripts. About is the [profile](https://developers.google.com/search/docs/appearance/structured-data/profile-page). Work lists published write-ups. Use contributor on team software, reserve sameAs for owner profiles. No FAQ or rating markup. Check extracted entities against rendered text and [Schema validator](https://validator.schema.org/) and [Rich Results Test](https://search.google.com/test/rich-results) after deployment. Test OG image dimensions and fetchability with LinkedIn Post Inspector.
+
+## Publishing
+
+Add a lowercase hyphenated Markdown filename under content/articles. Use the draft as a template. Add quoted YYYY-MM-DD published and optional updated dates, HTTPS references, tags, a unique summary and title. Owner is the author. Start body sections at h2, use fenced code with language for Astro highlighting. Add links to underlying work. Review claims, permissions and reproducibility before explicitly setting draft to false. Rebuild and inspect About, heading links, related tags, article graph, RSS, directory and sitemap. Never put private material in drafts. Keep external articles linked to the original. No separate empty research or writing index.

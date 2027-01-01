@@ -1,6 +1,16 @@
 # STATUS
 
-## Resume here (2026-12-26, professional refinement)
+## Release verification · 2027-01-01 · PASS
+
+Discoverability and release verification passed independent phase review and security recheck. Full gate green, 598 unit, 292 browser and 93 Python tests, zero skips. Original /fly test unchanged, 16.0 seconds. Fresh production build, no-JS audit and WebGL draw probe passed. Recruitment simulation passed 1,000 sessions, zero failures, p95 815 ms.
+
+Start with [release-readiness.md](release-readiness.md), [crawler-readable.txt](crawler-readable.txt) and [post-deployment-checklist.md](post-deployment-checklist.md). Next step is owner-controlled release and live checks. Dashboard ingestion, search registration, indexing and field traffic remain external. Ten of 26 projects have standalone pages. Prioritize cleared thermal work and Devlens evidence before extending coverage.
+
+Working tree contains uncommitted discoverability and verification changes. Existing staged trailer and docs preserved. Nothing committed, pushed or deployed. Local evidence under test-results/discovery-logs. See testing.md for reproduction.
+
+## Historical notes before discoverability
+
+## Earlier work (2026-12-26, professional refinement)
 
 All sections of the owner's "Final Professional Portfolio Refinement" brief are built. Most of it is in the owner's commit `20acabf` (2026-12-27); the review fixes after it are uncommitted. Nothing was pushed or deployed by the agent. What changed and why: `decisions.md`, last entry. Gate list: `implementation.md`, "Professional refinement". Numbers: `testing.md`, last section.
 
@@ -11,6 +21,8 @@ All sections of the owner's "Final Professional Portfolio Refinement" brief are 
 Before/after screenshots at six sizes: `output/playwright/professional/{before,after}/`.
 
 **Hosting (2026-12-27):** moving to Vercel at `haragam.dev`. `vercel.json` is ready; the owner follows `docs/deploy-vercel.md`. Nothing is deployed there yet.
+
+**Launch trailer (2026-12-27):** made; files in `trailer/output/` (local, git-ignored), scripts in `trailer/`, explained in `trailer/storyboard.md`. Not published. The owner still has to watch it with sound: the agent measured the audio but cannot hear it.
 
 **Waiting for the owner:** the eleven questions in `QUESTIONS.md`, `/quiz` and a commit for the review fixes, then the manual checks at the end of `testing.md`.
 
